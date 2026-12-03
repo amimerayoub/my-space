@@ -1,0 +1,29 @@
+{
+  "id": "my-theme",
+  "name": "My Theme",
+  "author": "you",
+  "version": "1.0.0",
+  "description": "Copy this file, rename it, and register it in src/themes/index.ts. Only tokens change — never component logic.",
+  "chrome": "glass",
+  "radius": "tight",
+  "iconSet": "line",
+  "tokens": {
+    "dark": {
+      "--color-accent": "#ff8a3d",
+      "--color-accent-fill": "#ff8a3d",
+      "--color-on-accent": "#1a0d00",
+      "--color-accent-glow": "rgba(255, 138, 61, 0.35)",
+      "--color-accent-soft": "rgba(255, 138, 61, 0.12)",
+      "--color-accent-line": "rgba(255, 138, 61, 0.45)"
+    },
+    "light": {
+      "--color-accent": "#b34700",
+      "--color-accent-fill": "#c45100",
+      "--color-on-accent": "#ffffff",
+      "--color-accent-glow": "rgba(196, 81, 0, 0.26)",
+      "--color-accent-soft": "rgba(196, 81, 0, 0.10)",
+      "--color-accent-line": "rgba(179, 71, 0, 0.40)"
+    }
+  },
+  "wallpaper": {}
+}

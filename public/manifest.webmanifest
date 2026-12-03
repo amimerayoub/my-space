@@ -1,0 +1,25 @@
+{
+  "name": "emu — a desktop in your browser",
+  "short_name": "emu",
+  "description": "A web desktop operating system: windows, files, notes, games and tools. Local-only storage, works offline.",
+  "id": "https://emu.amimer.art/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "categories": ["productivity", "utilities", "games"],
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "New note", "url": "/?app=notes&new=1", "icons": [{ "src": "/icon.svg", "sizes": "any" }] },
+    { "name": "Files", "url": "/?app=files", "icons": [{ "src": "/icon.svg", "sizes": "any" }] },
+    { "name": "Settings", "url": "/?app=settings", "icons": [{ "src": "/icon.svg", "sizes": "any" }] }
+  ]
+}

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://emu.amimer.art/sitemap.xml

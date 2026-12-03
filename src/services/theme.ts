@@ -1,0 +1,105 @@
+import type { Mode, ResolvedMode, Settings } from '@/types';
+import { getPack } from '@/themes';
+import { ensureContrast, luminance, rgba, shade } from '@/lib/color';
+
+/* ---------------------------------------------------------------------------
+   ThemeService — applies mode, pack tokens, accent and accessibility flags.
+   The choice is written to localStorage before paint (see index.html) and to
+   IndexedDB (state/settings) for the full record.
+   ------------------------------------------------------------------------- */
+
+const applied = new Set<string>();
+let mediaQuery: MediaQueryList | null = null;
+let mediaHandler: (() => void) | null = null;
+
+function setVar(name: string, value: string) {
+  document.documentElement.style.setProperty(name, value);
+  applied.add(name);
+}
+
+function clearVars() {
+  for (const name of applied) document.documentElement.style.removeProperty(name);
+  applied.clear();
+}
+
+export function resolveMode(mode: Mode): ResolvedMode {
+  if (mode !== 'auto') return mode;
+  const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches ?? true;
+  return dark ? 'dark' : 'light';
+}
+
+export function applyTheme(settings: Settings, onModeChange?: (mode: ResolvedMode) => void) {
+  const resolved = resolveMode(settings.mode);
+  const root = document.documentElement;
+  const pack = getPack(settings.themePack);
+  const tokens = pack.tokens[resolved];
+
+  root.dataset.mode = resolved;
+  root.dataset.pack = pack.id;
+  root.dataset.chrome = pack.chrome ?? 'glass';
+  root.dataset.contrast = settings.highContrast ? 'high' : 'normal';
+  root.dataset.motion = settings.reducedMotion ? 'reduced' : 'full';
+  root.style.setProperty('--font-scale', String(settings.fontScale));
+
+  clearVars();
+  for (const [name, value] of Object.entries(tokens)) setVar(name, value);
+
+  // Glass transparency and blur are user-tunable but stay inside safe bounds.
+  setVar('--glass-blur', `${Math.max(0, Math.min(24, settings.blur))}px`);
+  setVar('--dock-size', `${Math.max(40, Math.min(80, settings.dockSize))}px`);
+  const surfaceAlpha = Math.max(0.02, Math.min(0.2, 0.05 + (100 - settings.transparency) / 500));
+  setVar('--glass-surface', `rgba(255, 255, 255, ${surfaceAlpha.toFixed(3)})`);
+
+  if (settings.accent) {
+    const bg = getComputedStyle(root).getPropertyValue('--color-bg-secondary').trim() || '#000000';
+    const accent = ensureContrast(settings.accent, bg, 4.5);
+    setVar('--color-accent', accent);
+    setVar('--color-accent-fill', accent);
+    setVar('--color-accent-soft', rgba(accent, 0.12));
+    setVar('--color-accent-glow', rgba(accent, 0.35));
+    setVar('--color-accent-line', rgba(accent, 0.45));
+    setVar('--color-on-accent', contrastInk(accent));
+    setVar('--gradient-electric', `linear-gradient(135deg, ${shade(accent, -0.25)} 0%, ${accent} 100%)`);
+  }
+
+  const wallpaper = settings.wallpaper || pack.wallpaper?.[resolved];
+  if (wallpaper) setVar('--wallpaper', `url("${wallpaper}") center / cover no-repeat`);
+
+  // Keep the OS chrome in sync (mobile browser UI).
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#000000' : '#ffffff');
+
+  if (settings.mode === 'auto') {
+    mediaQuery?.removeEventListener('change', mediaHandler as () => void);
+    mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    mediaHandler = () => {
+      applyTheme(settings, onModeChange);
+      onModeChange?.(resolveMode('auto'));
+    };
+    mediaQuery.addEventListener('change', mediaHandler);
+  } else {
+    mediaQuery?.removeEventListener('change', mediaHandler as () => void);
+  }
+}
+
+function contrastInk(bg: string): string {
+  // #001018 on cyan, #ffffff on deep blue — decided by luminance.
+  return luminance(bg) > 0.35 ? '#001018' : '#ffffff';
+}
+
+/** Persist the small pre-paint subset; full settings go to IndexedDB. */
+export function cacheThemeForBoot(settings: Settings) {
+  try {
+    localStorage.setItem(
+      'emu.theme',
+      JSON.stringify({
+        mode: settings.mode,
+        pack: settings.themePack,
+        accent: settings.accent,
+        fontScale: settings.fontScale,
+      }),
+    );
+  } catch {
+    /* storage may be disabled */
+  }
+}

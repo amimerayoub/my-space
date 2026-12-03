@@ -1,0 +1,228 @@
+/* Shared styles for the built-in games. Token values only. */
+
+.ga {
+  background: var(--color-bg-primary);
+}
+
+.ga-spacer {
+  flex: 1;
+}
+
+.ga-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-secondary);
+}
+
+.ga-stat__value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.ga-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  overflow: auto;
+}
+
+/* ------------------------------ minesweeper ------------------------------ */
+.ga-ms {
+  display: grid;
+  gap: 2px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+}
+.ga-ms--sm {
+  grid-template-columns: repeat(9, 28px);
+  grid-auto-rows: 28px;
+}
+.ga-ms--lg {
+  grid-template-columns: repeat(16, 22px);
+  grid-auto-rows: 22px;
+}
+.ga-ms__cell {
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--glass-border);
+  background: var(--color-bg-tertiary);
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+.ga-ms__cell:hover {
+  border-color: var(--color-accent-line);
+}
+.ga-ms__cell.is-open {
+  background: var(--color-bg-primary);
+  border-color: transparent;
+}
+.ga-ms__cell.is-flagged {
+  color: var(--color-warning);
+}
+.ga-ms__cell.is-mine {
+  background: color-mix(in srgb, var(--color-error) 22%, transparent);
+  color: var(--color-error);
+}
+.ga-ms__cell.is-wrong {
+  background: color-mix(in srgb, var(--color-warning) 20%, transparent);
+}
+.ga-ms__flag {
+  font-size: 11px;
+  line-height: 1;
+}
+.ga-ms__n--1 {
+  color: var(--color-info);
+}
+.ga-ms__n--2 {
+  color: var(--color-success);
+}
+.ga-ms__n--3 {
+  color: var(--color-error);
+}
+.ga-ms__n--4,
+.ga-ms__n--5,
+.ga-ms__n--6,
+.ga-ms__n--7,
+.ga-ms__n--8 {
+  color: var(--color-accent-2);
+}
+
+/* --------------------------------- snake --------------------------------- */
+.ga-snake-frame {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.ga-snake-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--color-bg-secondary);
+}
+
+/* -------------------------------- overlay -------------------------------- */
+.ga-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--color-bg-primary) 65%, transparent);
+  backdrop-filter: blur(6px);
+  animation: fade-in var(--duration-base) var(--ease-out);
+}
+.ga-overlay__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--menu-bg);
+  border: 1px solid var(--color-accent-line);
+  box-shadow: var(--shadow-3), 0 0 24px var(--color-accent-glow);
+  text-align: center;
+  max-width: 320px;
+}
+.ga-overlay__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+.ga-overlay__body {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------- 2048 ---------------------------------- */
+.ga-2048 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+  width: min(360px, 86vw);
+  aspect-ratio: 1;
+}
+.ga-2048__tile {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  background: var(--color-bg-tertiary);
+  color: var(--color-text-secondary);
+  font-size: clamp(14px, 4.4vw, 24px);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+.ga-2048__tile:not(.is-empty) {
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-line);
+  color: var(--color-text-primary);
+  animation: tile-pop var(--duration-base) var(--ease-out);
+}
+.ga-2048__tile.is-high {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  border-color: transparent;
+}
+@keyframes tile-pop {
+  from {
+    transform: scale(0.9);
+  }
+}
+[data-motion='reduced'] .ga-2048__tile {
+  animation: none;
+}
+
+/* ------------------------------ tic-tac-toe ------------------------------ */
+.ga-ttt {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  width: min(320px, 84vw);
+  aspect-ratio: 1;
+}
+.ga-ttt__cell {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 9vw, 52px);
+  line-height: 1;
+  transition:
+    background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+.ga-ttt__cell:hover:not(:disabled) {
+  border-color: var(--color-accent-line);
+  background: var(--color-bg-tertiary);
+}
+.ga-ttt__cell.is-x {
+  color: var(--color-accent);
+}
+.ga-ttt__cell.is-o {
+  color: var(--color-accent-2);
+}
+.ga-ttt__cell.is-line {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+}

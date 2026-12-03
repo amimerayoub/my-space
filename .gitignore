@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+test-results
+playwright-report
+.blob-cache
+*.tsbuildinfo
+.DS_Store
+.env
+.env.local
+*.local

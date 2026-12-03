@@ -1,0 +1,280 @@
+/* =============================================================================
+   emu — design tokens
+   Electric Glass Design System v2.0 — the single source of truth.
+   Components must never contain raw hex values; they consume these tokens only.
+   Theme packs (src/themes/packs/*.json) override a subset of these variables at
+   runtime through ThemeService, and may never change component logic.
+   ========================================================================== */
+
+:root {
+  /* ---- primitives: neutral ------------------------------------------------ */
+  --neutral-0: #ffffff;
+  --neutral-50: #f5f5f5;
+  --neutral-100: #ebebeb;
+  --neutral-150: #eeeedd;
+  --neutral-200: #d4d4d4;
+  --neutral-400: #a3a3a3;
+  --neutral-500: #666666;
+  --neutral-600: #3f3f3f;
+  --neutral-700: #262626;
+  --neutral-800: #171717;
+  --neutral-850: #0d0d0d;
+  --neutral-900: #000000;
+
+  /* ---- primitives: electric accent --------------------------------------- */
+  --cyan: #00e5ff;
+  --cyan-deep: #007a99;
+  --cyan-light: #00b8e6;
+  --blue: #4d8dff;
+  --blue-electric: #2d6bff;
+  --blue-deep: #0057d9;
+  --blue-light: #0a84ff;
+  --ink-on-accent-dark: #001018;
+
+  /* ---- primitives: status ------------------------------------------------ */
+  --green: #22c55e;
+  --green-deep: #15803d;
+  --amber: #f59e0b;
+  --amber-deep: #8a5a00;
+  --red: #ff5c5c;
+  --red-deep: #c62828;
+
+  /* ---- typography -------------------------------------------------------- */
+  --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+  --text-2xs: 0.6875rem; /* 11px */
+  --text-xs: 0.75rem; /* 12px */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-base: 0.875rem; /* 14px */
+  --text-md: 1rem; /* 16px */
+  --text-lg: 1.25rem; /* 20px */
+  --text-xl: 1.625rem; /* 26px */
+  --text-2xl: 2.25rem; /* 36px */
+  --text-3xl: 3.25rem; /* 52px */
+
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --tracking-wide: 0.08em;
+  --tracking-wider: 0.14em;
+  --font-scale: 1;
+  --text-size: calc(1rem * var(--font-scale));
+
+  /* ---- spacing (4px base) ------------------------------------------------ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* ---- radii ------------------------------------------------------------- */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  --radius-window: 12px;
+
+  /* ---- control metrics --------------------------------------------------- */
+  --control-sm: 28px;
+  --control-md: 32px;
+  --control-lg: 40px;
+  --topbar-h: 32px;
+  --dock-size: 56px;
+
+  /* ---- motion ------------------------------------------------------------ */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
+  --duration-cinematic: 620ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* ---- layering ---------------------------------------------------------- */
+  --z-desktop: 0;
+  --z-window: 100;
+  --z-dock: 500;
+  --z-topbar: 600;
+  --z-panel: 700;
+  --z-overlay: 800;
+  --z-toast: 900;
+  --z-boot: 1000;
+
+  /* ---- breakpoints (documented; used in media queries) ------------------- */
+  /* --bp-sm: 640px; --bp-md: 900px; --bp-lg: 1200px; --bp-xl: 1600px; */
+}
+
+/* ============================ DARK MODE (default) ========================= */
+:root,
+[data-mode='dark'] {
+  color-scheme: dark;
+
+  --color-bg-primary: var(--neutral-900);
+  --color-bg-secondary: var(--neutral-850);
+  --color-bg-tertiary: var(--neutral-800);
+  --color-bg-hover: #1a1a1a;
+  --color-bg-active: #202020;
+
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #a3a3a3;
+  --color-text-tertiary: #6f6f6f;
+  --color-text-inverse: #001018;
+
+  --color-accent: var(--cyan);
+  --color-accent-2: var(--blue);
+  --color-accent-fill: var(--cyan);
+  --color-on-accent: var(--ink-on-accent-dark);
+  --color-accent-glow: rgba(0, 229, 255, 0.35);
+  --color-accent-soft: rgba(0, 229, 255, 0.12);
+  --color-accent-line: rgba(0, 229, 255, 0.45);
+  --color-decor-cyan: var(--cyan);
+  --color-decor-blue: var(--blue-electric);
+
+  --color-success: var(--green);
+  --color-warning: var(--amber);
+  --color-error: var(--red);
+  --color-info: var(--blue);
+
+  --gradient-electric: linear-gradient(135deg, #2d6bff 0%, #00e5ff 100%);
+  --gradient-beam: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.55), transparent);
+  --gradient-surface: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+
+  --glass-surface: rgba(255, 255, 255, 0.05);
+  --glass-raised: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.16);
+  --glass-blur: 16px;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-2: 0 12px 32px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-3: 0 32px 80px rgba(0, 0, 0, 0.7), 0 4px 16px rgba(0, 0, 0, 0.45);
+  --glow-sm: 0 0 0 3px var(--color-accent-glow);
+  --glow-md: 0 0 16px var(--color-accent-glow);
+
+  --wallpaper: radial-gradient(
+      1200px 700px at 78% -10%,
+      rgba(0, 229, 255, 0.16),
+      transparent 60%
+    ),
+    radial-gradient(900px 600px at 8% 105%, rgba(45, 107, 255, 0.18), transparent 62%),
+    linear-gradient(160deg, #050505 0%, #000000 46%, #061014 100%);
+  --wallpaper-overlay: radial-gradient(
+    1000px 500px at 50% 120%,
+    rgba(0, 229, 255, 0.1),
+    transparent 70%
+  );
+  --window-bg: rgba(13, 13, 13, 0.82);
+  --window-titlebar: rgba(23, 23, 23, 0.72);
+  --menu-bg: rgba(10, 10, 10, 0.78);
+}
+
+/* ================================ LIGHT MODE ============================== */
+[data-mode='light'] {
+  color-scheme: light;
+
+  --color-bg-primary: #ffffff;
+  --color-bg-secondary: #f5f5f5;
+  --color-bg-tertiary: #ebebeb;
+  --color-bg-hover: #eeeeee;
+  --color-bg-active: #e4e4e4;
+
+  --color-text-primary: #111111;
+  --color-text-secondary: #666666;
+  --color-text-tertiary: #8a8a8a;
+  --color-text-inverse: #ffffff;
+
+  --color-accent: var(--blue-deep);
+  --color-accent-2: var(--cyan-deep);
+  --color-accent-fill: var(--blue-deep);
+  --color-on-accent: #ffffff;
+  --color-accent-glow: rgba(0, 140, 255, 0.28);
+  --color-accent-soft: rgba(0, 87, 217, 0.1);
+  --color-accent-line: rgba(0, 87, 217, 0.4);
+  --color-decor-cyan: var(--cyan-light);
+  --color-decor-blue: var(--blue-light);
+
+  --color-success: var(--green-deep);
+  --color-warning: var(--amber-deep);
+  --color-error: var(--red-deep);
+  --color-info: var(--blue-deep);
+
+  --gradient-electric: linear-gradient(135deg, #0a84ff 0%, #00b8e6 100%);
+  --gradient-beam: linear-gradient(90deg, transparent, rgba(0, 87, 217, 0.45), transparent);
+  --gradient-surface: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.9) 0%,
+    rgba(255, 255, 255, 0.55) 100%
+  );
+
+  --glass-surface: rgba(0, 0, 0, 0.04);
+  --glass-raised: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(0, 0, 0, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-blur: 16px;
+
+  --shadow-1: 0 1px 2px rgba(15, 25, 50, 0.08);
+  --shadow-2: 0 12px 30px rgba(15, 25, 50, 0.12), 0 2px 6px rgba(15, 25, 50, 0.06);
+  --shadow-3: 0 32px 80px rgba(15, 25, 50, 0.18), 0 4px 14px rgba(15, 25, 50, 0.08);
+  --glow-sm: 0 0 0 3px var(--color-accent-glow);
+  --glow-md: 0 0 16px var(--color-accent-glow);
+
+  --wallpaper: radial-gradient(
+      1100px 640px at 80% -10%,
+      rgba(10, 132, 255, 0.14),
+      transparent 60%
+    ),
+    radial-gradient(900px 600px at 6% 105%, rgba(0, 184, 230, 0.14), transparent 62%),
+    linear-gradient(160deg, #ffffff 0%, #f2f5f7 55%, #e9eef2 100%);
+  --wallpaper-overlay: radial-gradient(
+    900px 460px at 50% 120%,
+    rgba(0, 87, 217, 0.08),
+    transparent 70%
+  );
+  --window-bg: rgba(255, 255, 255, 0.86);
+  --window-titlebar: rgba(255, 255, 255, 0.78);
+  --menu-bg: rgba(255, 255, 255, 0.82);
+}
+
+/* High contrast: readable, solid, still token-driven. */
+[data-contrast='high'] {
+  --glass-surface: var(--color-bg-secondary);
+  --glass-raised: var(--color-bg-tertiary);
+  --glass-border: currentColor;
+  --glass-blur: 0px;
+  --window-bg: var(--color-bg-secondary);
+  --window-titlebar: var(--color-bg-tertiary);
+  --menu-bg: var(--color-bg-secondary);
+  --color-text-secondary: var(--color-text-primary);
+  --color-accent-soft: transparent;
+}
+
+[data-contrast='high'][data-mode='dark'] {
+  --color-accent: #6bf2ff;
+  --glass-border: rgba(255, 255, 255, 0.6);
+}
+
+[data-contrast='high'][data-mode='light'] {
+  --color-accent: #00308f;
+  --glass-border: rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+    --duration-cinematic: 0ms;
+  }
+}

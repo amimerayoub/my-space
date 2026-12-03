@@ -1,0 +1,15 @@
+{
+  "id": "electric",
+  "name": "Electric Glass",
+  "author": "amimer",
+  "version": "2.0.0",
+  "description": "The default stage: neutral black and white glass, lit by one electric cyan accent.",
+  "chrome": "glass",
+  "radius": "round",
+  "iconSet": "line",
+  "tokens": {
+    "dark": {},
+    "light": {}
+  },
+  "wallpaper": {}
+}

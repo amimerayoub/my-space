@@ -1,0 +1,200 @@
+import type { ComponentType } from 'react';
+
+/* ---------------------------------------------------------------------------
+   Core shared types. Apps import from here only; the window manager never
+   imports an app implementation directly (see services/appRegistry.ts).
+   ------------------------------------------------------------------------- */
+
+export type Mode = 'auto' | 'light' | 'dark';
+export type ResolvedMode = 'light' | 'dark';
+export type LayoutStyle = 'gnome' | 'macos';
+export type Locale = 'en' | 'ar' | 'fr';
+
+export interface WindowRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export type SnapZone = 'left' | 'right' | 'top' | 'bottom' | 'tl' | 'tr' | 'bl' | 'br' | null;
+
+export interface WindowState extends WindowRect {
+  id: string;
+  appId: string;
+  title: string;
+  workspace: number;
+  z: number;
+  minimized: boolean;
+  maximized: boolean;
+  snap: SnapZone;
+  /** geometry to restore when leaving maximize/snap */
+  restoreRect: WindowRect | null;
+  /** launch payload, e.g. { path: '/Documents/plan.md' } */
+  props: Record<string, unknown>;
+  createdAt: number;
+}
+
+export interface AppProps {
+  windowId: string;
+  appId: string;
+  props: Record<string, unknown>;
+  /** patch the window title / props from inside an app */
+  setTitle: (title: string) => void;
+  close: () => void;
+}
+
+export type AppCategory =
+  | 'system'
+  | 'productivity'
+  | 'media'
+  | 'internet'
+  | 'utilities'
+  | 'games'
+  | 'tools';
+
+export interface AppDefinition {
+  id: string;
+  title: string;
+  /** registry key of the icon in components/Icon.tsx */
+  icon: string;
+  category: AppCategory;
+  component: ComponentType<AppProps>;
+  /** lazy chunk; resolved by apps/index.ts */
+  defaultSize?: { w: number; h: number };
+  minSize?: { w: number; h: number };
+  singleton?: boolean;
+  /** file extensions this app can open, e.g. ['md', 'txt'] */
+  fileTypes?: string[];
+  /** e.g. ['ctrl+alt+t'] */
+  shortcuts?: string[];
+  keywords?: string[];
+  /** shown in the launcher; false hides (e.g. hidden dialogs) */
+  hidden?: boolean;
+  /** not shown on touch/mobile mode */
+  desktopOnly?: boolean;
+}
+
+export interface ThemeTokens {
+  [cssVar: `--${string}`]: string;
+}
+
+export interface ThemePack {
+  id: string;
+  name: string;
+  author: string;
+  version: string;
+  description?: string;
+  /** partial token overrides per mode */
+  tokens: { dark: ThemeTokens; light: ThemeTokens };
+  wallpaper?: { dark?: string; light?: string };
+  chrome?: 'glass' | 'solid';
+  radius?: 'tight' | 'round';
+}
+
+export interface VNode {
+  id: string;
+  parentId: string | null;
+  name: string;
+  kind: 'file' | 'folder';
+  mime: string;
+  size: number;
+  createdAt: number;
+  updatedAt: number;
+  /** text content, when the file is textual and small */
+  text?: string;
+  /** key in the blobs store for binary content */
+  blobKey?: string;
+  /** set when the node sits in the trash */
+  trashedAt?: number;
+  originalParentId?: string | null;
+  starred?: boolean;
+}
+
+export interface Note {
+  id: string;
+  title: string;
+  body: string;
+  color: string;
+  pinned: boolean;
+  tags: string[];
+  createdAt: number;
+  updatedAt: number;
+  /** shown as a sticky note on the desktop */
+  onDesktop?: boolean;
+  desktopPos?: { x: number; y: number };
+}
+
+export interface Shortcut {
+  id: string;
+  label: string;
+  url: string;
+  icon?: string;
+  /** data URL of a cached favicon */
+  favicon?: string;
+  target: 'desktop' | 'dock';
+  openMode: 'window' | 'tab';
+  createdAt: number;
+}
+
+export interface Toast {
+  id: string;
+  /** set when the notification is filed in the notification centre */
+  createdAt?: number;
+  title: string;
+  body?: string;
+  kind: 'info' | 'success' | 'warning' | 'error';
+  /** ms; 0 = sticky */
+  timeout?: number;
+  action?: { label: string; run: () => void };
+}
+
+export interface Settings {
+  mode: Mode;
+  themePack: string;
+  accent: string | null;
+  layout: LayoutStyle;
+  locale: Locale;
+  wallpaper: string | null;
+  wallpaperDim: number;
+  transparency: number;
+  blur: number;
+  iconSize: number;
+  dockSize: number;
+  dockPosition: 'bottom' | 'left' | 'right';
+  dockAutoHide: boolean;
+  fontScale: number;
+  reducedMotion: boolean;
+  highContrast: boolean;
+  clock24h: boolean;
+  showSeconds: boolean;
+  firstRunDone: boolean;
+  lockPinHash: string | null;
+  pinSalt: string | null;
+  backupReminder: boolean;
+  lastBackupAt: number | null;
+  weatherConsent: boolean;
+  analytics: boolean;
+  showDesktopIcons: boolean;
+}
+
+export interface ToolEntry {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: 'security' | 'pdf' | 'image' | 'text' | 'dev';
+  mode: 'embedded' | 'external' | 'native';
+  url?: string;
+  appId?: string;
+  /** third-party services need an explicit warning before a file is sent */
+  thirdParty?: boolean;
+  note?: string;
+}
+
+export interface SessionState {
+  windows: WindowState[];
+  nextZ: number;
+  activeWorkspace: number;
+  focusOrder: string[];
+}
