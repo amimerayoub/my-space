@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AppTile, Icon } from './Icon';
+import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
 import { useUi } from '@/services/ui';
 import { useMachine } from '@/services/machine';
 import { useWindows } from '@/services/windows';
@@ -7,7 +8,7 @@ import { useI18n, useT } from '@/services/i18n';
 import { switcherList, SHORTCUTS } from '@/services/shortcuts';
 import { verifyPin } from '@/services/pin';
 import { powerOn, restartMachine } from '@/services/power';
-import { getApp } from '@/services/appRegistry';
+import { getApp, iconIdFor } from '@/services/appRegistry';
 import { Button, Input, Kbd, Modal } from './ui';
 import { useContextMenu } from './ContextMenu';
 
@@ -172,7 +173,7 @@ export function Switcher() {
               useUi.getState().setSwitcher(false);
             }}
           >
-            <AppTile name={getApp(w.appId)?.icon ?? 'file'} size={30} />
+            <AppIcon id={iconIdFor(getApp(w.appId)) ?? 'emu'} size={48} />
             <span className="truncate">{w.title}</span>
           </button>
         ))}
@@ -231,6 +232,7 @@ export function LockScreen() {
 
   return (
     <div className="lock-screen">
+      <AppIcon id="clock" size={44} label="emu lock screen" />
       <p className="lock-screen__time">{now.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</p>
       <p className="muted">{now.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <form

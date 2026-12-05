@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { AppTile } from './Icon';
+import { AppIcon } from './AppIcon';
+import { ShortcutIcon } from './ShortcutIcon';
+import { Icon } from './Icon';
 import { useMachine } from '@/services/machine';
 import { useWindows } from '@/services/windows';
 import { useUi } from '@/services/ui';
-import { getApp } from '@/services/appRegistry';
+import { getApp, iconIdFor } from '@/services/appRegistry';
 import { launchApp } from '@/services/launch';
 import { useContextMenu } from './ContextMenu';
 import { useT } from '@/services/i18n';
@@ -22,6 +24,7 @@ export function Dock() {
   const shortcuts = useMachine((s) => s.shortcuts);
   const windows = useWindows((s) => s.windows);
   const activeId = useWindows((s) => s.activeId);
+  const launcherOpen = useUi((s) => s.launcher);
   const menu = useContextMenu();
   const [revealed, setRevealed] = useState(false);
 
@@ -85,7 +88,7 @@ export function Dock() {
         }
         aria-label={app.title}
       >
-        <AppTile name={app.icon} size={size - 12} />
+        <AppIcon id={iconIdFor(app) ?? app.id} size={size - 12} eager />
         <span className="dock__label">{app.title}</span>
       </button>
     );
@@ -105,6 +108,18 @@ export function Dock() {
         style={{ ['--dock-size' as string]: `${size}px` }}
       >
         <div className="dock__inner">
+          <button
+            type="button"
+            className={`dock__item dock__start ${launcherOpen ? 'is-active' : ''}`}
+            onClick={() => useUi.getState().setLauncher(!launcherOpen)}
+            aria-label={`Start menu — ${t('menu.apps')}`}
+            aria-expanded={launcherOpen}
+            title={`${t('menu.apps')} — Super`}
+          >
+            <AppIcon id="emu" size={size - 12} eager label={t('menu.apps')} />
+            <span className="dock__label">{t('menu.apps')}</span>
+          </button>
+          <span className="dock__sep" aria-hidden="true" />
           {pinnedApps.map((id) => appItem(`pin-${id}`, id))}
           {extras.length + dockShortcuts.length > 0 ? <span className="dock__sep" aria-hidden="true" /> : null}
           {extras.map((id) => appItem(`run-${id}`, id))}
@@ -126,17 +141,12 @@ export function Dock() {
                 ])
               }
             >
-              {sc.favicon || sc.icon?.startsWith('data:') ? (
-                <img
-                  src={sc.favicon ?? sc.icon}
-                  alt=""
-                  width={size - 22}
-                  height={size - 22}
-                  style={{ borderRadius: 'var(--radius-sm)' }}
-                />
-              ) : (
-                <AppTile name={sc.icon ?? 'globe'} size={size - 12} />
-              )}
+              <span className="shortcut-slot">
+                <ShortcutIcon label={sc.label} url={sc.url} custom={sc.icon ?? sc.favicon} size={size - 12} />
+                <span className="shortcut-slot__badge">
+                  <Icon name="external" size={9} />
+                </span>
+              </span>
               <span className="dock__label">{sc.label}</span>
             </button>
           ))}
@@ -147,7 +157,7 @@ export function Dock() {
             onClick={() => launchApp('files', { view: 'trash' })}
             aria-label="Trash"
           >
-            <AppTile name="trash" size={size - 12} />
+            <AppIcon id="trash" size={size - 12} eager />
             <span className="dock__label">Trash</span>
           </button>
         </div>

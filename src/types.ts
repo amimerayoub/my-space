@@ -56,8 +56,10 @@ export type AppCategory =
 export interface AppDefinition {
   id: string;
   title: string;
-  /** registry key of the icon in components/Icon.tsx */
+  /** registry key of the icon in components/Icon.tsx (fallback tile glyph) */
   icon: string;
+  /** pack app id in public/icons.json; omit to reuse `id`, see src/icons/registry.ts */
+  iconId?: string;
   category: AppCategory;
   component: ComponentType<AppProps>;
   /** lazy chunk; resolved by apps/index.ts */
@@ -88,6 +90,8 @@ export interface ThemePack {
   /** partial token overrides per mode */
   tokens: { dark: ThemeTokens; light: ThemeTokens };
   wallpaper?: { dark?: string; light?: string };
+  /** replace pack artwork for specific apps: id -> { light|dark: { size: path } } */
+  icons?: Record<string, { light?: Record<string, string>; dark?: Record<string, string> }>;
   chrome?: 'glass' | 'solid';
   radius?: 'tight' | 'round';
 }
@@ -161,6 +165,11 @@ export interface Settings {
   blur: number;
   iconSize: number;
   dockSize: number;
+  /** which artwork set to use regardless of mode */
+  iconSet: 'auto' | 'light' | 'dark';
+  iconShadows: boolean;
+  /** thin hairline ring drawn around every app icon */
+  iconOutline: boolean;
   dockPosition: 'bottom' | 'left' | 'right';
   dockAutoHide: boolean;
   fontScale: number;
@@ -183,6 +192,8 @@ export interface ToolEntry {
   name: string;
   description: string;
   icon: string;
+  /** pack app id for the artwork; native tools inherit their app's iconId */
+  iconId?: string;
   category: 'security' | 'pdf' | 'image' | 'text' | 'dev';
   mode: 'embedded' | 'external' | 'native';
   url?: string;

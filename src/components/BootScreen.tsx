@@ -3,6 +3,7 @@ import { useUi } from '@/services/ui';
 import { useI18n } from '@/services/i18n';
 import { translate } from '@/services/i18n';
 import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
 
 const LINES = [
   'mount /dev/indexdb — ok',
@@ -45,7 +46,10 @@ export function BootScreen() {
 
   return (
     <div className={`boot-screen ${gone ? 'is-done' : ''}`} role="status" aria-live="polite">
-      <div className="boot-logo">emu</div>
+      <div className="boot-mark">
+        <AppIcon id="emu" size={112} eager label="emu" />
+        <span className="boot-logo">emu</span>
+      </div>
       <div className="boot-bar" aria-hidden="true">
         <div
           className="boot-bar__fill"

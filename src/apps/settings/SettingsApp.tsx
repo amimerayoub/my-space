@@ -12,7 +12,9 @@ import { setPin, clearPin } from '@/services/pin';
 import { SHORTCUTS } from '@/services/shortcuts';
 import { restartMachine } from '@/services/power';
 import { Button, Card, ConfirmDialog, Field, Input, Kbd, Segmented, Select, Slider, Toggle } from '@/components/ui';
-import { Icon, AppTile } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
+import { AppIcon } from '@/components/AppIcon';
+import { ThemePreview } from '@/components/ThemePreview';
 
 /* ---------------------------------------------------------------------------
    Settings. Every control writes to machine settings (IndexedDB) and the theme
@@ -128,41 +130,7 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
                         }}
                       >
                         <div className="col gap-2">
-                          <div
-                            aria-hidden="true"
-                            style={{
-                              height: 56,
-                              borderRadius: 'var(--radius-sm)',
-                              background:
-                                p.tokens.dark?.['--color-bg-primary'] ??
-                                'linear-gradient(135deg, var(--gradient-deep, #0b0b0b), var(--color-accent-soft))',
-                              position: 'relative',
-                              overflow: 'hidden',
-                            }}
-                          >
-                            <span
-                              style={{
-                                position: 'absolute',
-                                inset: 'auto 8px 8px auto',
-                                width: 26,
-                                height: 6,
-                                borderRadius: 999,
-                                background: p.tokens.dark?.['--color-accent'] ?? 'var(--color-accent)',
-                              }}
-                            />
-                            <span
-                              style={{
-                                position: 'absolute',
-                                left: 8,
-                                top: 8,
-                                width: 34,
-                                height: 34,
-                                borderRadius: 'var(--radius-sm)',
-                                border: '1px solid var(--glass-border)',
-                                background: p.tokens.dark?.['--color-bg-secondary'] ?? 'var(--color-bg-secondary)',
-                              }}
-                            />
-                          </div>
+                          <ThemePreview pack={p} mode={settings.mode} />
                           <strong className="text-sm">{p.name}</strong>
                           <span className="text-xs muted">{p.description}</span>
                           <span className="mono text-xs muted">
@@ -305,6 +273,41 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
                     onChange={(v) => patch({ iconSize: v })}
                     format={(v) => `${v}px`}
                   />
+                  <Field label={t('settings.iconSet')} hint={t('settings.iconSetHint')}>
+                    <Segmented
+                      label={t('settings.iconSet')}
+                      value={settings.iconSet ?? 'auto'}
+                      onChange={(v: 'auto' | 'light' | 'dark') => patch({ iconSet: v })}
+                      options={[
+                        { value: 'auto', label: t('settings.followTheme') },
+                        { value: 'light', label: 'Light glass' },
+                        { value: 'dark', label: 'Dark glass' },
+                      ]}
+                    />
+                  </Field>
+                  <Toggle
+                    label={t('settings.iconShadows')}
+                    description={t('settings.iconShadowsHint')}
+                    checked={settings.iconShadows === true}
+                    onChange={(v) => patch({ iconShadows: v })}
+                  />
+                  <Toggle
+                    label={t('settings.iconOutline')}
+                    description={t('settings.iconOutlineHint')}
+                    checked={settings.iconOutline === true}
+                    onChange={(v) => patch({ iconOutline: v })}
+                  />
+                  <div className="row gap-3">
+                    <Button
+                      icon="refresh"
+                      onClick={() => {
+                        patch({ iconSet: 'auto', iconShadows: false, iconOutline: false, iconSize: 64, dockSize: 56 });
+                        useMachine.getState().notify({ title: t('settings.iconsReset'), kind: 'success' });
+                      }}
+                    >
+                      {t('settings.resetIcons')}
+                    </Button>
+                  </div>
                   <Toggle
                     label="Auto-hide the dock"
                     checked={settings.dockAutoHide}
@@ -604,7 +607,7 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
             {section === 'about' ? (
               <>
                 <div className="row gap-3">
-                  <AppTile name="zap" size={54} />
+                  <AppIcon id="emu" size={64} label="emu" />
                   <div className="col gap-1">
                     <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'var(--text-3xl)' }}>emu</h2>
                     <p className="text-sm muted">

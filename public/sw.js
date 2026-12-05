@@ -12,7 +12,21 @@
 const VERSION = 'emu-v1';
 const SHELL = `${VERSION}-shell`;
 const ASSETS = `${VERSION}-assets`;
-const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const SHELL_URLS = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/favicon/favicon.svg',
+  '/favicon/favicon.ico',
+  '/favicon/favicon-32.png',
+  '/favicon/apple-touch-icon.png',
+  '/favicon/pwa-192.png',
+];
+
+/* Icon sizes the shell actually paints: 16/32 for chrome, 64 for the dock and
+ * desktop, 128 for hover magnification. The 256 px files stay on the network —
+ * precaching them would cost 2.4 MB for one About screen. */
+const ICON_SIZES = ['16', '32', '64', '128'];
 
 /**
  * Precache the shell *and* the entry bundle. The hashed file names are only
@@ -20,9 +34,31 @@ const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
  * being duplicated here — that is what makes a first-load-then-offline reload
  * work, not just a second visit.
  */
+async function precacheIcons(cache) {
+  // URLs come from the pack manifest, so adding an app needs no SW edit; the
+  // ?v= query is the _rev field, which src/icons/registry.ts appends too.
+  try {
+    const pack = await (await fetch('/icons.json', { cache: 'no-store' })).json();
+    const rev = pack._rev ?? '1';
+    const urls = [];
+    for (const [id, entry] of Object.entries(pack)) {
+      if (id.startsWith('_') || !entry || !entry.light) continue;
+      for (const set of ['light', 'dark']) {
+        for (const size of ICON_SIZES) {
+          if (entry[set]?.[size]) urls.push(`/${entry[set][size]}?v=${rev}`);
+        }
+      }
+    }
+    await cache.addAll(urls);
+  } catch {
+    /* icons fall back to the generated tile, and runtime caching still applies */
+  }
+}
+
 async function precache() {
   const cache = await caches.open(SHELL);
   await cache.addAll(SHELL_URLS).catch(() => undefined);
+  await precacheIcons(cache);
   try {
     const html = await (await fetch('/index.html', { cache: 'no-store' })).text();
     const assets = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);

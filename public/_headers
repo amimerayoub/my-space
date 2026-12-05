@@ -20,8 +20,16 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The pack is versioned by the ?v= query in icons.json's _rev, so the files
+# themselves can be immutable.
 /icons/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000, immutable
+
+/favicon/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/icons.json
+  Cache-Control: public, max-age=86400
 
 /*.png
   Cache-Control: public, max-age=604800

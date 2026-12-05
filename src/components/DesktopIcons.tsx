@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { AppTile, Icon } from './Icon';
+import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
 import { ShortcutIcon } from './ShortcutIcon';
 import { useMachine } from '@/services/machine';
-import { getApp } from '@/services/appRegistry';
+import { getApp, iconIdFor } from '@/services/appRegistry';
 import { launchApp } from '@/services/launch';
 import { useUi } from '@/services/ui';
 import { useContextMenu, type MenuItem } from './ContextMenu';
@@ -18,11 +19,25 @@ import type { Shortcut } from '@/types';
    draggable on a coarse grid, both with a right-click menu.
    ------------------------------------------------------------------------- */
 
+/* A desktop column, not a row: items fill downward, then step right, the way
+   a real file manager lays out an unsorted icon view. Slots are absolute so a
+   dragged icon and a never-moved icon share one coordinate space. */
 const GRID = 96;
 const ROW = 104;
-const snap = (v: number, cell: number) => Math.max(0, Math.round(v / cell) * cell);
+const PAD_X = 12;
+const PAD_Y = 20;
+const MAX_ROWS = 6;
+const snap = (v: number, cell: number, pad: number) => pad + Math.max(0, Math.round((v - pad) / cell) * cell);
 
-function useDrag(initial: { x: number; y: number } | undefined, onEnd?: (p: { x: number; y: number }) => void) {
+/** Where an icon sits when the user never dragged it. */
+export function slotFor(index: number): { x: number; y: number } {
+  return { x: PAD_X + Math.floor(index / MAX_ROWS) * GRID, y: PAD_Y + (index % MAX_ROWS) * ROW };
+}
+
+function useDrag(
+  initial: { x: number; y: number } | undefined,
+  onEnd?: (p: { x: number; y: number }) => void,
+) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState(initial ?? { x: -1, y: -1 });
 
@@ -37,16 +52,16 @@ function useDrag(initial: { x: number; y: number } | undefined, onEnd?: (p: { x:
     const dy = e.clientY - rect.top;
     const move = (ev: PointerEvent) => {
       setPos({
-        x: snap(ev.clientX - hostRect.left - dx, GRID),
-        y: snap(ev.clientY - hostRect.top - dy, ROW),
+        x: snap(ev.clientX - hostRect.left - dx, GRID, PAD_X),
+        y: snap(ev.clientY - hostRect.top - dy, ROW, PAD_Y),
       });
     };
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       const next = {
-        x: snap(ev.clientX - hostRect.left - dx, GRID),
-        y: snap(ev.clientY - hostRect.top - dy, ROW),
+        x: snap(ev.clientX - hostRect.left - dx, GRID, PAD_X),
+        y: snap(ev.clientY - hostRect.top - dy, ROW, PAD_Y),
       };
       setPos(next);
       onEnd?.(next);
@@ -58,16 +73,17 @@ function useDrag(initial: { x: number; y: number } | undefined, onEnd?: (p: { x:
   return { ref, pos, start };
 }
 
-function DeskApp({ appId }: { appId: string }) {
+function DeskApp({ appId, index }: { appId: string; index: number }) {
   const t = useT();
   const app = getApp(appId);
+  const iconSize = useMachine((s) => s.settings.iconSize);
   const positions = useMachine((s) => s.desktopPositions);
   const move = useMachine((s) => s.moveDesktopItem);
   const removeDesktop = useMachine((s) => s.removeDesktopItem);
   const pin = useMachine((s) => s.setPinnedApps);
   const pinnedApps = useMachine((s) => s.pinnedApps);
   const key = `app:${appId}`;
-  const { ref, pos, start } = useDrag(positions[key], (p) => move(key, p));
+  const { ref, pos, start } = useDrag(positions[key] ?? slotFor(index), (p) => move(key, p));
   const menu = useContextMenu();
   if (!app) return null;
 
@@ -94,20 +110,21 @@ function DeskApp({ appId }: { appId: string }) {
       aria-label={app.title}
       onKeyDown={(e) => e.key === 'Enter' && launchApp(appId)}
     >
-      <AppTile name={app.icon} size={44} />
+      <AppIcon id={iconIdFor(app) ?? app.id} size={iconSize} />
       <span className="desk-icon__label">{app.title}</span>
     </div>
   );
 }
 
-function DeskShortcut({ sc }: { sc: Shortcut }) {
+function DeskShortcut({ sc, index }: { sc: Shortcut; index: number }) {
   const t = useT();
+  const iconSize = useMachine((s) => s.settings.iconSize);
   const positions = useMachine((s) => s.desktopPositions);
   const move = useMachine((s) => s.moveDesktopItem);
   const removeShortcut = useMachine((s) => s.removeShortcut);
   const removeDesktop = useMachine((s) => s.removeDesktopItem);
   const key = `shortcut:${sc.id}`;
-  const { ref, pos, start } = useDrag(positions[key], (p) => move(key, p));
+  const { ref, pos, start } = useDrag(positions[key] ?? slotFor(index), (p) => move(key, p));
   const menu = useContextMenu();
 
   const items: MenuItem[] = [
@@ -137,7 +154,7 @@ function DeskShortcut({ sc }: { sc: Shortcut }) {
       aria-label={`${sc.label} (website)`}
       onKeyDown={(e) => e.key === 'Enter' && openWebsiteShortcut(sc)}
     >
-      <ShortcutIcon label={sc.label} url={sc.url} custom={sc.icon} size={44} />
+      <ShortcutIcon label={sc.label} url={sc.url} custom={sc.icon} size={iconSize} />
       <span className="desk-icon__label">{sc.label}</span>
       <span className="desk-icon__badge">
         <Icon name="external" size={9} />
@@ -160,8 +177,8 @@ function StickyNote({ id }: { id: string }) {
       ref={ref}
       className="sticky-note"
       style={{
-        left: pos.x >= 0 ? pos.x : 24 + (note.id.charCodeAt(5) % 4) * 60,
-        top: pos.y >= 0 ? pos.y : 140,
+        left: pos.x >= 0 ? pos.x : PAD_X + GRID * 2 + (note.id.charCodeAt(5) % 2) * GRID,
+        top: pos.y >= 0 ? pos.y : PAD_Y + ROW * (note.id.charCodeAt(6) % 3),
         borderColor: note.color === 'cyan' ? 'var(--color-accent-line)' : undefined,
         background: note.color === 'amber' ? 'var(--color-warning-bg, var(--color-bg-tertiary))' : undefined,
       }}
@@ -182,6 +199,7 @@ function StickyNote({ id }: { id: string }) {
       }
     >
       <div className="sticky-note__head" onPointerDown={start}>
+        <AppIcon id="pins" size={16} className="app-icon--tiny" />
         <span className="sticky-note__title">{note.title}</span>
         <button
           type="button"
@@ -336,14 +354,14 @@ export function DesktopIcons() {
       >
         {items
           .filter((i) => i.kind === 'app')
-          .map((i) => (
-            <DeskApp key={i.id} appId={i.id} />
+          .map((i, n) => (
+            <DeskApp key={i.id} appId={i.id} index={n} />
           ))}
         {items
           .filter((i) => i.kind === 'shortcut')
-          .map((i) => {
+          .map((i, n) => {
             const sc = shortcuts.find((s) => s.id === i.id);
-            return sc ? <DeskShortcut key={i.id} sc={sc} /> : null;
+            return sc ? <DeskShortcut key={i.id} sc={sc} index={n} /> : null;
           })}
         {stickyIds.map((id) => (
           <StickyNote key={id} id={id} />

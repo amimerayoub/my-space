@@ -12,6 +12,8 @@ import {
 } from 'react';
 import type { AppDefinition, AppProps as AppPropsType, SnapZone, WindowRect, WindowState } from '@/types';
 import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
+import { iconIdFor } from '@/services/appRegistry';
 import { Button, Spinner } from './ui';
 import { useContextMenu, type MenuItem } from './ContextMenu';
 import { useWindows } from '@/services/windows';
@@ -226,8 +228,17 @@ export function WindowFrame({
     >
       <div
         className="window__titlebar"
-        onPointerDown={(e) => beginDrag(e, 'move')}
-        onDoubleClick={() => !win.maximized && onToggleMax()}
+        onPointerDown={(e) => {
+          // The controls live inside the bar, so a drag must not swallow them:
+          // beginDrag calls preventDefault + setPointerCapture, which cancels the
+          // button's click. Anything interactive keeps its own pointer events.
+          if ((e.target as HTMLElement).closest('button, [role="menuitem"], input, select')) return;
+          beginDrag(e, 'move');
+        }}
+        onDoubleClick={(e) => {
+          if ((e.target as HTMLElement).closest('button')) return;
+          if (!win.maximized) onToggleMax();
+        }}
         onContextMenu={titleMenu}
       >
         {activeLayout ? (
@@ -249,7 +260,7 @@ export function WindowFrame({
           </div>
         ) : (
           <span className="window__icon">
-            <Icon name={app.icon} size={15} />
+            <AppIcon id={iconIdFor(app) ?? app.id} size={16} className="app-icon--tiny" label={app.title} />
           </span>
         )}
         <span className="window__title" onContextMenu={titleMenu}>

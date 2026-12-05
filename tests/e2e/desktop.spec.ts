@@ -1,18 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { booted, dock, windowOf } from './helpers';
 
 /* End-to-end coverage of the things that only break in a real browser:
    boot, first run, window management, persistence across reload, install.
    Note: desktop icons and dock buttons share accessible names, so launches go
    through `.dock__item` on purpose. */
 
-const dock = (page: Page, name: string) => page.locator(`.dock__item[aria-label="${name}"]`);
-// Titles are app-owned (Notes shows the note name), so tests target the app id.
-const windowOf = (page: Page, appId: string) => page.locator(`.window[data-app="${appId}"]`);
-
-async function booted(page: Page) {
-  await expect(page.locator('.boot-screen')).toBeHidden({ timeout: 20_000 });
-  await expect(page.locator('.topbar')).toBeVisible();
-}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -21,7 +14,10 @@ test.beforeEach(async ({ page }) => {
   await booted(page);
 });
 
-test('first run shows the tour and never again after it is finished', async ({ page }) => {
+test('the tour opens, and never again once it is finished', async ({ page }) => {
+  // beforeEach dismissed the first-run tour; the same window is reachable from
+  // the launcher hook, which is what the persistence check needs.
+  await page.evaluate(() => dispatchEvent(new Event('emu:get-started')));
   await expect(windowOf(page, 'getstarted')).toBeVisible();
   await page.getByRole('button', { name: 'Skip tour' }).click();
   await expect(windowOf(page, 'getstarted')).toBeHidden();

@@ -9,7 +9,7 @@ import { vfs } from './vfs';
    against two tabs corrupting each other through a Web Lock write token.
    ------------------------------------------------------------------------- */
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const WRITE_DELAY = 350;
 
 let writerToken: (() => void) | null = null;
@@ -29,8 +29,17 @@ export async function hydrateMachine(): Promise<void> {
     idb.get<number>('meta', 'schemaVersion'),
   ]);
 
-  if (version === undefined) await idb.put('meta', 'schemaVersion', SCHEMA_VERSION);
-  // Future migrations live here: if (version < 2) { ... }
+  // v2: the 1.0 icon sizes were too big for the dock and the desktop grid. A
+  // stored value that still equals the old default means the slider was never
+  // moved, so it is safe to bring it down; a deliberate choice is left alone.
+  if (machine && (version ?? 1) < 2) {
+    const st = machine.settings as Record<string, number> | undefined;
+    if (st) {
+      if (st.iconSize === 64) st.iconSize = 44;
+      if (st.dockSize === 56) st.dockSize = 44;
+    }
+  }
+  if ((version ?? 1) < SCHEMA_VERSION) await idb.put('meta', 'schemaVersion', SCHEMA_VERSION);
 
   if (machine) {
     useMachine.getState().hydrate(machine as never);

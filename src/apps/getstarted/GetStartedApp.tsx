@@ -4,8 +4,10 @@ import { useMachine } from '@/services/machine';
 import { themePacks } from '@/themes';
 import { locales } from '@/services/i18n';
 import { launchApp } from '@/services/launch';
-import { Button, Card, Kbd, Segmented, Toggle } from '@/components/ui';
-import { AppTile, Icon } from '@/components/Icon';
+import { Button, Kbd, Segmented, Toggle } from '@/components/ui';
+import { Icon } from '@/components/Icon';
+import { AppIcon } from '@/components/AppIcon';
+import { ThemePreview } from '@/components/ThemePreview';
 
 /* ---------------------------------------------------------------------------
    Get Started: five short steps, opened on the first boot and reachable from
@@ -52,6 +54,7 @@ export default function GetStartedApp({ setTitle, close }: AppProps) {
           <div className="col" style={{ padding: 'var(--space-6)', gap: 'var(--space-6)', maxWidth: 680 }}>
             {step === 0 ? (
               <>
+                <AppIcon id="emu" size={88} eager label="emu" />
                 <h2 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(30px, 5vw, 52px)', lineHeight: 1.05 }}>
                   A desktop that lives in your browser.
                 </h2>
@@ -80,44 +83,22 @@ export default function GetStartedApp({ setTitle, close }: AppProps) {
             {step === 1 ? (
               <>
                 <h3>Theme</h3>
-                <div className="row wrap gap-3">
+                <div className="row wrap gap-3" role="radiogroup" aria-label="Theme">
                   {themePacks.map((p) => (
-                    <Card
+                    <button
                       key={p.id}
-                      style={{
-                        width: 180,
-                        cursor: 'pointer',
-                        borderColor: settings.themePack === p.id ? 'var(--color-accent-line)' : undefined,
-                      }}
-                      onClick={() => patch({ themePack: p.id, wallpaper: null, layout: p.id === 'graphite' ? 'macos' : 'gnome' })}
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.themePack === p.id}
+                      className={`theme-card ${settings.themePack === p.id ? 'is-selected' : ''}`}
+                      onClick={() =>
+                        patch({ themePack: p.id, wallpaper: null, layout: p.id === 'graphite' ? 'macos' : 'gnome' })
+                      }
                     >
-                      <div className="col gap-2">
-                        <div
-                          aria-hidden="true"
-                          style={{
-                            height: 62,
-                            borderRadius: 'var(--radius-sm)',
-                            background: p.tokens.dark?.['--color-bg-primary'] ?? 'var(--color-bg-primary)',
-                            border: '1px solid var(--glass-border)',
-                            position: 'relative',
-                          }}
-                        >
-                          <span
-                            style={{
-                              position: 'absolute',
-                              left: 10,
-                              bottom: 10,
-                              width: 40,
-                              height: 6,
-                              borderRadius: 999,
-                              background: p.tokens.dark?.['--color-accent'] ?? 'var(--color-accent)',
-                            }}
-                          />
-                        </div>
-                        <strong className="text-sm">{p.name}</strong>
-                        <span className="text-xs muted">{p.description}</span>
-                      </div>
-                    </Card>
+                      <ThemePreview pack={p} mode={settings.mode} />
+                      <strong className="text-sm">{p.name}</strong>
+                      <span className="text-xs muted">{p.description}</span>
+                    </button>
                   ))}
                 </div>
                 <Segmented
@@ -216,8 +197,8 @@ export default function GetStartedApp({ setTitle, close }: AppProps) {
                 className={`list-row ${i === step ? 'is-selected' : ''}`}
                 onClick={() => setStep(i)}
               >
-                <span className="list-row__icon">
-                  <Icon name={i < step ? 'check' : 'panel'} size={14} />
+                <span className={`tour-dot ${i === step ? 'is-current' : ''}`} data-done={i < step || undefined}>
+                  {i < step ? <Icon name="check" size={11} strokeWidth={2.4} /> : i + 1}
                 </span>
                 <span className="list-row__title">{s}</span>
               </button>
@@ -226,7 +207,9 @@ export default function GetStartedApp({ setTitle, close }: AppProps) {
           <div className="pad-3 col gap-2">
             <Toggle label="Don’t show again" checked={dontShow} onChange={setDontShow} />
             <p className="text-xs muted">
-              Reachable later from the launcher (<AppTile name="grid" size={16} />) or the top bar Help menu.
+              Reachable later from the Start button (
+              <AppIcon id="emu" size={16} className="app-icon--inline" />
+              ) or the top bar Help menu.
             </p>
           </div>
         </aside>

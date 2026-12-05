@@ -10,7 +10,10 @@ export interface SearchResult {
   group: string;
   label: string;
   hint?: string;
+  /** line-icon key, used when there is no artwork */
   icon: string;
+  /** pack app id, preferred over `icon` when present */
+  iconId?: string;
   run: () => void;
 }
 
@@ -57,6 +60,7 @@ export function searchAll(rawQuery: string): SearchResult[] {
       label: app.title,
       hint: app.category,
       icon: app.icon,
+      iconId: app.iconId ?? app.id,
       run: () => launchApp(app.id),
     });
   }

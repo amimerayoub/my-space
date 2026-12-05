@@ -1,0 +1,462 @@
+{
+  "_rev": "2",
+  "archive": {
+    "dark": {
+      "128": "icons/dark/archive-128.png",
+      "16": "icons/dark/archive-16.png",
+      "256": "icons/dark/archive-256.png",
+      "32": "icons/dark/archive-32.png",
+      "64": "icons/dark/archive-64.png"
+    },
+    "light": {
+      "128": "icons/light/archive-128.png",
+      "16": "icons/light/archive-16.png",
+      "256": "icons/light/archive-256.png",
+      "32": "icons/light/archive-32.png",
+      "64": "icons/light/archive-64.png"
+    },
+    "name": "Archive"
+  },
+  "browser": {
+    "dark": {
+      "128": "icons/dark/browser-128.png",
+      "16": "icons/dark/browser-16.png",
+      "256": "icons/dark/browser-256.png",
+      "32": "icons/dark/browser-32.png",
+      "64": "icons/dark/browser-64.png"
+    },
+    "light": {
+      "128": "icons/light/browser-128.png",
+      "16": "icons/light/browser-16.png",
+      "256": "icons/light/browser-256.png",
+      "32": "icons/light/browser-32.png",
+      "64": "icons/light/browser-64.png"
+    },
+    "name": "Browser"
+  },
+  "calculator": {
+    "dark": {
+      "128": "icons/dark/calculator-128.png",
+      "16": "icons/dark/calculator-16.png",
+      "256": "icons/dark/calculator-256.png",
+      "32": "icons/dark/calculator-32.png",
+      "64": "icons/dark/calculator-64.png"
+    },
+    "light": {
+      "128": "icons/light/calculator-128.png",
+      "16": "icons/light/calculator-16.png",
+      "256": "icons/light/calculator-256.png",
+      "32": "icons/light/calculator-32.png",
+      "64": "icons/light/calculator-64.png"
+    },
+    "name": "Calculator"
+  },
+  "calendar": {
+    "dark": {
+      "128": "icons/dark/calendar-128.png",
+      "16": "icons/dark/calendar-16.png",
+      "256": "icons/dark/calendar-256.png",
+      "32": "icons/dark/calendar-32.png",
+      "64": "icons/dark/calendar-64.png"
+    },
+    "light": {
+      "128": "icons/light/calendar-128.png",
+      "16": "icons/light/calendar-16.png",
+      "256": "icons/light/calendar-256.png",
+      "32": "icons/light/calendar-32.png",
+      "64": "icons/light/calendar-64.png"
+    },
+    "name": "Calendar"
+  },
+  "clock": {
+    "dark": {
+      "128": "icons/dark/clock-128.png",
+      "16": "icons/dark/clock-16.png",
+      "256": "icons/dark/clock-256.png",
+      "32": "icons/dark/clock-32.png",
+      "64": "icons/dark/clock-64.png"
+    },
+    "light": {
+      "128": "icons/light/clock-128.png",
+      "16": "icons/light/clock-16.png",
+      "256": "icons/light/clock-256.png",
+      "32": "icons/light/clock-32.png",
+      "64": "icons/light/clock-64.png"
+    },
+    "name": "Clock"
+  },
+  "cyberchef": {
+    "dark": {
+      "128": "icons/dark/cyberchef-128.png",
+      "16": "icons/dark/cyberchef-16.png",
+      "256": "icons/dark/cyberchef-256.png",
+      "32": "icons/dark/cyberchef-32.png",
+      "64": "icons/dark/cyberchef-64.png"
+    },
+    "light": {
+      "128": "icons/light/cyberchef-128.png",
+      "16": "icons/light/cyberchef-16.png",
+      "256": "icons/light/cyberchef-256.png",
+      "32": "icons/light/cyberchef-32.png",
+      "64": "icons/light/cyberchef-64.png"
+    },
+    "name": "CyberChef"
+  },
+  "emu": {
+    "dark": {
+      "128": "icons/dark/emu-128.png",
+      "16": "icons/dark/emu-16.png",
+      "256": "icons/dark/emu-256.png",
+      "32": "icons/dark/emu-32.png",
+      "64": "icons/dark/emu-64.png"
+    },
+    "light": {
+      "128": "icons/light/emu-128.png",
+      "16": "icons/light/emu-16.png",
+      "256": "icons/light/emu-256.png",
+      "32": "icons/light/emu-32.png",
+      "64": "icons/light/emu-64.png"
+    },
+    "name": "emu (clover / Start)"
+  },
+  "files": {
+    "dark": {
+      "128": "icons/dark/files-128.png",
+      "16": "icons/dark/files-16.png",
+      "256": "icons/dark/files-256.png",
+      "32": "icons/dark/files-32.png",
+      "64": "icons/dark/files-64.png"
+    },
+    "light": {
+      "128": "icons/light/files-128.png",
+      "16": "icons/light/files-16.png",
+      "256": "icons/light/files-256.png",
+      "32": "icons/light/files-32.png",
+      "64": "icons/light/files-64.png"
+    },
+    "name": "Files"
+  },
+  "game-2048": {
+    "name": "2048",
+    "dark": {
+      "16": "icons/dark/game-2048-16.png",
+      "32": "icons/dark/game-2048-32.png",
+      "64": "icons/dark/game-2048-64.png",
+      "128": "icons/dark/game-2048-128.png",
+      "256": "icons/dark/game-2048-256.png"
+    },
+    "light": {
+      "16": "icons/light/game-2048-16.png",
+      "32": "icons/light/game-2048-32.png",
+      "64": "icons/light/game-2048-64.png",
+      "128": "icons/light/game-2048-128.png",
+      "256": "icons/light/game-2048-256.png"
+    }
+  },
+  "game-minesweeper": {
+    "name": "Minesweeper",
+    "dark": {
+      "16": "icons/dark/game-minesweeper-16.png",
+      "32": "icons/dark/game-minesweeper-32.png",
+      "64": "icons/dark/game-minesweeper-64.png",
+      "128": "icons/dark/game-minesweeper-128.png",
+      "256": "icons/dark/game-minesweeper-256.png"
+    },
+    "light": {
+      "16": "icons/light/game-minesweeper-16.png",
+      "32": "icons/light/game-minesweeper-32.png",
+      "64": "icons/light/game-minesweeper-64.png",
+      "128": "icons/light/game-minesweeper-128.png",
+      "256": "icons/light/game-minesweeper-256.png"
+    }
+  },
+  "game-snake": {
+    "name": "Snake",
+    "dark": {
+      "16": "icons/dark/game-snake-16.png",
+      "32": "icons/dark/game-snake-32.png",
+      "64": "icons/dark/game-snake-64.png",
+      "128": "icons/dark/game-snake-128.png",
+      "256": "icons/dark/game-snake-256.png"
+    },
+    "light": {
+      "16": "icons/light/game-snake-16.png",
+      "32": "icons/light/game-snake-32.png",
+      "64": "icons/light/game-snake-64.png",
+      "128": "icons/light/game-snake-128.png",
+      "256": "icons/light/game-snake-256.png"
+    }
+  },
+  "game-tictactoe": {
+    "name": "Tic-Tac-Toe",
+    "dark": {
+      "16": "icons/dark/game-tictactoe-16.png",
+      "32": "icons/dark/game-tictactoe-32.png",
+      "64": "icons/dark/game-tictactoe-64.png",
+      "128": "icons/dark/game-tictactoe-128.png",
+      "256": "icons/dark/game-tictactoe-256.png"
+    },
+    "light": {
+      "16": "icons/light/game-tictactoe-16.png",
+      "32": "icons/light/game-tictactoe-32.png",
+      "64": "icons/light/game-tictactoe-64.png",
+      "128": "icons/light/game-tictactoe-128.png",
+      "256": "icons/light/game-tictactoe-256.png"
+    }
+  },
+  "games": {
+    "dark": {
+      "128": "icons/dark/games-128.png",
+      "16": "icons/dark/games-16.png",
+      "256": "icons/dark/games-256.png",
+      "32": "icons/dark/games-32.png",
+      "64": "icons/dark/games-64.png"
+    },
+    "light": {
+      "128": "icons/light/games-128.png",
+      "16": "icons/light/games-16.png",
+      "256": "icons/light/games-256.png",
+      "32": "icons/light/games-32.png",
+      "64": "icons/light/games-64.png"
+    },
+    "name": "Games"
+  },
+  "get-started": {
+    "dark": {
+      "128": "icons/dark/get-started-128.png",
+      "16": "icons/dark/get-started-16.png",
+      "256": "icons/dark/get-started-256.png",
+      "32": "icons/dark/get-started-32.png",
+      "64": "icons/dark/get-started-64.png"
+    },
+    "light": {
+      "128": "icons/light/get-started-128.png",
+      "16": "icons/light/get-started-16.png",
+      "256": "icons/light/get-started-256.png",
+      "32": "icons/light/get-started-32.png",
+      "64": "icons/light/get-started-64.png"
+    },
+    "name": "Get Started"
+  },
+  "image-editor": {
+    "dark": {
+      "128": "icons/dark/image-editor-128.png",
+      "16": "icons/dark/image-editor-16.png",
+      "256": "icons/dark/image-editor-256.png",
+      "32": "icons/dark/image-editor-32.png",
+      "64": "icons/dark/image-editor-64.png"
+    },
+    "light": {
+      "128": "icons/light/image-editor-128.png",
+      "16": "icons/light/image-editor-16.png",
+      "256": "icons/light/image-editor-256.png",
+      "32": "icons/light/image-editor-32.png",
+      "64": "icons/light/image-editor-64.png"
+    },
+    "name": "Image Editor"
+  },
+  "image-viewer": {
+    "dark": {
+      "128": "icons/dark/image-viewer-128.png",
+      "16": "icons/dark/image-viewer-16.png",
+      "256": "icons/dark/image-viewer-256.png",
+      "32": "icons/dark/image-viewer-32.png",
+      "64": "icons/dark/image-viewer-64.png"
+    },
+    "light": {
+      "128": "icons/light/image-viewer-128.png",
+      "16": "icons/light/image-viewer-16.png",
+      "256": "icons/light/image-viewer-256.png",
+      "32": "icons/light/image-viewer-32.png",
+      "64": "icons/light/image-viewer-64.png"
+    },
+    "name": "Image Viewer"
+  },
+  "media-player": {
+    "dark": {
+      "128": "icons/dark/media-player-128.png",
+      "16": "icons/dark/media-player-16.png",
+      "256": "icons/dark/media-player-256.png",
+      "32": "icons/dark/media-player-32.png",
+      "64": "icons/dark/media-player-64.png"
+    },
+    "light": {
+      "128": "icons/light/media-player-128.png",
+      "16": "icons/light/media-player-16.png",
+      "256": "icons/light/media-player-256.png",
+      "32": "icons/light/media-player-32.png",
+      "64": "icons/light/media-player-64.png"
+    },
+    "name": "Media Player"
+  },
+  "notes": {
+    "dark": {
+      "128": "icons/dark/notes-128.png",
+      "16": "icons/dark/notes-16.png",
+      "256": "icons/dark/notes-256.png",
+      "32": "icons/dark/notes-32.png",
+      "64": "icons/dark/notes-64.png"
+    },
+    "light": {
+      "128": "icons/light/notes-128.png",
+      "16": "icons/light/notes-16.png",
+      "256": "icons/light/notes-256.png",
+      "32": "icons/light/notes-32.png",
+      "64": "icons/light/notes-64.png"
+    },
+    "name": "Notes"
+  },
+  "paint": {
+    "dark": {
+      "128": "icons/dark/paint-128.png",
+      "16": "icons/dark/paint-16.png",
+      "256": "icons/dark/paint-256.png",
+      "32": "icons/dark/paint-32.png",
+      "64": "icons/dark/paint-64.png"
+    },
+    "light": {
+      "128": "icons/light/paint-128.png",
+      "16": "icons/light/paint-16.png",
+      "256": "icons/light/paint-256.png",
+      "32": "icons/light/paint-32.png",
+      "64": "icons/light/paint-64.png"
+    },
+    "name": "Paint"
+  },
+  "pdf-editor": {
+    "dark": {
+      "128": "icons/dark/pdf-editor-128.png",
+      "16": "icons/dark/pdf-editor-16.png",
+      "256": "icons/dark/pdf-editor-256.png",
+      "32": "icons/dark/pdf-editor-32.png",
+      "64": "icons/dark/pdf-editor-64.png"
+    },
+    "light": {
+      "128": "icons/light/pdf-editor-128.png",
+      "16": "icons/light/pdf-editor-16.png",
+      "256": "icons/light/pdf-editor-256.png",
+      "32": "icons/light/pdf-editor-32.png",
+      "64": "icons/light/pdf-editor-64.png"
+    },
+    "name": "PDF Editor"
+  },
+  "pins": {
+    "dark": {
+      "128": "icons/dark/pins-128.png",
+      "16": "icons/dark/pins-16.png",
+      "256": "icons/dark/pins-256.png",
+      "32": "icons/dark/pins-32.png",
+      "64": "icons/dark/pins-64.png"
+    },
+    "light": {
+      "128": "icons/light/pins-128.png",
+      "16": "icons/light/pins-16.png",
+      "256": "icons/light/pins-256.png",
+      "32": "icons/light/pins-32.png",
+      "64": "icons/light/pins-64.png"
+    },
+    "name": "Pins"
+  },
+  "portfolio": {
+    "dark": {
+      "128": "icons/dark/portfolio-128.png",
+      "16": "icons/dark/portfolio-16.png",
+      "256": "icons/dark/portfolio-256.png",
+      "32": "icons/dark/portfolio-32.png",
+      "64": "icons/dark/portfolio-64.png"
+    },
+    "light": {
+      "128": "icons/light/portfolio-128.png",
+      "16": "icons/light/portfolio-16.png",
+      "256": "icons/light/portfolio-256.png",
+      "32": "icons/light/portfolio-32.png",
+      "64": "icons/light/portfolio-64.png"
+    },
+    "name": "Portfolio"
+  },
+  "screenshot": {
+    "dark": {
+      "128": "icons/dark/screenshot-128.png",
+      "16": "icons/dark/screenshot-16.png",
+      "256": "icons/dark/screenshot-256.png",
+      "32": "icons/dark/screenshot-32.png",
+      "64": "icons/dark/screenshot-64.png"
+    },
+    "light": {
+      "128": "icons/light/screenshot-128.png",
+      "16": "icons/light/screenshot-16.png",
+      "256": "icons/light/screenshot-256.png",
+      "32": "icons/light/screenshot-32.png",
+      "64": "icons/light/screenshot-64.png"
+    },
+    "name": "Screenshot"
+  },
+  "settings": {
+    "dark": {
+      "128": "icons/dark/settings-128.png",
+      "16": "icons/dark/settings-16.png",
+      "256": "icons/dark/settings-256.png",
+      "32": "icons/dark/settings-32.png",
+      "64": "icons/dark/settings-64.png"
+    },
+    "light": {
+      "128": "icons/light/settings-128.png",
+      "16": "icons/light/settings-16.png",
+      "256": "icons/light/settings-256.png",
+      "32": "icons/light/settings-32.png",
+      "64": "icons/light/settings-64.png"
+    },
+    "name": "Settings"
+  },
+  "terminal": {
+    "dark": {
+      "128": "icons/dark/terminal-128.png",
+      "16": "icons/dark/terminal-16.png",
+      "256": "icons/dark/terminal-256.png",
+      "32": "icons/dark/terminal-32.png",
+      "64": "icons/dark/terminal-64.png"
+    },
+    "light": {
+      "128": "icons/light/terminal-128.png",
+      "16": "icons/light/terminal-16.png",
+      "256": "icons/light/terminal-256.png",
+      "32": "icons/light/terminal-32.png",
+      "64": "icons/light/terminal-64.png"
+    },
+    "name": "Terminal"
+  },
+  "text-editor": {
+    "dark": {
+      "128": "icons/dark/text-editor-128.png",
+      "16": "icons/dark/text-editor-16.png",
+      "256": "icons/dark/text-editor-256.png",
+      "32": "icons/dark/text-editor-32.png",
+      "64": "icons/dark/text-editor-64.png"
+    },
+    "light": {
+      "128": "icons/light/text-editor-128.png",
+      "16": "icons/light/text-editor-16.png",
+      "256": "icons/light/text-editor-256.png",
+      "32": "icons/light/text-editor-32.png",
+      "64": "icons/light/text-editor-64.png"
+    },
+    "name": "Text Editor"
+  },
+  "trash": {
+    "dark": {
+      "128": "icons/dark/trash-128.png",
+      "16": "icons/dark/trash-16.png",
+      "256": "icons/dark/trash-256.png",
+      "32": "icons/dark/trash-32.png",
+      "64": "icons/dark/trash-64.png"
+    },
+    "light": {
+      "128": "icons/light/trash-128.png",
+      "16": "icons/light/trash-16.png",
+      "256": "icons/light/trash-256.png",
+      "32": "icons/light/trash-32.png",
+      "64": "icons/light/trash-64.png"
+    },
+    "name": "Trash"
+  }
+}

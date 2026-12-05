@@ -9,3 +9,7 @@ playwright-report
 .env
 .env.local
 *.local
+
+# visual review captures (npm run shots)
+.shots/
+__pycache__/

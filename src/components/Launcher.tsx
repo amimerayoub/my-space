@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { AppTile, Icon } from './Icon';
+import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
 import { useUi } from '@/services/ui';
 import { useMachine } from '@/services/machine';
-import { allApps, appsByCategory, categoryLabels } from '@/services/appRegistry';
+import { allApps, appsByCategory, categoryLabels, iconIdFor, iconIdForTool } from '@/services/appRegistry';
 import { launchApp } from '@/services/launch';
 import { tools } from '@/services/tools';
 import { useT } from '@/services/i18n';
@@ -87,7 +88,7 @@ export function Launcher() {
           <div className="launcher__grid">
             {tools.map((tool) => (
               <button key={tool.id} type="button" className="app-cell" onClick={() => openTool(tool.id)}>
-                <AppTile name={tool.icon} size={44} />
+                <AppIcon id={iconIdForTool(tool) ?? 'get-started'} size={44} />
                 <span>{tool.name}</span>
                 <span className="mono muted">{tool.mode === 'external' ? 'new tab' : tool.mode}</span>
               </button>
@@ -133,7 +134,7 @@ export function Launcher() {
                   ])
                 }
               >
-                <AppTile name={app.icon} size={44} />
+                <AppIcon id={iconIdFor(app) ?? app.id} size={44} />
                 <span>{app.title}</span>
               </button>
             ))}

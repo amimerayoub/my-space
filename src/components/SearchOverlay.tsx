@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
 import { useUi } from '@/services/ui';
 import { searchAll } from '@/services/search';
 import { useT } from '@/services/i18n';
@@ -107,7 +108,7 @@ export function SearchOverlay() {
                       onClick={() => run(i)}
                     >
                       <span className="search-item__icon">
-                        <Icon name={r.icon} size={15} />
+                        {r.iconId ? <AppIcon id={r.iconId} size={24} /> : <Icon name={r.icon} size={15} />}
                       </span>
                       <span className="search-item__text">
                         <span className="search-item__label">{r.label}</span>

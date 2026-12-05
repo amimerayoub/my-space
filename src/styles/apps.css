@@ -54,6 +54,11 @@
 .app__scroll--flush {
   padding: 0;
 }
+/* A pane that scrolls keeps its fixed width: flex:1 is for the main column. */
+.app__pane.app__scroll {
+  flex: none;
+  padding: var(--space-2);
+}
 .app__foot {
   display: flex;
   align-items: center;
@@ -345,5 +350,297 @@
   }
   .app__pane {
     width: 168px;
+  }
+}
+
+/* --------------------------- Get Started: looks --------------------------- */
+/* The card is a radio: it needs the same focus ring as the rest of the shell,
+   not a cursor change on a div. */
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 180px;
+  padding: var(--space-3);
+  text-align: left;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+.theme-card:hover {
+  border-color: var(--color-accent-line);
+}
+.theme-card.is-selected {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent-line), var(--shadow-1);
+}
+.theme-card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.theme-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 74px;
+  overflow: hidden;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+}
+.theme-preview__bar {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 10px;
+  padding: 0 5px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.theme-preview__bar i {
+  display: block;
+  height: 3px;
+  border-radius: 999px;
+  width: 8px;
+}
+.theme-preview__win {
+  position: absolute;
+  top: 16px;
+  left: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 62%;
+  height: 34px;
+  padding: 6px;
+  border: 1px solid var(--glass-border);
+  border-radius: 4px;
+  justify-content: center;
+}
+.theme-preview__win i {
+  display: block;
+  height: 4px;
+  border-radius: 999px;
+  width: 70%;
+}
+.theme-preview__dock {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+}
+.theme-preview__dock i {
+  display: block;
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+}
+
+/* Tour stepper: numbered, current step ringed, done steps ticked. */
+.tour-dot {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+}
+.tour-dot.is-current {
+  color: var(--color-accent);
+  border-color: var(--color-accent-line);
+  background: var(--color-accent-soft);
+}
+.tour-dot[data-done] {
+  color: var(--color-success, var(--color-accent));
+  border-color: var(--color-accent-line);
+}
+
+/* --------------------------- Browser: start pane -------------------------- */
+/* Links chosen because they render inside a frame, not because they are
+   popular. The note below the grid says what the app does to the address. */
+.browser-start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  max-width: 620px;
+}
+.browser-start__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-2);
+}
+.browser-start__cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  text-align: left;
+  color: var(--color-text-primary);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+.browser-start__cell:hover {
+  border-color: var(--color-accent-line);
+  background: var(--color-bg-hover);
+}
+.browser-start__cell:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.browser-start__cell svg {
+  color: var(--color-accent);
+  flex: none;
+}
+
+/* ------------------------------- browser chrome ---------------------------- */
+/* One nav row: grouped history buttons, an address pill carrying the site's
+   own favicon, then the page tools. Bookmarks are a flyout, never a sidebar. */
+.browser-navrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--glass-border);
+}
+.browser-navrow__group {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  flex: none;
+}
+.browser-addr {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-3);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.browser-addr:focus-within {
+  border-color: var(--color-accent-line);
+}
+.browser-addr input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-inline-start: 0;
+}
+.browser-fav {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  object-fit: contain;
+  flex: none;
+}
+.browser-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.browser-start__sub {
+  display: block;
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+.browser-marks__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+}
+.browser-marks {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  z-index: 6;
+  width: 300px;
+  max-height: 70%;
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+.browser-marks__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+}
+.browser-marks__open {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.browser-marks__open:hover {
+  background: var(--color-bg-hover);
+}
+
+/* ------------------------- window-responsive app shells ------------------- */
+/* A pane layout that only reacts to the viewport is wrong inside resizable
+   windows: apps react to their own width instead. Narrow windows get a
+   horizontal section strip instead of a tall half-empty sidebar. */
+.app {
+  container-type: inline-size;
+}
+@container (max-width: 640px) {
+  .app__body {
+    flex-direction: column;
+  }
+  .app__body > .app__pane {
+    width: auto;
+    flex: none;
+    flex-direction: row;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--glass-border);
+    padding: var(--space-1);
+  }
+  .app__body > .app__pane > .list {
+    display: flex;
+    flex-direction: row;
+    gap: 2px;
+    width: 100%;
+    overflow-x: auto;
+  }
+  .app__body > .app__pane .list-row {
+    flex: none;
+    width: auto;
   }
 }

@@ -1,4 +1,4 @@
-import type { AppCategory, AppDefinition } from '@/types';
+import type { AppCategory, AppDefinition, ToolEntry } from '@/types';
 import { appRegistry } from '@/apps';
 
 /* ---------------------------------------------------------------------------
@@ -8,6 +8,17 @@ import { appRegistry } from '@/apps';
 
 export function getApp(id: string): AppDefinition | undefined {
   return appRegistry[id];
+}
+
+/** Which pack artwork an app uses. Falls back to the app id, so an app with no
+ * `iconId` still resolves if the pack happens to ship that name. */
+export function iconIdFor(app: AppDefinition | undefined): string | undefined {
+  return app?.iconId ?? app?.id;
+}
+
+/** Tools reuse their host app's artwork; external ones declare the nearest id. */
+export function iconIdForTool(tool: ToolEntry): string | undefined {
+  return tool.iconId ?? (tool.appId ? iconIdFor(getApp(tool.appId)) : undefined);
 }
 
 export function allApps(): AppDefinition[] {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
 import { useUi } from '@/services/ui';
 import { useMachine } from '@/services/machine';
 import { useI18n, useT } from '@/services/i18n';
@@ -163,6 +164,7 @@ function CalendarPanel() {
   return (
     <div className="panel" role="dialog" aria-label={t('menu.view')}>
       <div className="panel__head">
+        <AppIcon id="calendar" size={16} className="app-icon--tiny" />
         <span className="panel__title">
           {month.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}
         </span>

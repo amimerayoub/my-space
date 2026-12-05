@@ -13,6 +13,7 @@ import './styles/ui.css';
 import './styles/shell.css';
 import './styles/apps.css';
 import './styles/tools.css';
+import './styles/icons.css';
 import { App } from './App';
 import { applyTheme, cacheThemeForBoot } from './services/theme';
 import { syncLocaleFromSettings } from './services/i18n';

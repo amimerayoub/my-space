@@ -8,11 +8,17 @@
       name="description"
       content="emu is a web desktop operating system that runs entirely in your browser. Windows, files, notes, games and tools — stored on your device, no account, works offline."
     />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)" />
     <link rel="canonical" href="https://emu.amimer.art/" />
-    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="icon" href="/favicon/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <!-- The Start clover is the first image the shell paints. It is preloaded
+         from the pre-paint script below, which already knows the resolved mode:
+         a static pair would preload the wrong set whenever the in-app theme
+         overrides the device preference. -->
 
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://emu.amimer.art/" />
@@ -38,6 +44,11 @@
             (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
           var root = document.documentElement;
           root.dataset.mode = dark ? 'dark' : 'light';
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = '/icons/' + (dark ? 'dark' : 'light') + '/emu-64.png?v=1';
+          document.head.appendChild(link);
           root.dataset.pack = saved.pack || 'electric';
           if (saved.accent) root.style.setProperty('--color-accent', saved.accent);
           if (saved.fontScale) root.style.setProperty('--font-scale', String(saved.fontScale));

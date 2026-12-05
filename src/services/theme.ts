@@ -1,5 +1,6 @@
 import type { Mode, ResolvedMode, Settings } from '@/types';
 import { getPack } from '@/themes';
+import { setIconOverrides } from '@/icons/registry';
 import { ensureContrast, luminance, rgba, shade } from '@/lib/color';
 
 /* ---------------------------------------------------------------------------
@@ -33,6 +34,7 @@ export function applyTheme(settings: Settings, onModeChange?: (mode: ResolvedMod
   const root = document.documentElement;
   const pack = getPack(settings.themePack);
   const tokens = pack.tokens[resolved];
+  setIconOverrides(pack.icons as never);
 
   root.dataset.mode = resolved;
   root.dataset.pack = pack.id;
@@ -47,6 +49,11 @@ export function applyTheme(settings: Settings, onModeChange?: (mode: ResolvedMod
   // Glass transparency and blur are user-tunable but stay inside safe bounds.
   setVar('--glass-blur', `${Math.max(0, Math.min(24, settings.blur))}px`);
   setVar('--dock-size', `${Math.max(40, Math.min(80, settings.dockSize))}px`);
+  setVar('--dock-icon-size', `${Math.max(36, Math.min(72, settings.dockSize - 12))}px`);
+  setVar('--desk-icon-size', `${Math.max(48, Math.min(96, settings.iconSize))}px`);
+  root.dataset.iconSet = settings.iconSet ?? 'auto';
+  root.dataset.iconShadow = settings.iconShadows === false ? 'off' : 'on';
+  root.dataset.iconOutline = settings.iconOutline ? 'on' : 'off';
   const surfaceAlpha = Math.max(0.02, Math.min(0.2, 0.05 + (100 - settings.transparency) / 500));
   setVar('--glass-surface', `rgba(255, 255, 255, ${surfaceAlpha.toFixed(3)})`);
 
@@ -65,9 +72,17 @@ export function applyTheme(settings: Settings, onModeChange?: (mode: ResolvedMod
   const wallpaper = settings.wallpaper || pack.wallpaper?.[resolved];
   if (wallpaper) setVar('--wallpaper', `url("${wallpaper}") center / cover no-repeat`);
 
-  // Keep the OS chrome in sync (mobile browser UI).
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', resolved === 'dark' ? '#000000' : '#ffffff');
+  // Keep the OS chrome in sync (mobile browser UI). index.html carries the two
+  // media-scoped defaults; this one is appended last, so an explicit in-app
+  // mode beats the device preference.
+  let meta = document.head.querySelector<HTMLMetaElement>('meta[data-theme-color]');
+  if (!meta) {
+    meta = document.createElement('meta');
+    meta.name = 'theme-color';
+    meta.dataset.themeColor = '';
+    document.head.append(meta);
+  }
+  meta.setAttribute('content', resolved === 'dark' ? '#0d0d0d' : '#f5f5f5');
 
   if (settings.mode === 'auto') {
     mediaQuery?.removeEventListener('change', mediaHandler as () => void);

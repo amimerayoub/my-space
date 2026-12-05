@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from './Icon';
+import { AppIcon } from './AppIcon';
 import { useMachine } from '@/services/machine';
 import { useUi } from '@/services/ui';
 import { useT, useI18n } from '@/services/i18n';
@@ -53,6 +54,7 @@ export function TopBar() {
   const showSeconds = useMachine((s) => s.settings.showSeconds);
   const layout = useMachine((s) => s.settings.layout);
   const panel = useUi((s) => s.panel);
+  const launcherOpen = useUi((s) => s.launcher);
   const windows = useWindows((s) => s.windows);
   const activeId = useWindows((s) => s.activeId);
   const activeWorkspace = useWindows((s) => s.activeWorkspace);
@@ -158,12 +160,16 @@ export function TopBar() {
       <div className="topbar__group">
         <button
           type="button"
-          className="topbar__btn"
-          onClick={() => useUi.getState().setLauncher(true)}
-          aria-label={t('menu.activities')}
+          className="topbar__btn start-btn"
+          onClick={() => useUi.getState().setLauncher(!launcherOpen)}
+          aria-label={`Start menu — ${t('menu.activities')}`}
+          aria-expanded={launcherOpen}
           title={`${t('menu.apps')} — Super`}
         >
-          <Icon name="grid" size={14} />
+          <span className="start-btn__clover">
+            {/* the clover is the button's only mark, so it is eager and named */}
+            <AppIcon id="emu" size={layout === 'macos' ? 18 : 22} eager label={t('menu.apps')} />
+          </span>
           <span className="hide-sm">{layout === 'macos' ? t('menu.apps') : t('menu.activities')}</span>
         </button>
 

@@ -316,6 +316,9 @@
 /* -------------------------------- segmented ------------------------------- */
 .segmented {
   display: inline-flex;
+  /* stay the size of its options; Field used to stretch it across the page */
+  width: fit-content;
+  max-width: 100%;
   padding: 2px;
   background: var(--color-bg-secondary);
   border: 1px solid var(--glass-border);

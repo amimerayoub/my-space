@@ -14,6 +14,7 @@ import { Launcher } from './components/Launcher';
 import { SearchOverlay } from './components/SearchOverlay';
 import { Panels } from './components/Panels';
 import { DesktopIcons } from './components/DesktopIcons';
+import { useIconWarmup } from './components/AppIcon';
 import { LockScreen, Overview, Switcher, Toasts, ShortcutHelp, ShutdownScreen, BrightnessDim } from './components/Overlays';
 
 export function App() {
@@ -24,6 +25,7 @@ export function App() {
   const shutdown = useUi((s) => s.shutdown);
 
   useGlobalShortcuts();
+  useIconWarmup();
 
   useEffect(() => {
     applyTheme(settings);

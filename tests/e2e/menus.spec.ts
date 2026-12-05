@@ -3,23 +3,16 @@ import { expect, test, type Page } from '@playwright/test';
 /* Right-click coverage: the desktop affordances people reach for first.
    Menus are portalled to <body> and their items are role=menuitem. */
 
+import { booted, dock, windowOf } from './helpers';
+
 const menu = (page: Page) => page.locator('.context-menu');
 const item = (page: Page, name: string | RegExp) => menu(page).getByRole('menuitem', { name });
-const dock = (page: Page, name: string) => page.locator(`.dock__item[aria-label="${name}"]`);
-const windowOf = (page: Page, appId: string) => page.locator(`.window[data-app="${appId}"]`);
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await expect(page.locator('.boot-screen')).toBeHidden({ timeout: 20_000 });
-  // close whatever the first-run tour opened, so the wallpaper is reachable
-  for (let i = 0; i < 6; i++) {
-    const close = page.locator('.window:visible [aria-label="Close"]').first();
-    if (!(await close.count())) break;
-    await close.click();
-    await page.waitForTimeout(150);
-  }
+  await booted(page);
 });
 
 test('desktop background menu offers the desktop verbs', async ({ page }) => {

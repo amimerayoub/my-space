@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import type { AppProps } from '@/types';
 import { useWindows } from '@/services/windows';
 import { useMachine } from '@/services/machine';
-import { getApp } from '@/services/appRegistry';
+import { getApp, iconIdFor } from '@/services/appRegistry';
+import { AppIcon } from '@/components/AppIcon';
 import { formatBytes } from '@/lib/idb';
-import { Button, Icon } from '@/components/ui';
+import { Button } from '@/components/ui';
 
 /* ---------------------------------------------------------------------------
    Task Manager: the open windows, what they cost, and a force-close.
@@ -64,7 +65,7 @@ export default function TaskManagerApp({ setTitle }: AppProps) {
                 <tr key={w.id}>
                   <td>
                     <span className="row">
-                      <Icon name={getApp(w.appId)?.icon ?? 'file'} size={14} />
+                      <AppIcon id={iconIdFor(getApp(w.appId)) ?? 'emu'} size={32} />
                       <span className="truncate">{w.title}</span>
                     </span>
                   </td>

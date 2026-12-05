@@ -112,6 +112,9 @@ the "desktop" is the app, and window/session state is the URL-free equivalent.
 - [docs/ADDING_AN_APP.md](docs/ADDING_AN_APP.md)
 - [docs/ADDING_A_THEME.md](docs/ADDING_A_THEME.md)
 - [docs/ADDING_A_TOOL.md](docs/ADDING_A_TOOL.md)
+- [docs/icons.md](docs/icons.md) — the glass icon pack: registry, sizes, theme
+  switching, adding an app icon (two files + one `icons.json` entry), and how a
+  theme pack can ship its own artwork
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — Cloudflare Pages / Netlify / nginx,
   DNS for `emu.amimer.art`, cache headers
 

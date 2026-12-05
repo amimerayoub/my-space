@@ -1,0 +1,316 @@
+/* Calculator: glass keys in Electric Glass tokens only. Blur lives on the
+   keypad container, never on individual keys (performance). */
+
+.calc {
+  --lcd-bg: rgba(0, 0, 0, 0.04);
+  --key-bg: rgba(255, 255, 255, 0.72);
+  --key-top: rgba(255, 255, 255, 0.55);
+  --key-shadow: 0 6px 14px rgba(15, 25, 50, 0.12);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+:root[data-mode='dark'] .calc {
+  --lcd-bg: rgba(0, 0, 0, 0.32);
+  --key-bg: rgba(255, 255, 255, 0.08);
+  --key-top: rgba(255, 255, 255, 0.16);
+  --key-shadow: none;
+}
+
+/* ------------------------------- status row ------------------------------- */
+.calc-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.calc-status__ind {
+  padding: 1px 5px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-secondary);
+  opacity: 0.45;
+}
+.calc-status__ind.is-on {
+  opacity: 1;
+  color: var(--color-accent);
+  border-color: var(--color-accent-line);
+}
+.calc-status__ind.is-shift.is-on {
+  color: var(--color-text-primary);
+}
+
+/* --------------------------------- display -------------------------------- */
+.calc-lcd {
+  background: var(--lcd-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  margin: 0 var(--space-2) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 84px;
+}
+.calc-expr {
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  overflow: hidden;
+}
+.calc-expr input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: end;
+  caret-color: var(--color-accent);
+  padding: 0;
+}
+.calc-result {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  font-size: 26px;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: nowrap;
+}
+.calc-result.is-shrink {
+  font-size: 17px;
+}
+.calc-result.is-error {
+  color: var(--color-error);
+  font-size: 15px;
+}
+.calc-history-line {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  text-align: end;
+  font-family: var(--font-mono);
+  min-height: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* ---------------------------------- keypad -------------------------------- */
+.calc-keys {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+  padding: var(--space-2);
+  backdrop-filter: blur(12px);
+  flex: 1;
+  min-height: 0;
+  align-content: stretch;
+}
+.key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  height: 100%;
+  border-radius: var(--radius-md);
+  background: var(--key-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--key-top), var(--key-shadow);
+  color: var(--color-text-primary);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 120ms var(--ease-out),
+    opacity 120ms var(--ease-out);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.key:hover {
+  border-color: var(--color-accent-line);
+  transform: translateY(-1px);
+}
+.key:active {
+  transform: scale(0.96);
+  box-shadow: inset 0 1px 0 var(--key-top);
+}
+.key:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.key:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.key__m {
+  font-size: var(--text-md);
+  line-height: 1;
+}
+.key--operator .key__m {
+  font-weight: 600;
+}
+.key--function .key__m {
+  font-size: var(--text-xs);
+}
+.key__s,
+.key__a {
+  position: absolute;
+  top: 3px;
+  font-size: 9px;
+  line-height: 1;
+  font-family: var(--font-mono);
+  opacity: 0.75;
+}
+.key__s {
+  left: 5px;
+  color: var(--color-text-secondary);
+}
+.key__a {
+  right: 5px;
+  color: var(--color-accent);
+}
+/* layer lights the matching label of every key */
+.calc[data-layer='shift'] .key__s,
+.calc[data-layer='alpha'] .key__a {
+  opacity: 1;
+}
+.calc[data-layer='shift'] .key__s {
+  color: var(--color-text-primary);
+}
+.key--shift.is-on,
+.key--alpha.is-on {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 1px 0 var(--key-top), 0 0 0 1px var(--color-accent-line);
+}
+.key--shift .key__m {
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+}
+.key--alpha .key__m {
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+}
+.key--equals {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 var(--key-top), inset 0 -6px 12px rgba(0, 0, 0, 0.14);
+}
+:root[data-mode='dark'] .key--equals {
+  box-shadow: inset 0 1px 0 var(--key-top), 0 0 12px var(--color-accent-glow);
+}
+.key--delete {
+  background: color-mix(in srgb, var(--color-error) 12%, var(--key-bg));
+  color: var(--color-error);
+}
+.calc-keys .key {
+  min-height: 34px;
+}
+
+/* overlays: catalog / settings / STO picker / history drawer */
+.calc-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  background: var(--lcd-bg);
+  backdrop-filter: blur(14px);
+  padding: var(--space-3);
+  gap: var(--space-2);
+}
+.calc-overlay__list {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.calc-pick {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.calc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-xs);
+}
+.calc-table th,
+.calc-table td {
+  text-align: end;
+  padding: 2px 8px;
+  border-bottom: 1px solid var(--glass-border);
+}
+.calc-table th {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+
+/* side panels by window width: compact = keys only, regular = + history */
+.calc-main {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.calc-main .calc-keys {
+  flex: 1;
+  min-width: 0;
+}
+.calc-side {
+  display: none;
+  width: 210px;
+  flex: none;
+  border-inline-start: 1px solid var(--glass-border);
+  overflow: auto;
+  padding: var(--space-2);
+}
+@container (min-width: 560px) {
+  .calc-side {
+    display: block;
+  }
+}
+.calc-side__item {
+  display: block;
+  width: 100%;
+  text-align: end;
+  padding: 5px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+.calc-side__item:hover {
+  background: var(--color-bg-hover);
+}
+.calc-side__item .calc-side__res {
+  color: var(--color-accent);
+}
+
+/* low-resource: no blur, no shadows, no motion */
+.calc[data-lowres='1'] .calc-keys,
+.calc[data-lowres='1'] .calc-overlay {
+  backdrop-filter: none;
+}
+.calc[data-lowres='1'] .key {
+  box-shadow: none;
+  transition: none;
+}
