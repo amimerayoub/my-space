@@ -8,7 +8,6 @@ runtime requirement is HTTPS (service workers, IndexedDB persistence and
 
 ```bash
 npm ci
-npm run icons     # regenerates public/icons/*.png and og.png (no image deps)
 npm run build     # typecheck + vite build -> dist/
 ```
 
@@ -17,14 +16,20 @@ headers used by Cloudflare Pages and Netlify; the important pair is
 `/index.html` → `no-cache` and `/assets/*` → `immutable`, so a new release
 reaches every device on the next navigation while hashed chunks stay cached.
 
-## Cloudflare Pages (what emu.amimer.art uses)
+## Cloudflare Pages
 
-```bash
-npx wrangler pages deploy dist --project-name=emu
-```
-Build command `npm run build`, output directory `dist`, and the CI workflow in
-`.github/workflows/ci.yml` does this on every push to `main` once
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are stored as secrets.
+Connect the GitHub repository in Cloudflare Pages and use:
+
+- Framework preset: **Vite** (or **None**)
+- Production branch: `main`
+- Root directory: `/` (repository root)
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Environment variables: none required
+
+Cloudflare's Git integration builds and deploys each push to `main`; the GitHub
+Actions workflow runs typecheck, lint, unit tests and Playwright E2E checks. The
+Pages project name is set in Cloudflare (for this repo: `my-space`).
 
 ## Netlify / Vercel / plain nginx
 

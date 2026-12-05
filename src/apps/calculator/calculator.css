@@ -16,8 +16,8 @@
 :root[data-mode='dark'] .calc {
   --lcd-bg: rgba(0, 0, 0, 0.32);
   --key-bg: rgba(255, 255, 255, 0.08);
-  --key-top: rgba(255, 255, 255, 0.16);
-  --key-shadow: none;
+  --key-top: rgba(255, 255, 255, 0.2);
+  --key-shadow: 0 3px 7px rgba(0, 0, 0, 0.24);
 }
 
 /* ------------------------------- status row ------------------------------- */
@@ -112,8 +112,7 @@
 .calc-keys {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
-  grid-template-rows: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(34px, 1fr));
   gap: 6px;
   padding: var(--space-2);
   backdrop-filter: blur(12px);
@@ -130,23 +129,42 @@
   border-radius: var(--radius-md);
   background: var(--key-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--key-top), var(--key-shadow);
+  box-shadow:
+    inset 0 1px 0 var(--key-top),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.06),
+    var(--key-shadow);
   color: var(--color-text-primary);
   font: inherit;
   cursor: pointer;
   transition:
-    transform 120ms var(--ease-out),
+    box-shadow 120ms var(--ease-out),
+    border-color 120ms var(--ease-out),
     opacity 120ms var(--ease-out);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+:root[data-mode='dark'] .key {
+  box-shadow:
+    inset 0 1px 0 var(--key-top),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    var(--key-shadow);
+}
 .key:hover {
   border-color: var(--color-accent-line);
-  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.72),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+    0 4px 8px rgba(15, 25, 50, 0.16);
+}
+:root[data-mode='dark'] .key:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.32),
+    0 4px 9px rgba(0, 0, 0, 0.32);
 }
 .key:active {
-  transform: scale(0.96);
-  box-shadow: inset 0 1px 0 var(--key-top);
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16);
 }
 .key:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -194,7 +212,11 @@
 .key--shift.is-on,
 .key--alpha.is-on {
   border-color: var(--color-accent);
-  box-shadow: inset 0 1px 0 var(--key-top), 0 0 0 1px var(--color-accent-line);
+  box-shadow:
+    inset 0 1px 0 var(--key-top),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+    0 0 0 1px var(--color-accent-line),
+    var(--key-shadow);
 }
 .key--shift .key__m {
   color: var(--color-text-primary);
@@ -208,10 +230,16 @@
   background: var(--color-accent-fill);
   color: var(--color-on-accent);
   border-color: transparent;
-  box-shadow: inset 0 1px 0 var(--key-top), inset 0 -6px 12px rgba(0, 0, 0, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.14),
+    0 3px 7px rgba(15, 25, 50, 0.2);
 }
 :root[data-mode='dark'] .key--equals {
-  box-shadow: inset 0 1px 0 var(--key-top), 0 0 12px var(--color-accent-glow);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.2),
+    0 3px 10px var(--color-accent-glow);
 }
 .key--delete {
   background: color-mix(in srgb, var(--color-error) 12%, var(--key-bg));

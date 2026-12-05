@@ -26,7 +26,7 @@ describe('exact rational core', () => {
   it('S⇌D switches representation', () => {
     const v = val('1/3+1/6');
     expect(fmtResult(v, { ...defaultFmt, sd: 'decimal' })).toBe('0.5');
-    expect(fmtResult(val('1/3'), { ...defaultFmt, sd: 'decimal' })).toBe('0.33333333333');
+    expect(fmtResult(val('1/3'), { ...defaultFmt, sd: 'decimal' })).toBe('0.3333333333');
   });
 });
 

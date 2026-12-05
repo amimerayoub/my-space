@@ -16,7 +16,7 @@ Live: **https://emu.amimer.art** · Part of the [amimer.art](https://amimer.art)
 ```bash
 npm install
 npm run dev          # http://localhost:5173
-npm run build        # typeless-checked, code-split production bundle in dist/
+npm run build        # typechecked, code-split production bundle in dist/
 npm run preview      # serve dist/ (this is what the e2e tests hit)
 ```
 
@@ -26,7 +26,7 @@ npm run preview      # serve dist/ (this is what the e2e tests hit)
 | `npm run e2e` | Playwright end-to-end (boots the real build, drives the shell) |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc -b` |
-| `npm run icons` | Regenerates `public/icons/*.png` + `og.png` (no image deps) |
+| `docs/DEPLOYMENT.md` | Cloudflare Pages setup and production build settings |
 
 ## What is in the box
 

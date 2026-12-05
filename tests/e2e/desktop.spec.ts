@@ -35,7 +35,7 @@ test('windows open, minimise, restore and close from the dock', async ({ page })
   await expect(calc).toBeHidden();
   await dock(page, 'Calculator').click();
   await expect(calc).toBeVisible();
-  await calc.getByRole('button', { name: 'Close' }).click();
+  await calc.locator('.window__btn--close').click();
   await expect(calc).toHaveCount(0);
 });
 
