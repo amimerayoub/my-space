@@ -115,9 +115,9 @@ test.describe('Type Studio', () => {
     await expect(win.locator('[data-testid="ts-dims"]')).toHaveText(/1600 × 600/);
     await win.locator('.ts-layer').first().locator('.ts-layer__t').click(); // select this row
     await win.locator('.ts-layer').first().locator('.ts-mini').first().click(); // hide toggler
-    await expect(win.locator('.ts-layer').first().locator('.ts-mini').first()).toHaveText('◌');
+    await expect(win.locator('.ts-layer').first().locator('.ts-mini[data-act="hide"]')).toHaveAttribute('aria-pressed', 'true');
     await win.locator('.ts-layer').first().locator('.ts-mini').nth(1).click(); // lock
-    await expect(win.locator('.ts-layer').first().locator('.ts-mini').nth(1)).toContainText('🔒');
+    await expect(win.locator('.ts-layer').first().locator('.ts-mini[data-act="lock"]')).toHaveAttribute('aria-pressed', 'true');
     const delBtn = win.locator('.ts-bar button', { hasText: '✕' });
     await expect(delBtn).toBeDisabled(); // layer is locked
     await win.locator('.ts-layer').first().locator('.ts-mini').nth(1).click(); // unlock
@@ -169,6 +169,25 @@ test.describe('Type Studio', () => {
     await expect(win.locator('.ts-layer')).toHaveCount(2);
   });
 
+
+  test('desktop chrome: menubar opens dropdowns and controls actions', async ({ page }) => {
+    const win = await openTypeStudio(page);
+    await win.locator('.ts-menu__b', { hasText: 'File' }).click();
+    await expect(win.locator('.ts-menu__i', { hasText: 'New design' })).toBeVisible();
+    await win.locator('.ts-menu__i', { hasText: 'Export PNG' }).click();
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 })]);
+    expect((await dl.suggestedFilename()).toLowerCase()).toMatch(/\.png$/);
+    await win.locator('.ts-menu__b', { hasText: 'Edit' }).click();
+    await expect(win.locator('.ts-menu__i', { hasText: 'Add text' })).toBeEnabled();
+    await win.locator('.ts-menu__b', { hasText: 'Edit' }).click(); // close
+    await expect(win.locator('.ts-menu__pop')).toHaveCount(0);
+    await win.locator('.ts-menu__b', { hasText: 'Edit' }).click();
+    await win.locator('.ts-menu__i', { hasText: 'Add text' }).click();
+    await expect(win.locator('.ts-layer')).toHaveCount(1);
+    // status bar reports the doc
+    await expect(win.locator('.ts-status')).toContainText('1080');
+    expect((await win.innerText()).includes('—')).toBe(false);
+  });
   test('background photo drop switches the bg to image mode', async ({ page }) => {
     const win = await openTypeStudio(page);
     const url: string = await page.evaluate(() => {

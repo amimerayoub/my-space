@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useT } from '@/services/i18n';
+import { Icon } from '@/components/Icon';
 import { vfs } from '@/services/vfs';
 import { formatBytes } from '../engine/limits';
 import './image-ui.css';
@@ -154,7 +155,7 @@ export function Filmstrip({ items, selected, onSelect, onClose }: { items: FilmI
                 onClose(it.id);
               }}
             >
-              ×
+              <Icon name="close" size={11} />
             </button>
           )}
         </div>

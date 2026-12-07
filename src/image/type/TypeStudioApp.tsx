@@ -3,6 +3,7 @@ import { useT } from '@/services/i18n';
 import { kv } from '@/services/kv';
 import { DropZone, ColorField, NumSlider, OptionsPanel, Seg, TextField, Toggle, Btn } from '../ui/kit';
 import { useToolCtx } from '../convert/toolctx';
+import { Icon } from '@/components/Icon';
 import { drawDoc } from './draw';
 import { CANVAS_PRESETS, TEMPLATES } from './templates';
 import { addFontFile, initFonts, listFonts, removeFont } from './fontstore';
@@ -19,11 +20,14 @@ import './type.css';
 
 type SavedDoc = { name: string; at: number; doc: TypeDoc; bg: string | null };
 
+/* Line icons instead of glyphs: this should read like a desktop app. */
 const ALIGN_OPTS = [
-  { value: 'left', label: '⟸' },
-  { value: 'center', label: '≡' },
-  { value: 'right', label: '⟹' },
+  { value: 'left', icon: 'align-left' },
+  { value: 'center', icon: 'align-center' },
+  { value: 'right', icon: 'align-right' },
 ] as const;
+
+type MenuDef = { label: string; items: { label: string; hint?: string; disabled?: boolean; sep?: boolean; run: () => void }[] };
 
 export default function TypeStudioApp() {
   const t = useT();
@@ -39,6 +43,9 @@ export default function TypeStudioApp() {
   const [docName, setDocName] = useState('Untitled');
   const [savedList, setSavedList] = useState<SavedDoc[]>([]);
   const [tick, setTick] = useState(0);
+  const [menuOpen, setMenuOpen] = useState<string | null>(null);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const bgFile = useRef<HTMLInputElement>(null);
   const undo = useRef<TypeDoc[]>([]);
   const redo = useRef<{ doc: TypeDoc; bg: string | null; urlSel?: string | null }[]>([]);
   const lastPush = useRef<{ at: number; sig: string }>({ at: 0, sig: '' });
@@ -153,7 +160,7 @@ export default function TypeStudioApp() {
         const name = await addFontFile(f, f.name);
         setFonts(listFonts().map((x) => x.name));
         if (activeLayer) patchLayer(activeLayer.id, { font: name });
-        ctx.notify({ title: 'Type Studio', body: `Font “${name}” ready — pick it from the font list.`, kind: 'success' });
+        ctx.notify({ title: 'Type Studio', body: `Font “${name}” ready. Pick it from the font list.`, kind: 'success' });
       } catch (err) {
         (window as unknown as { __lastFontErr?: string }).__lastFontErr = String((err as Error)?.message ?? err);
         ctx.notify({ title: 'Type Studio', body: 'That file is not a usable font (ttf/otf/woff2).', kind: 'error' });
@@ -254,7 +261,30 @@ export default function TypeStudioApp() {
     const onKey = (ev: KeyboardEvent) => {
       if (!activeLayer || ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
       const step = ev.shiftKey ? 0.01 : 0.003;
-      if (ev.key === 'Delete' || ev.key === 'Backspace') {
+      const mod = ev.ctrlKey || ev.metaKey;
+      if (mod && ev.key.toLowerCase() === 'z') { if (ev.shiftKey) redoStep(); else undoStep(); }
+      else if (mod && ev.key.toLowerCase() === 'y') redoStep();
+      else if (mod && ev.key.toLowerCase() === 'n') {
+        ev.preventDefault();
+        newDesign();
+      }
+      else if (mod && ev.key.toLowerCase() === 's') {
+        ev.preventDefault();
+        void saveDoc();
+      }
+      else if (mod && ev.key.toLowerCase() === 'i') {
+        ev.preventDefault();
+        importBg();
+      }
+      else if (mod && ev.key.toLowerCase() === 't') {
+        ev.preventDefault();
+        addText();
+      }
+      else if (mod && ev.key.toLowerCase() === 'd') {
+        ev.preventDefault();
+        dupLayer();
+      }
+      else if (ev.key === 'Delete' || ev.key === 'Backspace') {
         upd((d) => ({ ...d, layers: d.layers.filter((l) => l.id !== activeLayer.id) }));
         setSel(null);
         ev.preventDefault();
@@ -266,7 +296,7 @@ export default function TypeStudioApp() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeLayer?.id, doc.w, doc.h]);
+  }, [activeLayer?.id, doc.w, doc.h, doc, sel]);
 
   const addText = () => {
     const l = defaultLayer(t('img.ty.newText'));
@@ -326,6 +356,7 @@ export default function TypeStudioApp() {
     const next = [{ name, at: Date.now(), doc, bg: bgData.current }, ...savedList.filter((d) => d.name !== name)].slice(0, 30);
     setSavedList(next);
     await kv.set('img.type.docs', next);
+    setSavedAt(Date.now());
     ctx.notify({ title: 'Type Studio', body: t('img.ty.saved'), kind: 'success' });
   };
   const openDoc = async (i: number) => {
@@ -342,11 +373,113 @@ export default function TypeStudioApp() {
     await kv.set('img.type.docs', next);
   };
 
+  const newDesign = () => {
+    applySet(emptyDoc());
+    void loadBg(null, false);
+    setDocName('Untitled');
+    setPanel('templates');
+  };
+  const importBg = () => bgFile.current?.click();
+  const onBgPicked = async (files: FileList | null) => {
+    if (files?.length) await filesToBg(Array.from(files));
+  };
+  const setBgKindMenu = () => {
+    setPanel('props');
+    setSel(null);
+  };
   const customFonts = listFonts().filter((f) => f.custom);
+
+  const MENUS: MenuDef[] = [
+    {
+      label: t('img.ty.menu.file'),
+      items: [
+        { label: t('img.ty.menu.new'), hint: 'Ctrl+N', run: newDesign },
+        { label: t('img.ty.menu.open'), run: () => setPanel('docs') },
+        { sep: true, label: '', run: () => undefined },
+        { label: t('img.ty.menu.save'), hint: 'Ctrl+S', run: () => void saveDoc() },
+        { label: t('img.ty.menu.bg'), hint: 'Ctrl+I', run: importBg },
+        { sep: true, label: '', run: () => undefined },
+        { label: t('img.ty.menu.exportPng'), hint: '2x', run: () => (setFmt('png'), void doDownload()) },
+        { label: t('img.ty.menu.exportJpg'), hint: '2x', run: () => (setFmt('jpeg'), void doDownload()) },
+        { label: t('img.ty.menu.exportWebp'), hint: '2x', run: () => (setFmt('webp'), void doDownload()) },
+      ],
+    },
+    {
+      label: t('img.ty.menu.edit'),
+      items: [
+        { label: t('img.ty.menu.undo'), hint: 'Ctrl+Z', disabled: !undo.current.length, run: undoStep },
+        { label: t('img.ty.menu.redo'), hint: 'Ctrl+Y', disabled: !redo.current.length, run: redoStep },
+        { sep: true, label: '', run: () => undefined },
+        { label: t('img.ty.addText'), hint: 'Ctrl+T', run: addText },
+        { label: t('img.ty.menu.duplicate'), hint: 'Ctrl+D', disabled: !activeLayer, run: dupLayer },
+        { label: t('img.ty.menu.delete'), hint: 'Del', disabled: !activeLayer || activeLayer.locked, run: () => (upd((d) => ({ ...d, layers: d.layers.filter((l) => l.id !== sel) })), setSel(null)) },
+      ],
+    },
+    {
+      label: t('img.ty.menu.view'),
+      items: [
+        { label: t('img.ty.tab.templates'), run: () => setPanel('templates') },
+        { label: t('img.ty.tab.props'), run: setBgKindMenu },
+        { label: t('img.ty.tab.fonts'), run: () => setPanel('fonts') },
+        { label: t('img.ty.tab.docs'), run: () => setPanel('docs') },
+      ],
+    },
+    {
+      label: t('img.ty.menu.help'),
+      items: [
+        { label: t('img.ty.menu.keys'), hint: '', run: () => ctx.notify({ title: t('img.ty.menu.keys'), body: t('img.ty.keysBody'), kind: 'info' }) },
+        { label: t('img.ty.menu.about'), run: () => ctx.notify({ title: 'Type Studio 1.0', body: t('img.ty.aboutBody'), kind: 'info' }) },
+      ],
+    },
+  ];
   void tick;
+
+  const renderMenu = (m: MenuDef) => {
+    const open = menuOpen === m.label;
+    return (
+      <div key={m.label} className="ts-menu">
+        <button className={`ts-menu__b ${open ? 'is-on' : ''}`} aria-expanded={open} onClick={() => setMenuOpen(open ? null : m.label)} onPointerEnter={() => menuOpen && setMenuOpen(m.label)}>
+          {m.label}
+        </button>
+        {open && (
+          <div className="ts-menu__pop" role="menu" onMouseLeave={() => setMenuOpen(null)}>
+            {m.items.map((it, i) =>
+              it.sep ? (
+                <div key={'s' + i} className="ts-menu__sep" />
+              ) : (
+                <button
+                  key={it.label}
+                  role="menuitem"
+                  disabled={it.disabled}
+                  className="ts-menu__i"
+                  onClick={() => {
+                    setMenuOpen(null);
+                    it.run();
+                  }}
+                >
+                  <span>{it.label}</span>
+                  {it.hint ? <span className="mono muted text-2xs">{it.hint}</span> : null}
+                </button>
+              ),
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <div className="cl ts-root">
+      <input ref={bgFile} type="file" accept="image/*" hidden onChange={(e) => void onBgPicked(e.target.files)} />
+      <div className="ts-menubar" role="menubar" aria-label={t('img.ty.menubar')} onClick={(e) => { if (!(e.target as HTMLElement).closest('.ts-menu')) setMenuOpen(null); }}>
+        <span className="ts-menubar__app">
+          <Icon name="text" size={13} />
+          Type Studio
+        </span>
+        {MENUS.map(renderMenu)}
+        <span className="ts-bar__spacer" />
+        
+      </div>
       <aside className="cl__side ts-side" aria-label={t('img.ty.designs')}>
         <div className="ts-tabs" role="tablist">
           {(['templates', 'props', 'fonts', 'docs'] as const).map((tb) => (
@@ -358,17 +491,19 @@ export default function TypeStudioApp() {
         {panel === 'templates' && <TemplatesPane onPick={useTemplate} t={t} />}
         {panel === 'props' && (
           <div className="ts-layers">
-            <button className="img-btn img-btn--sm ts-add" onClick={addText}>＋ {t('img.ty.addText')}</button>
+            <button className="img-btn img-btn--sm ts-add" onClick={addText}>
+              <Icon name="text" size={13} /> {t('img.ty.addText')}
+            </button>
             {[...doc.layers].map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
               <div key={l.id} className={`ts-layer ${sel === l.id ? 'is-on' : ''}`} onClick={() => setSel(l.id)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setSel(l.id)}>
                 <span className="ts-layer__n">{i + 1}</span>
-                <span className="ts-layer__t mono">{(l.text || '—').slice(0, 22)}</span>
+                <span className="ts-layer__t mono">{(l.text || '-').slice(0, 22)}</span>
                 <span className="ts-layer__ops">
-                  <button className="ts-mini" title={l.hidden ? 'show' : 'hide'} onClick={(e) => (e.stopPropagation(), patchLayer(l.id, { hidden: !l.hidden }))}>
-                    {l.hidden ? '◌' : '◉'}
+                  <button className="ts-mini" data-act="hide" title={l.hidden ? 'show' : 'hide'} aria-pressed={l.hidden} onClick={(e) => (e.stopPropagation(), patchLayer(l.id, { hidden: !l.hidden }))}>
+                    <Icon name={l.hidden ? 'eye-off' : 'eye'} size={13} />
                   </button>
-                  <button className="ts-mini" title="lock" onClick={(e) => (e.stopPropagation(), patchLayer(l.id, { locked: !l.locked }))}>
-                    {l.locked ? '🔒' : '🔓'}
+                  <button className="ts-mini" data-act="lock" title={l.locked ? 'locked' : 'lock'} aria-pressed={l.locked} onClick={(e) => (e.stopPropagation(), patchLayer(l.id, { locked: !l.locked }))}>
+                    <Icon name={l.locked ? 'lock' : 'unlock'} size={13} />
                   </button>
                 </span>
               </div>
@@ -395,7 +530,7 @@ export default function TypeStudioApp() {
                 data-font={f.name} onClick={() => activeLayer && patchLayer(activeLayer.id, { font: f.name })} style={{ fontFamily: f.custom ? `"${f.name}"` : fontGuess(f.name) }}>
                 {f.name}
                 {f.custom && (
-                  <span className="ts-font__del" role="button" tabIndex={0} onClick={async (e) => (async (e) => {
+                  <span className="ts-font__del" title={t('img.ty.delete')} role="button" tabIndex={0} onClick={async (e) => (async (e) => {
                         e.stopPropagation();
                         await removeFont(f.name);
                         setFonts(listFonts().map((x) => x.name));
@@ -422,8 +557,8 @@ export default function TypeStudioApp() {
                   <span>{d.name}</span>
                   <span className="muted text-2xs mono">{new Date(d.at).toLocaleDateString()}</span>
                 </button>
-                <button className="ts-mini" onClick={() => void delDoc(d.name)} title={t('img.ty.delete')}>
-                  🗑
+                <button className="ts-mini" onClick={() => void delDoc(d.name)} title={t('img.ty.delete')} aria-label={t('img.ty.delete')}>
+                  <Icon name="trash" size={13} />
                 </button>
               </div>
             ))}
@@ -435,22 +570,22 @@ export default function TypeStudioApp() {
       <section className="cl__main ts-main">
         <div className="ts-bar">
           <Btn small disabled={!undo.current.length} onClick={undoStep} title={t('img.ty.undo')}>
-            ↶
+            <Icon name="undo" size={14} />
           </Btn>
           <Btn small disabled={!redo.current.length} onClick={redoStep} title={t('img.ty.redo')}>
-            ↷
+            <Icon name="redo" size={14} />
           </Btn>
           <Btn small onClick={addText}>
-            ＋{t('img.ty.addText')}
+            <Icon name="text" size={14} /> {t('img.ty.addText')}
           </Btn>
-          <Btn small disabled={!activeLayer} onClick={dupLayer}>
-            ⧉
+          <Btn small disabled={!activeLayer} onClick={dupLayer} title={t('img.ty.menu.duplicate')}>
+            <Icon name="copy" size={14} />
           </Btn>
           <Btn small disabled={!activeLayer} onClick={() => moveZ(1)} title={t('img.ty.up')}>
-            ↑
+            <Icon name="arrow-up" size={14} />
           </Btn>
           <Btn small disabled={!activeLayer} onClick={() => moveZ(-1)} title={t('img.ty.down')}>
-            ↓
+            <Icon name="arrow-down" size={14} />
           </Btn>
           <Btn small kind="danger" disabled={!activeLayer || activeLayer.locked} onClick={() => (upd((d) => ({ ...d, layers: d.layers.filter((l) => l.id !== activeLayer?.id) })), setSel(null))}>
             ✕
@@ -487,10 +622,16 @@ export default function TypeStudioApp() {
               <NumSlider label={t('img.ty.lineHeight')} value={Math.round(activeLayer.lineHeight * 100)} min={60} max={240} unit="%" onChange={(v) => patchLayer(activeLayer.id, { lineHeight: v / 100 }, 'lh')} />
             </div>
             <div className="ts-inline">
-              <Seg label={t('img.ty.align')} options={ALIGN_OPTS as never} value={activeLayer.align} onChange={(v) => patchLayer(activeLayer.id, { align: v })} />
+              <div className="img-seg ts-align" role="radiogroup" aria-label={t('img.ty.align')}>
+                {ALIGN_OPTS.map((a) => (
+                  <button key={a.value} role="radio" aria-checked={activeLayer.align === a.value} aria-label={a.value} className={`img-seg__b ${activeLayer.align === a.value ? 'is-on' : ''}`} onClick={() => patchLayer(activeLayer.id, { align: a.value })}>
+                    <Icon name={a.icon} size={14} />
+                  </button>
+                ))}
+              </div>
               <ColorField label={t('img.ty.color')} value={activeLayer.color} onChange={(v) => patchLayer(activeLayer.id, { color: v })} title={t('img.ty.color')} />
               <Toggle label={t('img.ty.caps')} checked={activeLayer.caps} onChange={(v) => patchLayer(activeLayer.id, { caps: v })} />
-              <Toggle label="Aa↔" checked={activeLayer.rtl} onChange={(v) => patchLayer(activeLayer.id, { rtl: v })} />
+              <Toggle label="RTL" checked={activeLayer.rtl} onChange={(v) => patchLayer(activeLayer.id, { rtl: v })} />
               <Toggle label="I" checked={activeLayer.italic} onChange={(v) => patchLayer(activeLayer.id, { italic: v })} />
             </div>
             <NumSlider label={t('img.ty.x')} value={Math.round(activeLayer.x * 1000) / 10} min={0} max={100} unit="%" onChange={(v) => patchLayer(activeLayer.id, { x: v / 100 }, 'px')} />
@@ -509,6 +650,15 @@ export default function TypeStudioApp() {
             </details>
           </div>
         )}
+        <div className="ts-status" role="status">
+          <span className="ts-status__cell mono">{doc.w + ' x ' + doc.h + ' px'}</span>
+          <span className="ts-status__cell">{sel ? t('img.ty.layer') + ' ' + (doc.layers.findIndex((l) => l.id === sel) + 1) + '/' + doc.layers.length : t('img.ty.nolayer')}</span>
+          <span className="ts-status__cell mono">{Math.round(fit * 100)}%</span>
+          <span className="ts-status__cell mono">{Math.round((activeLayer?.size ?? 0)) + ' px'}</span>
+          <span className="ts-status__gap" />
+          <span className="ts-status__cell">{savedAt ? t('img.ty.savedok') : t('img.ty.unsaved')}</span>
+          <span className="ts-status__cell muted">fully local</span>
+        </div>
       </section>
 
       <aside className="ts-aside" aria-label={t('img.ty.export')}>
@@ -530,7 +680,7 @@ export default function TypeStudioApp() {
             {t('img.ty.saveFiles')}
           </button>
         </OptionsPanel>
-        <div className="muted text-2xs">{customFonts.length ? t('img.fonts.custom') + ' — ' + customFonts.join(', ') : t('img.fonts.none')}</div>
+        <div className="muted text-2xs">{customFonts.length ? t('img.fonts.custom') + ': ' + customFonts.join(', ') : t('img.fonts.none')}</div>
       </aside>
     </div>
   );
@@ -656,7 +806,7 @@ function FontDrop({ onFiles, label }: { onFiles: (files: File[]) => void; label:
       onKeyDown={(e) => e.key === 'Enter' && inp.current?.click()}
     >
       <input ref={inp} type='file' accept='.ttf,.otf,.woff,.woff2,.ttc' multiple hidden onChange={(e) => (e.target.files && (onFiles(Array.from(e.target.files)), (e.target.value = '')))} />
-      <span>⊕ {label}</span>
+      <span><Icon name="plus" size={12} /> {label}</span>
     </div>
   );
 }

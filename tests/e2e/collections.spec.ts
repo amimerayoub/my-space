@@ -87,7 +87,7 @@ test('macOS layout: folder tile opens and closes the glass popover', async ({ pa
   await tile.click();
   const pop = page.getByRole('dialog', { name: 'Image Suite' });
   await expect(pop).toBeVisible();
-  await expect(pop.locator('.col-pop__app')).toHaveCount(4);
+  await expect(pop.locator('.col-pop__app')).toHaveCount(5);
   // focus is trapped inside: Tab keeps it in the dialog
   await page.keyboard.press('Tab');
   await expect(pop.locator('button').first()).toBeFocused().catch(() => undefined);

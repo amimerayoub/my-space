@@ -349,3 +349,112 @@
   border-color: #58a6ff88;
   color: inherit;
 }
+
+/* menubar + status: desktop chrome for Type Studio */
+.ts-root {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: 250px minmax(0, 1fr) 224px;
+  grid-template-areas:
+    "bar bar bar"
+    "side main aside";
+}
+.ts-menubar {
+  grid-area: bar;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-bottom: 1px solid var(--glass-border);
+  font-size: 12px;
+  user-select: none;
+}
+.ts-menubar__app {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #58a6ff;
+  margin-inline-end: 8px;
+}
+.ts-menu {
+  position: relative;
+}
+.ts-menu__b {
+  border: none;
+  background: none;
+  color: var(--color-text-primary, #c9d5e8);
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ts-menu__b:hover,
+.ts-menu__b.is-on {
+  background: rgba(88, 166, 255, 0.14);
+}
+.ts-menu__pop {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: 0;
+  z-index: 20;
+  min-width: 210px;
+  padding: 4px;
+  border: 1px solid var(--glass-border);
+  border-radius: 6px;
+  background: var(--color-bg-elevated, #131a28);
+  color: var(--color-text-primary, #dbe5f3);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+.ts-menu__i {
+  color: var(--color-text-primary, #dbe5f3);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  border: none;
+  background: none;
+  color: inherit;
+  font-size: 12px;
+  text-align: start;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ts-menu__i:hover:not(:disabled) {
+  background: rgba(88, 166, 255, 0.16);
+}
+.ts-menu__i:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.ts-menu__sep {
+  height: 1px;
+  margin: 3px 6px;
+  background: var(--glass-border);
+}
+.ts-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 3px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--text-secondary, #8b98ad);
+}
+.ts-status__cell {
+  white-space: nowrap;
+}
+.ts-status__gap {
+  flex: 1;
+}
+.ts-align {
+  display: inline-flex;
+}
+
+.ts-side { grid-area: side; }
+.ts-root .cl__main { grid-area: main; }
+.ts-aside { grid-area: aside; }

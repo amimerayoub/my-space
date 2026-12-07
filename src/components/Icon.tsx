@@ -343,6 +343,22 @@ const paths: Record<string, ReactNode> = {
   ),
   square: <rect x="4" y="4" width="16" height="16" rx="2" />,
   circle: <circle cx="12" cy="12" r="8" />,
+  'eye-off': (
+    <>
+      <path d="M3 3l18 18" />
+      <path d="M10.5 5.3A9.6 9.6 0 0 1 12 5.2c4.4 0 8 3.4 9.3 6.1a1 1 0 0 1 0 .8A12.6 12.6 0 0 1 16.5 16.8M7.8 7.9A9.9 9.9 0 0 0 2.7 12a1 1 0 0 0 0 .8C4 15.6 7.6 19 12 19a9.7 9.7 0 0 0 3.5-.6" />
+      <path d="M9.9 10.2a3 3 0 0 0 4.1 4.2" />
+    </>
+  ),
+  unlock: (
+    <>
+      <rect x="5.2" y="11" width="13.6" height="9" rx="2" />
+      <path d="M8.5 11V7.8a3.5 3.5 0 0 1 6.8-1.2" />
+    </>
+  ),
+  'align-left': <path d="M4 6h16M4 12h10M4 18h13" />,
+  'align-center': <path d="M4 6h16M7 12h10M5.5 18h13" />,
+  'align-right': <path d="M4 6h16M10 12h10M7 18h13" />,
   'rotate-cw': (
     <>
       <path d="M20 12a8 8 0 1 1-3.1-6.3" />
@@ -395,16 +411,18 @@ interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: string;
   size?: number;
   strokeWidth?: number;
+  /** solid-fill variant (stars, selected markers) */
+  filled?: boolean;
 }
 
-export function Icon({ name, size = 18, strokeWidth = 1.75, className, ...rest }: IconProps) {
+export function Icon({ name, size = 18, strokeWidth = 1.75, filled, className, ...rest }: IconProps) {
   const d = paths[name] ?? paths.file;
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
+      fill={filled ? 'currentColor' : 'none'}
       stroke="currentColor"
       strokeWidth={strokeWidth}
       strokeLinecap="round"

@@ -54,3 +54,17 @@
 
 - Never hard-code icon paths; use `AppIcon`/`getIconUrl`. Apps lazy via `src/apps/index.ts` (`load: () => import(...)`). i18n: en/fr/ar blocks keyed together in `src/services/i18n.ts` — every new key goes all three. Search (`services/search.ts`) picks suite tools up from `tools.json` automatically via `suiteTools.ts`.
 - Keep the e2e "no external requests during processing" and "offline after first load" specs green — they enforce the local-only guarantee.
+
+## Desktop polish pass (Type Studio + icons)
+
+- Type Studio has real desktop chrome: File/Edit/View/Help menubar (dropdowns with
+  Ctrl+N/S/I/T/D/Z/Y shortcuts), bottom status bar (doc size, layer n/m, zoom %,
+  saved state), icon-only toolbar via the shared `Icon` set. No emoji/glyph
+  characters anywhere in the suite UI; fav star, eye/eye-off, lock/unlock, copy,
+  trash, chevrons, align buttons are SVG (`Icon` gained `filled` + eye-off,
+  unlock, align-left/center/right).
+- Start-menu collection header icon = click-to-open-all (folder behavior);
+  popover/rows keep keyboard nav.
+- UI strings: em-dashes removed from i18n values, app/collection descriptions,
+  engine error messages, menu labels. Templates demo text de-emojied.
+- Specs assert on data-act/aria-pressed, never on glyphs.

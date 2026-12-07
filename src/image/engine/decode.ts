@@ -140,7 +140,7 @@ export async function decodeFile(file: Blob & { name?: string }, opts: { maxSide
     }
     return { bitmap, w, h, format: fmt };
   } catch (e) {
-    throw new Error(`Could not decode this ${fmt === 'other' ? 'file' : fmt.toUpperCase()} — it may be corrupt or unsupported. (${(e as Error).message})`);
+    throw new Error(`Could not decode this ${fmt === 'other' ? 'file' : fmt.toUpperCase()} - it may be corrupt or unsupported. (${(e as Error).message})`);
   }
 }
 

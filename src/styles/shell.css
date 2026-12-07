@@ -1581,3 +1581,14 @@ html[dir='rtl'] .col-pop--anim {
 .desktop--lite .col-group__wrap {
   transition: none;
 }
+
+.col-group__icon {
+  display: inline-flex;
+  cursor: pointer;
+  border-radius: 6px;
+  outline-offset: 2px;
+}
+.col-group__icon:hover .col-icon,
+.col-group__icon:focus-visible .col-icon {
+  box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.6);
+}

@@ -218,7 +218,7 @@ function DominantView({ item, getSample, countKey }: Pick<Props, 'item' | 'getSa
             <span className="mono">{toHex(c.r, c.g, c.b)}</span>
             <span className="il-row__bar"><i style={{ width: `${Math.round(c.share * 100)}%` }} /></span>
             <span className="muted text-2xs mono">{Math.round(c.share * 100)}%</span>
-            <CopyChip text={toHex(c.r, c.g, c.b)} label="⧉" />
+            <CopyChip text={toHex(c.r, c.g, c.b)} label="Copy" />
           </div>
         ))}
         {!colors.length && <div className="il-note">{t('img.preview.busy')}</div>}

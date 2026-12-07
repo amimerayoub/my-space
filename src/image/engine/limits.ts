@@ -38,7 +38,7 @@ export function checkDecodeSize(w: number, h: number, sourceBytes: number): Size
   const mp = megapixels(w, h);
   // Decompression-bomb guard: tiny source claiming a huge canvas.
   if (sourceBytes > 0 && w * h > BOMB_RATIO * sourceBytes && mp > 16) {
-    return { ok: false, error: 'That file claims an implausibly large image for its size — it was refused as a possible decompression bomb.' };
+    return { ok: false, error: 'That file claims an implausibly large image for its size. It was refused as a possible decompression bomb.' };
   }
   if (mp <= MAX_MEGAPIXELS) return { ok: true };
   const scale = Math.sqrt((MAX_MEGAPIXELS * 1e6) / (w * h));
@@ -47,7 +47,7 @@ export function checkDecodeSize(w: number, h: number, sourceBytes: number): Size
 
 export function checkSvgBytes(n: number): SizeCheck {
   if (n > MAX_SVG_BYTES) {
-    return { ok: false, error: `That SVG is ${(n / 1024 / 1024).toFixed(1)} MB — the local safety cap is 25 MB.` };
+    return { ok: false, error: `That SVG is ${(n / 1024 / 1024).toFixed(1)} MB. The local safety cap is 25 MB.` };
   }
   return { ok: true };
 }

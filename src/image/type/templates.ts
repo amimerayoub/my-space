@@ -43,7 +43,7 @@ export const TEMPLATES: Template[] = [
       bg: { kind: 'gradient', color: '#0b1020', color2: '#16233f', angle: 135 },
       layers: [
         L({ text: '“Design is\nintelligence\nmade visible.”', size: 92, weight: 700, font: 'Georgia', y: 0.46, lineHeight: 1.18, color: '#eef4ff' }),
-        L({ text: '— M. R. DE PURIASCAR', size: 26, tracking: 6, caps: true, y: 0.76, color: '#59a8ff' }),
+        L({ text: 'M. R. DE PURIASCAR', size: 26, tracking: 6, caps: true, y: 0.76, color: '#59a8ff' }),
       ],
     }),
   },
@@ -55,7 +55,7 @@ export const TEMPLATES: Template[] = [
       bg: { kind: 'image', color: '#000', fit: 'cover' },
       layers: [
         L({ text: 'MIDNIGHT\nRUN', size: 150, weight: 900, font: 'Impact, "Arial Black"', y: 0.16, lineHeight: 0.98, caps: true, tracking: 2 }),
-        L({ text: 'one city · one night · no brakes', size: 30, italic: true, font: 'Georgia', y: 0.88, color: '#ffd97a' }),
+        L({ text: 'one city, one night, no brakes', size: 30, italic: true, font: 'Georgia', y: 0.88, color: '#ffd97a' }),
       ],
     }),
   },
@@ -79,7 +79,7 @@ export const TEMPLATES: Template[] = [
       ...emptyDoc(1080, 1920),
       bg: { kind: 'gradient-image', color: '#000000', color2: '#000000', angle: 90, overlay: 55 },
       layers: [
-        L({ text: 'good morning\nworld ☀', size: 96, weight: 800, y: 0.3, lineHeight: 1.1, font: '"Trebuchet MS"' }),
+        L({ text: 'good morning\nworld', size: 96, weight: 800, y: 0.3, lineHeight: 1.1, font: '"Trebuchet MS"' }),
         L({ text: '@yourhandle', size: 30, y: 0.92, color: '#b7d4ff', tracking: 2 }),
       ],
     }),
@@ -117,7 +117,7 @@ export const TEMPLATES: Template[] = [
       bg: { kind: 'gradient', color: '#123', color2: '#0af', angle: 115 },
       layers: [
         L({ text: 'DEEP\nDIVE', size: 210, weight: 900, font: '"Arial Black"', lineHeight: 0.95, caps: true, y: 0.4 }),
-        L({ text: 'with A. KARIM · EP 12', size: 36, y: 0.78, tracking: 5, color: '#cfe9ff' }),
+        L({ text: 'with A. KARIM, EP 12', size: 36, y: 0.78, tracking: 5, color: '#cfe9ff' }),
       ],
     }),
   },
@@ -142,7 +142,7 @@ export const TEMPLATES: Template[] = [
       layers: [
         L({ text: 'EST. 1998', size: 40, y: 0.3, tracking: 10, caps: true, color: '#f2e8cf', font: 'Georgia' }),
         L({ text: 'COFFEE &\nCOMPANY', size: 92, weight: 900, font: '"Times New Roman"', lineHeight: 1.05, y: 0.5, color: '#fffbe9', stroke: { w: 0, color: '#000' } }),
-        L({ text: '★ ★ ★', size: 44, y: 0.7, color: '#e0b35c' }),
+        L({ text: '- - -', size: 44, y: 0.7, color: '#e0b35c' }),
       ],
     }),
   },

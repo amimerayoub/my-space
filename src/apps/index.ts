@@ -282,7 +282,7 @@ export const appRegistry: Record<string, AppDefinition> = {
     collection: 'image-suite',
     singleton: true,
     isNew: true,
-    description: 'Edit, enhance and filter photos — 39 on-device tools.',
+    description: 'Edit, enhance and filter photos with 39 on-device tools.',
     defaultSize: { w: 1120, h: 720 },
     fileTypes: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif'],
     keywords: ['photo', 'edit', 'crop', 'rotate', 'filter', 'retouch', 'hdr', 'brightness', 'heal', 'background'],

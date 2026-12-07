@@ -6,6 +6,7 @@ import { groupTools, setRegistry, toolDef, GROUP_LABELS, type ToolDef } from '..
 import { kv } from '@/services/kv';
 import { vfs } from '@/services/vfs';
 import { DropZone, Filmstrip, StatusBar, VfsImagePicker, makeDropItem, releaseDropItem, type DropItem, type FilmItem } from '../ui/kit';
+import { Icon } from '../../components/Icon';
 import { useToolCtx } from '../convert/toolctx';
 import '../convert/convert.css';
 import './frame.css';
@@ -131,19 +132,19 @@ export default function FrameStudioApp({ appId, props }: { appId: string; props:
           {!!favTools.length && !query && (
             <>
               <div className="cl__group">{t('img.sidebar.fav')}</div>
-              {favTools.map((td) => <ToolRow key={td.slug} td={td} onPick={pickTool} active={td.slug === slug} onFav={toggleFav} fav favLabel="★" t={t} />)}
+              {favTools.map((td) => <ToolRow key={td.slug} td={td} onPick={pickTool} active={td.slug === slug} onFav={toggleFav} fav t={t} />)}
             </>
           )}
           {!!recentTools.length && !query && (
             <>
               <div className="cl__group">{t('img.sidebar.recents')}</div>
-              {recentTools.map((td) => <ToolRow key={`r${td.slug}`} td={td} onPick={pickTool} active={td.slug === slug} onFav={toggleFav} fav={favs.includes(td.slug)} favLabel="☆" t={t} />)}
+              {recentTools.map((td) => <ToolRow key={`r${td.slug}`} td={td} onPick={pickTool} active={td.slug === slug} onFav={toggleFav} fav={favs.includes(td.slug)} t={t} />)}
             </>
           )}
           {groups.map((g) => (
             <div key={g.group}>
               <div className="cl__group">{GROUP_LABELS[g.group] ?? g.group}</div>
-              {g.tools.map((td) => <ToolRow key={td.slug} td={td} onPick={pickTool} active={td.slug === slug} onFav={toggleFav} fav={favs.includes(td.slug)} favLabel={favs.includes(td.slug) ? '★' : '☆'} t={t} />)}
+              {g.tools.map((td) => <ToolRow key={td.slug} td={td} onPick={pickTool} active={td.slug === slug} onFav={toggleFav} fav={favs.includes(td.slug)} t={t} />)}
             </div>
           ))}
         </nav>
@@ -158,7 +159,7 @@ export default function FrameStudioApp({ appId, props }: { appId: string; props:
             <div className="cl__tool">
               <Suspense fallback={<div className="cl-busy">{t('img.preview.busy')}</div>}>
                 {def && active && !def.soon && <Studio def={def} item={active} items={items} ctx={ctx} />}
-                {def?.soon && <div className="cl-soon">{def.name} — {t('img.tool.soon')}</div>}
+                {def?.soon && <div className="cl-soon">{def.name}: {t('img.tool.soon')}</div>}
               </Suspense>
             </div>
           </>
@@ -184,7 +185,7 @@ export default function FrameStudioApp({ appId, props }: { appId: string; props:
       <footer className="cl__foot">
         {items.length > 0 && (
           <button className="img-btn img-btn--sm" onClick={() => setSendOpen((v) => !v)} aria-expanded={sendOpen}>
-            {t('img.send')} ▾
+            {t('img.send')} <Icon name="chevron-down" size={11} style={{ verticalAlign: -1 }} />
           </button>
         )}
         <span className="muted text-2xs">{t('img.fs.hint')}</span>
@@ -194,7 +195,7 @@ export default function FrameStudioApp({ appId, props }: { appId: string; props:
   );
 }
 
-function ToolRow({ td, active, onPick, onFav, fav, favLabel, t }: { td: ToolDef; active: boolean; onPick: (s: string) => void; onFav: (s: string) => void; fav: boolean; favLabel: string; t: (k: string) => string }) {
+function ToolRow({ td, active, onPick, onFav, fav, t }: { td: ToolDef; active: boolean; onPick: (s: string) => void; onFav: (s: string) => void; fav: boolean; t: (k: string) => string }) {
   return (
     <div className={`cl__tool-row ${active ? 'is-on' : ''}`}>
       <button className="cl__tool-name" onClick={() => !td.soon && onPick(td.slug)} disabled={td.soon} aria-current={active ? 'page' : undefined}>
@@ -203,7 +204,7 @@ function ToolRow({ td, active, onPick, onFav, fav, favLabel, t }: { td: ToolDef;
       </button>
       {!td.soon && (
         <button className="cl__fav" onClick={() => onFav(td.slug)} aria-label={`${fav ? 'Unstar' : 'Star'} ${td.name}`}>
-          {favLabel}
+          <Icon name="star" size={12} filled={fav} style={{ opacity: fav ? 1 : 0.5, verticalAlign: -1 }} />
         </button>
       )}
     </div>

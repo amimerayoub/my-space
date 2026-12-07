@@ -198,8 +198,8 @@ export function stripMetadata(bytes: Uint8Array, opts: StripOpts = {}): StripRes
   if (fmt === 'jpeg') return stripJpeg(bytes, keepIcc);
   if (fmt === 'png') return stripPng(bytes, keepIcc);
   if (fmt === 'webp') return stripWebp(bytes, keepIcc);
-  if (fmt === 'gif') return { bytes, removed: [], format: 'gif', note: 'GIF metadata (comment/XMP blocks) is left as-is for now — no re-encode happened.' };
-  return { bytes, removed: [], format: 'other', note: 'No known metadata container in this format — nothing removed, nothing re-encoded.' };
+  if (fmt === 'gif') return { bytes, removed: [], format: 'gif', note: 'GIF metadata (comment/XMP blocks) is left as-is for now - no re-encode happened.' };
+  return { bytes, removed: [], format: 'other', note: 'No known metadata container in this format - nothing removed, nothing re-encoded.' };
 }
 
 function stripJpeg(u: Uint8Array, keepIcc: boolean): StripResult {

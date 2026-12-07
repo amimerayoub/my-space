@@ -50,7 +50,7 @@ export function CollectionIcon({
       className="col-icon"
       data-count={cells || 1}
       role="img"
-      aria-label={`${collectionName(col, locale, override)} — ${collectionDescription(col, locale)}`}
+      aria-label={`${collectionName(col, locale, override)} - ${collectionDescription(col, locale)}`}
       style={{ width: size, height: size, padding: pad, gap }}
     >
       {cells === 0 ? <Icon name="folder" size={Math.max(14, cell)} /> : null}
@@ -260,7 +260,7 @@ export function CollectionPopover({
             draggable={!lowResource}
             onDragStart={(e) => setAppDrag(e.dataTransfer, a.id)}
             onClick={() => openOne(a.id)}
-            title={`${a.title}${a.description ? ` — ${a.description}` : ''}`}
+            title={`${a.title}${a.description ? ` - ${a.description}` : ''}`}
           >
             <AppIcon id={a.iconId ?? a.id} size={40} eager />
             <span>{a.title}</span>
@@ -435,7 +435,28 @@ export function CollectionGroup({ col }: { col: CollectionManifest }) {
         onContextMenu={menu.open}
         title={collectionDescription(col, locale)}
       >
-        <CollectionIcon col={col} size={32} />
+        <span
+          className="col-group__icon"
+          role="button"
+          tabIndex={0}
+          aria-label={t('collection.openAll')}
+          title={t('collection.openAll')}
+          onClick={(e) => {
+            e.stopPropagation();
+            openCollectionApps(col.id);
+            useUi.getState().setLauncher(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.stopPropagation();
+              e.preventDefault();
+              openCollectionApps(col.id);
+              useUi.getState().setLauncher(false);
+            }
+          }}
+        >
+          <CollectionIcon col={col} size={32} />
+        </span>
         <span className="col-group__titles">
           <span className="col-group__name">{name}</span>
           <span className="col-group__desc">{collectionDescription(col, locale)}</span>
@@ -478,7 +499,7 @@ export function CollectionGroup({ col }: { col: CollectionManifest }) {
                   },
                 ])
               }
-              title={`${a.title}${a.description ? ` — ${a.description}` : ''}`}
+              title={`${a.title}${a.description ? ` - ${a.description}` : ''}`}
             >
               <AppIcon id={a.iconId ?? a.id} size={32} />
               <span className="col-group__rowtexts">

@@ -151,7 +151,7 @@ export function BatchView({ def, items, ctx }: { def: ToolDef; items: DropItem[]
         {o.format !== 'png' && o.format !== 'bmp' && <NumSlider label={t('img.convert.quality')} value={Math.round(o.quality * 100)} min={5} max={98} onChange={(v) => set({ quality: v / 100 })} unit="%" />}
         {def.slug !== 'bulk-compress' && (
           <>
-            <Toggle label={t('img.resize.mode') + ' — ' + t('img.resize.w') + '/' + t('img.resize.h')} checked={o.resizeOn} onChange={(v) => set({ resizeOn: v })} />
+            <Toggle label={t('img.resize.mode') + ' - ' + t('img.resize.w') + '/' + t('img.resize.h')} checked={o.resizeOn} onChange={(v) => set({ resizeOn: v })} />
             {o.resizeOn && (
               <>
                 <NumSlider label={t('img.resize.w')} value={o.w} min={1} max={8192} unit="px" onChange={(v) => set({ w: v })} />

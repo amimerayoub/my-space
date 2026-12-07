@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/services/i18n';
 import { Btn, ColorField, NumSlider, OptionsPanel, Seg, SizeEstimate, TextField, Toggle } from '../ui/kit';
+import { Icon } from '@/components/Icon';
 import { prepBlob, useToolOpts } from '../convert/toolctx';
 import { applyTemplate, extForMime } from '../convert/export';
 import type { ToolCtx } from '../convert/toolctx';
@@ -510,8 +511,8 @@ export default function Editor({ def, item, ctx, siblings = [] }: { def: ToolDef
           ))}
         </div>
         <div className="ps__acts">
-          <Btn small title={t('img.photo.undo')} disabled={!undoDepth && !undoStack.current.length} onClick={() => swap(undoStack, redoStack)}>↶</Btn>
-          <Btn small title={t('img.photo.redo')} disabled={!redoDepth && !redoStack.current.length} onClick={() => swap(redoStack, undoStack)}>↷</Btn>
+          <Btn small title={t('img.photo.undo')} disabled={!undoDepth && !undoStack.current.length} onClick={() => swap(undoStack, redoStack)}><Icon name="undo" size={14} /></Btn>
+          <Btn small title={t('img.photo.redo')} disabled={!redoDepth && !redoStack.current.length} onClick={() => swap(redoStack, undoStack)}><Icon name="redo" size={14} /></Btn>
           {tab === 'crop' && (
             <>
               <Btn small title={t('img.photo.rotate90')} onClick={() => patch({ rot90: (st.rot90 + 1) % 4 })}>⟳</Btn>

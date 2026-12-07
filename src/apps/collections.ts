@@ -14,9 +14,9 @@ export const collections: CollectionManifest[] = [
     id: 'image-suite',
     name: { en: 'Image Suite', fr: 'Suite Image', ar: 'حزمة الصور' },
     description: {
-      en: '99 local image tools in 4 apps',
-      fr: '99 outils d’image locaux en 4 applis',
-      ar: '٩٩ أداة صور محلية في ٤ تطبيقات',
+      en: '99 local image tools in 5 apps',
+      fr: '99 outils d’image locaux en 5 applis',
+      ar: '٩٩ أداة صور محلية في ٥ تطبيقات',
     },
     apps: ['photo-studio', 'convert-lab', 'type-studio', 'frame-studio', 'image-lab'],
     iconMode: 'composite',

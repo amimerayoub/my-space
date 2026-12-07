@@ -316,7 +316,7 @@ export function StripView({ def, item, ctx }: { def: ToolDef; item: DropItem; ct
         <img src={item.url} alt={item.name} decoding="async" className="cl-preview__plain" />
         <div className="cl-report" aria-live="polite">
           <h4>{t('img.strip.will')}</h4>
-          {rep?.found.length ? rep.found.map((f) => <div key={f} className="cl-report__row">{f}</div>) : <div className="muted">{rep ? '—' : t('img.preview.busy')}</div>}
+          {rep?.found.length ? rep.found.map((f) => <div key={f} className="cl-report__row">{f}</div>) : <div className="muted">{rep ? '-' : t('img.preview.busy')}</div>}
           <h4>{t('img.strip.did')}</h4>
           {rep?.removed.length ? (
             rep.removed.map((r) => (
@@ -325,7 +325,7 @@ export function StripView({ def, item, ctx }: { def: ToolDef; item: DropItem; ct
               </div>
             ))
           ) : (
-            <div className="muted">—</div>
+            <div className="muted">-</div>
           )}
           {rep && (
             <div className="cl-report__row">
