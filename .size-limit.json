@@ -49,5 +49,15 @@
     ],
     "limit": "45 kB",
     "gzip": true
+  },
+  {
+    "name": "Image Lab shell + views + analyze (gzip)",
+    "path": [
+      "dist/assets/ImageLabApp-*.js",
+      "dist/assets/views-*.js",
+      "dist/assets/ImageLabApp-*.css"
+    ],
+    "limit": "30 kB",
+    "gzip": true
   }
 ]

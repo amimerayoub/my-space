@@ -314,12 +314,14 @@ describe('tool registry', () => {
     expect(byApp('frame-studio')).toBe(17);
     expect(byApp('image-lab')).toBe(9);
   });
-  it('marks the 16 Convert Lab and 22 Photo Studio tools as live, the rest soon', () => {
-    const liveConvert = [...reg.values()].filter((t) => !t.soon && t.app === 'convert-lab');
-    const livePhoto = [...reg.values()].filter((t) => !t.soon && t.app === 'photo-studio');
-    expect(liveConvert.length).toBe(16);
-    expect(livePhoto.length).toBe(22);
-    expect([...reg.values()].every((t) => t.soon || t.app === 'convert-lab' || t.app === 'photo-studio')).toBe(true);
+  it('marks the 16 Convert Lab, 22 Photo Studio and 9 Image Lab tools as live, the rest soon', () => {
+    const live = (app: string) => [...reg.values()].filter((t) => !t.soon && t.app === app);
+    expect(live('convert-lab').length).toBe(16);
+    expect(live('photo-studio').length).toBe(22);
+    expect(live('image-lab').length).toBe(9);
+    expect([...reg.values()].every((t) => t.soon || ['convert-lab', 'photo-studio', 'image-lab'].includes(t.app))).toBe(true);
+    expect(reg.get('histogram')?.view).toBe('histogram');
+    expect(reg.get('image-diff')?.inputs).toBe(2);
     expect(reg.get('webp-convert')?.name).toBe('Image Converter');
     expect(reg.get('jpg-to-png')?.preset?.target).toBe('png');
     expect(reg.get('image-to-pdf')?.soon).toBe(true);

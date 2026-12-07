@@ -31,6 +31,7 @@ const ImageSuitePlaceholder = lazy(() => import('./imagesuite/ImageSuitePlacehol
 const ImageSuiteHub = lazy(() => import('./imagesuite/HubApp'));
 const ConvertLab = lazy(() => import('../image/convert/ConvertLabApp'));
 const PhotoStudio = lazy(() => import('../image/photo/PhotoStudioApp'));
+const ImageLab = lazy(() => import('../image/lab/ImageLabApp'));
 
 export const appRegistry: Record<string, AppDefinition> = {
   files: {
@@ -321,8 +322,8 @@ export const appRegistry: Record<string, AppDefinition> = {
     icon: 'palette',
     iconId: 'image-lab',
     category: 'tools',
-    component: ImageSuitePlaceholder,
-    load: () => import('./imagesuite/ImageSuitePlaceholder'),
+    component: ImageLab,
+    load: () => import('../image/lab/ImageLabApp'),
     collection: 'image-suite',
     singleton: true,
     isNew: true,

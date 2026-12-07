@@ -65,8 +65,8 @@ handled by `DesktopIcons`); a collection can be pinned to the desktop too.
 
 ## Resource rules (enforced by these files)
 
-- Frame Studio and Image Lab share one lazy placeholder chunk (~1 kB gzip);
-  Convert Lab and Photo Studio are real lazy apps (shell ≤ 40 kB, tool module
+- Frame Studio keeps the shared lazy placeholder chunk (~1 kB gzip);
+  Convert Lab, Photo Studio and Image Lab are real lazy apps (shell ≤ 40 kB, tool module
   ≤ 15 kB, batch ≤ 30 kB, worker ≤ 60 kB gzip — enforced by `.size-limit.json`
   in CI). Nothing
   app-side loads before first open, and only the **last-used** app is

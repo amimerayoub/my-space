@@ -8,9 +8,9 @@ import type { EncodeFormat, Fit } from '../engine/types';
    UI code. `soon: true` renders a disabled "Coming soon" entry.
    ------------------------------------------------------------------------- */
 
-export type ToolGroup = 'convert' | 'shortcuts' | 'compress' | 'resize' | 'metadata' | 'batch' | 'inspect' | 'formats' | 'extras' | 'crop' | 'adjust' | 'filters' | 'transform';
+export type ToolGroup = 'convert' | 'shortcuts' | 'compress' | 'resize' | 'metadata' | 'batch' | 'inspect' | 'formats' | 'extras' | 'crop' | 'adjust' | 'filters' | 'transform' | 'analysis';
 
-export const GROUP_ORDER: ToolGroup[] = ['convert', 'shortcuts', 'compress', 'resize', 'metadata', 'batch', 'crop', 'adjust', 'filters', 'transform', 'inspect', 'formats', 'extras'];
+export const GROUP_ORDER: ToolGroup[] = ['convert', 'shortcuts', 'compress', 'resize', 'metadata', 'batch', 'crop', 'adjust', 'filters', 'transform', 'analysis', 'inspect', 'formats', 'extras'];
 
 /** Sidebar labels for collection groups (photos get friendlier titles). */
 export const GROUP_LABELS: Partial<Record<ToolGroup, string>> = {
@@ -18,6 +18,7 @@ export const GROUP_LABELS: Partial<Record<ToolGroup, string>> = {
   adjust: 'Adjust',
   filters: 'Filters',
   transform: 'Rotate & flip',
+  analysis: 'Analysis',
 };
 
 export interface ShortcutPreset {
@@ -36,7 +37,13 @@ export interface ToolDef extends SuiteTool {
   preset?: ShortcutPreset;
   /** Photo Studio editor tab the tool opens. */
   tab?: EditorTab;
+  /** Image Lab view id. */
+  view?: LabView;
+  /** How many images the tool needs (default 1). */
+  inputs?: number;
 }
+
+export type LabView = 'info' | 'exif' | 'average' | 'dominant' | 'palette' | 'histogram' | 'cb' | 'diff' | 'compare';
 
 export type EditorTab = 'crop' | 'size' | 'adjust' | 'filter' | 'inspect';
 
@@ -86,10 +93,24 @@ const PHOTOS: Record<string, Partial<ToolDef>> = {
   'alpha-inspect': { group: 'inspect', tab: 'inspect' },
 };
 
+/** Image Lab tools: view id + input count. */
+const LAB: Record<string, Partial<ToolDef>> = {
+  'image-info': { group: 'inspect', view: 'info' },
+  'exif-viewer': { group: 'inspect', view: 'exif' },
+  'average-color': { group: 'analysis', view: 'average' },
+  'dominant-colors': { group: 'analysis', view: 'dominant' },
+  'palette-extract': { group: 'analysis', view: 'palette' },
+  histogram: { group: 'analysis', view: 'histogram' },
+  'color-blindness': { group: 'analysis', view: 'cb' },
+  'image-diff': { group: 'analysis', view: 'diff', inputs: 2 },
+  'before-after': { group: 'analysis', view: 'compare', inputs: 2 },
+};
+
 export function buildRegistry(tools: SuiteTool[]): Map<string, ToolDef> {
   const map = new Map<string, ToolDef>();
   for (const t of tools) {
-    const meta = t.app === 'convert-lab' ? CONVERT[t.slug] : t.app === 'photo-studio' ? PHOTOS[t.slug] : undefined;
+    const meta =
+      t.app === 'convert-lab' ? CONVERT[t.slug] : t.app === 'photo-studio' ? PHOTOS[t.slug] : t.app === 'image-lab' ? LAB[t.slug] : undefined;
     map.set(t.slug, {
       ...t,
       group: (meta?.group as ToolGroup) ?? 'extras',
@@ -97,6 +118,8 @@ export function buildRegistry(tools: SuiteTool[]): Map<string, ToolDef> {
       batch: meta?.batch ?? false,
       preset: meta?.preset,
       tab: meta?.tab,
+      view: meta?.view,
+      inputs: meta?.inputs ?? 1,
     });
   }
   return map;
