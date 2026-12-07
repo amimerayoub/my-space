@@ -31,7 +31,9 @@ export type Op =
   | { op: 'rotate'; deg: 90 | 180 | 270 }
   | { op: 'flip'; axis: 'h' | 'v' }
   | { op: 'sharpen'; amount: number }
-  | { op: 'quantize'; colors: number };
+  | { op: 'quantize'; colors: number }
+  | { op: 'filter'; css: string; vignette?: number }
+  | { op: 'rotateFree'; deg: number; bg: string };
 
 export interface JobRequest {
   jobId: number;

@@ -30,6 +30,7 @@ const PdfTools = lazy(() => import('./pdftools/PdfToolsApp'));
 const ImageSuitePlaceholder = lazy(() => import('./imagesuite/ImageSuitePlaceholder'));
 const ImageSuiteHub = lazy(() => import('./imagesuite/HubApp'));
 const ConvertLab = lazy(() => import('../image/convert/ConvertLabApp'));
+const PhotoStudio = lazy(() => import('../image/photo/PhotoStudioApp'));
 
 export const appRegistry: Record<string, AppDefinition> = {
   files: {
@@ -274,13 +275,13 @@ export const appRegistry: Record<string, AppDefinition> = {
     icon: 'image',
     iconId: 'photo-studio',
     category: 'media',
-    component: ImageSuitePlaceholder,
-    load: () => import('./imagesuite/ImageSuitePlaceholder'),
+    component: PhotoStudio,
+    load: () => import('../image/photo/PhotoStudioApp'),
     collection: 'image-suite',
     singleton: true,
     isNew: true,
     description: 'Edit, enhance and filter photos — 39 on-device tools.',
-    defaultSize: { w: 980, h: 660 },
+    defaultSize: { w: 1120, h: 720 },
     fileTypes: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif'],
     keywords: ['photo', 'edit', 'crop', 'rotate', 'filter', 'retouch', 'hdr', 'brightness', 'heal', 'background'],
   },

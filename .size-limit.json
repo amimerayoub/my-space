@@ -39,5 +39,15 @@
     ],
     "limit": "130 KB",
     "gzip": true
+  },
+  {
+    "name": "Photo Studio shell + editor (gzip)",
+    "path": [
+      "dist/assets/PhotoStudioApp-*.js",
+      "dist/assets/editor-*.js",
+      "dist/assets/PhotoStudioApp-*.css"
+    ],
+    "limit": "45 kB",
+    "gzip": true
   }
 ]

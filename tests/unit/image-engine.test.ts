@@ -314,13 +314,20 @@ describe('tool registry', () => {
     expect(byApp('frame-studio')).toBe(17);
     expect(byApp('image-lab')).toBe(9);
   });
-  it('marks exactly the 16 Convert Lab tools as live, the rest soon', () => {
-    const live = [...reg.values()].filter((t) => !t.soon);
-    expect(live.length).toBe(16);
-    expect(live.every((t) => t.app === 'convert-lab')).toBe(true);
+  it('marks the 16 Convert Lab and 22 Photo Studio tools as live, the rest soon', () => {
+    const liveConvert = [...reg.values()].filter((t) => !t.soon && t.app === 'convert-lab');
+    const livePhoto = [...reg.values()].filter((t) => !t.soon && t.app === 'photo-studio');
+    expect(liveConvert.length).toBe(16);
+    expect(livePhoto.length).toBe(22);
+    expect([...reg.values()].every((t) => t.soon || t.app === 'convert-lab' || t.app === 'photo-studio')).toBe(true);
     expect(reg.get('webp-convert')?.name).toBe('Image Converter');
     expect(reg.get('jpg-to-png')?.preset?.target).toBe('png');
     expect(reg.get('image-to-pdf')?.soon).toBe(true);
+    expect(reg.get('crop')?.tab).toBe('crop');
+    expect(reg.get('grayscale')?.tab).toBe('filter');
+    expect(reg.get('auto-enhance')?.group).toBe('filters');
+    expect(reg.get('white-balance')?.group).toBe('adjust');
+    expect(reg.get('pixel-zoom')?.tab).toBe('inspect');
   });
 });
 

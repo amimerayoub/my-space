@@ -170,6 +170,39 @@ function applyOp(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D
       ctx.putImageData(out, 0, 0);
       return { canvas, ctx };
     }
+    case 'filter': {
+      // CSS filter string runs on the compositor path; vignette is a radial
+      // multiply on top. Both need a temp copy because we sample our own canvas.
+      const t = mk(w, h);
+      t.ctx.filter = op.css || 'none';
+      t.ctx.drawImage(canvas, 0, 0);
+      t.ctx.filter = 'none';
+      if (op.vignette) {
+        const g = t.ctx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.35, w / 2, h / 2, Math.max(w, h) * 0.72);
+        g.addColorStop(0, 'rgba(0,0,0,0)');
+        g.addColorStop(1, `rgba(0,0,0,${Math.min(1, op.vignette)})`);
+        t.ctx.globalCompositeOperation = 'multiply';
+        t.ctx.fillStyle = g;
+        t.ctx.fillRect(0, 0, w, h);
+        t.ctx.globalCompositeOperation = 'source-over';
+      }
+      return t;
+    }
+    case 'rotateFree': {
+      const rad = (op.deg * Math.PI) / 180;
+      const cos = Math.abs(Math.cos(rad)),
+        sin = Math.abs(Math.sin(rad));
+      const nw = Math.ceil(w * cos + h * sin),
+        nh = Math.ceil(w * sin + h * cos);
+      const t = mk(nw, nh);
+      const [r, g, b] = toRgb(op.bg);
+      t.ctx.fillStyle = `rgb(${r},${g},${b})`;
+      t.ctx.fillRect(0, 0, nw, nh);
+      t.ctx.translate(nw / 2, nh / 2);
+      t.ctx.rotate(rad);
+      t.ctx.drawImage(canvas, -w / 2, -h / 2);
+      return t;
+    }
     case 'quantize': {
       const img = ctx.getImageData(0, 0, w, h);
       ctx.putImageData(quantizeImageData(img, op.colors), 0, 0);

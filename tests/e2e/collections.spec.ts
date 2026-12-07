@@ -46,7 +46,7 @@ test('apps load lazily: no app chunk before the first open', async ({ page }) =>
   const chunks: string[] = [];
   page.on('request', (r) => {
     // the tools index (≤2 kB gz) may ride with the launcher; app code must not
-    if (/\/assets\/(ImageSuitePlaceholder|HubApp|ConvertLabApp|single|batch|pipeline\.worker|browser)-/.test(r.url())) chunks.push(r.url());
+    if (/\/assets\/(ImageSuitePlaceholder|HubApp|ConvertLabApp|PhotoStudioApp|editor|single|batch|pipeline\.worker|browser)-/.test(r.url())) chunks.push(r.url());
   });
   await startBtn(page).click();
   await expect(header(page)).toBeVisible();

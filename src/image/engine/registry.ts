@@ -8,9 +8,17 @@ import type { EncodeFormat, Fit } from '../engine/types';
    UI code. `soon: true` renders a disabled "Coming soon" entry.
    ------------------------------------------------------------------------- */
 
-export type ToolGroup = 'convert' | 'shortcuts' | 'compress' | 'resize' | 'metadata' | 'batch' | 'inspect' | 'formats' | 'extras';
+export type ToolGroup = 'convert' | 'shortcuts' | 'compress' | 'resize' | 'metadata' | 'batch' | 'inspect' | 'formats' | 'extras' | 'crop' | 'adjust' | 'filters' | 'transform';
 
-export const GROUP_ORDER: ToolGroup[] = ['convert', 'shortcuts', 'compress', 'resize', 'metadata', 'batch', 'inspect', 'formats', 'extras'];
+export const GROUP_ORDER: ToolGroup[] = ['convert', 'shortcuts', 'compress', 'resize', 'metadata', 'batch', 'crop', 'adjust', 'filters', 'transform', 'inspect', 'formats', 'extras'];
+
+/** Sidebar labels for collection groups (photos get friendlier titles). */
+export const GROUP_LABELS: Partial<Record<ToolGroup, string>> = {
+  crop: 'Crop & size',
+  adjust: 'Adjust',
+  filters: 'Filters',
+  transform: 'Rotate & flip',
+};
 
 export interface ShortcutPreset {
   target: EncodeFormat;
@@ -26,7 +34,11 @@ export interface ToolDef extends SuiteTool {
   soon: boolean;
   batch: boolean;
   preset?: ShortcutPreset;
+  /** Photo Studio editor tab the tool opens. */
+  tab?: EditorTab;
 }
+
+export type EditorTab = 'crop' | 'size' | 'adjust' | 'filter' | 'inspect';
 
 /** Everything not listed is Coming soon (phase 6) or belongs to another app. */
 const CONVERT: Record<string, Partial<ToolDef>> = {
@@ -48,16 +60,43 @@ const CONVERT: Record<string, Partial<ToolDef>> = {
   'format-detect': { group: 'inspect' },
 };
 
+/** Photo Studio tools: slug -> editor tab. Everything else is Coming soon. */
+const PHOTOS: Record<string, Partial<ToolDef>> = {
+  crop: { group: 'crop', tab: 'crop' },
+  resize: { group: 'crop', tab: 'size' },
+  'grid-overlay': { group: 'crop', tab: 'crop' },
+  straighten: { group: 'crop', tab: 'crop' },
+  rotate: { group: 'transform', tab: 'crop' },
+  flip: { group: 'transform', tab: 'crop' },
+  brightness: { group: 'adjust', tab: 'adjust' },
+  contrast: { group: 'adjust', tab: 'adjust' },
+  saturation: { group: 'adjust', tab: 'adjust' },
+  'hue-rotate': { group: 'adjust', tab: 'adjust' },
+  exposure: { group: 'adjust', tab: 'adjust' },
+  'white-balance': { group: 'adjust', tab: 'adjust' },
+  grayscale: { group: 'filters', tab: 'filter' },
+  sepia: { group: 'filters', tab: 'filter' },
+  invert: { group: 'filters', tab: 'filter' },
+  vignette: { group: 'filters', tab: 'filter' },
+  blur: { group: 'filters', tab: 'filter' },
+  sharpen: { group: 'filters', tab: 'filter' },
+  'auto-enhance': { group: 'filters', tab: 'filter' },
+  'color-picker': { group: 'inspect', tab: 'inspect' },
+  'pixel-zoom': { group: 'inspect', tab: 'inspect' },
+  'alpha-inspect': { group: 'inspect', tab: 'inspect' },
+};
+
 export function buildRegistry(tools: SuiteTool[]): Map<string, ToolDef> {
   const map = new Map<string, ToolDef>();
   for (const t of tools) {
-    const meta = t.app === 'convert-lab' ? CONVERT[t.slug] : undefined;
+    const meta = t.app === 'convert-lab' ? CONVERT[t.slug] : t.app === 'photo-studio' ? PHOTOS[t.slug] : undefined;
     map.set(t.slug, {
       ...t,
-      group: (meta?.group as ToolGroup) ?? (t.app === 'convert-lab' ? 'extras' : 'extras'),
-      soon: t.app !== 'convert-lab' ? true : !meta,
+      group: (meta?.group as ToolGroup) ?? 'extras',
+      soon: !meta,
       batch: meta?.batch ?? false,
       preset: meta?.preset,
+      tab: meta?.tab,
     });
   }
   return map;

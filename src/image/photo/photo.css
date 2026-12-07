@@ -1,0 +1,230 @@
+/* Photo Studio editor layout. Reuses the Convert Lab shell classes (.cl,
+   .cl__side, .img-*) plus the shared tokens; only the stage/panel are new. */
+
+/* the Editor brings its own two-column layout: undo Convert's reserved
+   right-rail so .ps gets the full workspace width */
+.ps-root .cl__tool {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'tools panel'
+    'stage panel';
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+  padding: 2px;
+}
+
+.ps__tools {
+  grid-area: tools;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ps__tabs {
+  display: flex;
+  gap: 2px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 2px;
+  background: var(--color-bg-secondary);
+}
+
+.ps__tab {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  font: inherit;
+  font-size: var(--text-xs, 11px);
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.ps__tab.is-on {
+  background: var(--color-accent-soft, rgba(120, 170, 255, 0.16));
+  color: var(--color-text-primary);
+}
+
+.ps__acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ps__spacer {
+  flex: 1;
+}
+
+/* stage: fixed aspect-ratio box centered in its cell */
+.ps-stage {
+  grid-area: stage;
+  position: relative;
+  justify-self: center;
+  align-self: center;
+  max-width: 100%;
+  max-height: 100%;
+  width: min(100%, calc((100cqh - 16px) * var(--ar, 1)));
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: var(--color-bg-secondary);
+}
+
+.ps-stage--alpha {
+  background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.06) 75%),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.06) 75%);
+  background-size: 12px 12px;
+  background-position: 0 0, 6px 6px;
+}
+
+.ps-stage__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+}
+
+/* crop rect + handles */
+.ps-crop {
+  position: absolute;
+  border: 1.5px solid var(--color-accent, #6ab0ff);
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.42);
+  cursor: move;
+}
+
+.ps-crop__h {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border: 2px solid var(--color-accent, #6ab0ff);
+  border-radius: 3px;
+}
+
+.ps-crop__h--nw { left: -7px; top: -7px; cursor: nwse-resize; }
+.ps-crop__h--ne { right: -7px; top: -7px; cursor: nesw-resize; }
+.ps-crop__h--sw { left: -7px; bottom: -7px; cursor: nesw-resize; }
+.ps-crop__h--se { right: -7px; bottom: -7px; cursor: nwse-resize; }
+
+.ps-crop__grid {
+  position: absolute;
+  inset: 0;
+}
+
+.ps-crop__grid i {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.ps-crop__grid i:nth-child(1), .ps-crop__grid i:nth-child(2) { top: 0; bottom: 0; width: 1px; left: 33.33%; }
+.ps-crop__grid i:nth-child(2) { left: 66.66%; }
+.ps-crop__grid i:nth-child(3), .ps-crop__grid i:nth-child(4) { left: 0; right: 0; height: 1px; top: 33.33%; }
+.ps-crop__grid i:nth-child(4) { top: 66.66%; }
+
+.ps-busy {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 8px;
+  font-size: var(--text-2xs, 10px);
+  color: var(--color-text-primary);
+  background: var(--glass-surface, rgba(16, 20, 28, 0.72));
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+}
+
+.ps-loupe {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent, #6ab0ff);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  background-color: var(--color-bg-secondary);
+  pointer-events: none;
+}
+
+.ps__panel {
+  grid-area: panel;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+
+.ps-fx {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.ps-fx__b {
+  font: inherit;
+  font-size: var(--text-xs, 11px);
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+}
+
+.ps-fx__b.is-on {
+  border-color: var(--color-accent, #6ab0ff);
+  color: var(--color-text-primary);
+  background: var(--color-accent-soft, rgba(120, 170, 255, 0.16));
+}
+
+.ps-hex {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ps-hex__sw {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border);
+}
+
+.ps-export {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 8px;
+}
+
+/* narrow windows: panel drops under the stage */
+@media (max-width: 760px) {
+  .ps, .ps-root .ps {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'tools'
+      'stage'
+      'panel';
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ps * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

@@ -25,7 +25,7 @@ export interface ToolCtx {
   sendTo: (appId: string, blob: Blob, name: string) => void;
 }
 
-export function useToolCtx(): ToolCtx {
+export function useToolCtx(source = 'convert-lab'): ToolCtx {
   const notify = useMachine((s) => s.notify);
   const lowResource = useMachine((s) => s.settings.reducedMotion);
   const pipe = pipeline(lowResource);
@@ -51,7 +51,7 @@ export function useToolCtx(): ToolCtx {
     },
     canShare: canShare(),
     sendTo: (appId, blob, name) => {
-      launchApp(appId, { received: blob, title: name, source: 'convert-lab' });
+      launchApp(appId, { received: blob, title: name, source });
     },
   };
 }
