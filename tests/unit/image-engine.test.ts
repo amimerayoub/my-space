@@ -314,10 +314,10 @@ describe('tool registry', () => {
     expect(byApp('frame-studio')).toBe(17);
     expect(byApp('image-lab')).toBe(9);
   });
-  it('marks the 16 + 22 + 9 + 17 live tools as such, the rest soon', () => {
+  it('marks the 16 + 39 + 9 + 17 live tools as such, the rest soon', () => {
     const live = (app: string) => [...reg.values()].filter((t) => !t.soon && t.app === app);
     expect(live('convert-lab').length).toBe(16);
-    expect(live('photo-studio').length).toBe(22);
+    expect(live('photo-studio').length).toBe(39);
     expect(live('image-lab').length).toBe(9);
     expect(live('frame-studio').length).toBe(17);
     expect([...reg.values()].every((t) => t.soon || ['convert-lab', 'photo-studio', 'image-lab', 'frame-studio'].includes(t.app))).toBe(true);

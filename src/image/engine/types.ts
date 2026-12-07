@@ -33,7 +33,16 @@ export type Op =
   | { op: 'sharpen'; amount: number }
   | { op: 'quantize'; colors: number }
   | { op: 'filter'; css: string; vignette?: number }
-  | { op: 'rotateFree'; deg: number; bg: string };
+  | { op: 'rotateFree'; deg: number; bg: string }
+  | { op: 'tone'; blk?: number; wht?: number; gamma?: number; shadow?: number; high?: number }
+  | { op: 'duotone'; dark: string; light: string; mix?: number }
+  | { op: 'pixelate'; size: number }
+  | { op: 'filmgrain'; amount: number; mono?: boolean }
+  | { op: 'watermark'; text: string; pos?: number; scale?: number; opacity?: number; color?: string; tile?: boolean }
+  | { op: 'blurbokeh'; radius?: number; focus?: number }
+  | { op: 'warp'; skew?: number }
+  | { op: 'skin'; amount?: number }
+  | { op: 'redeye' };
 
 export interface JobRequest {
   jobId: number;

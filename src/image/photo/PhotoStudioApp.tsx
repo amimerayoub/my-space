@@ -169,7 +169,7 @@ export default function PhotoStudioApp({ appId, props }: { appId: string; props:
             <Filmstrip items={film} selected={active?.id ?? null} onSelect={setActiveId} onClose={removeItem} />
             <div className="cl__tool">
               <Suspense fallback={<div className="cl-busy">{t('img.preview.busy')}</div>}>
-                {active && <Editor def={def ?? ({ slug: 'crop', tab: 'crop' } as never)} item={active} ctx={ctx} />}
+                {active && <Editor def={def ?? ({ slug: 'crop', tab: 'crop' } as never)} item={active} ctx={ctx} siblings={items.filter((i) => i.id !== active.id).map((i) => ({ name: i.name, url: i.url }))} />}
                 {def?.soon && <div className="cl-soon">{def.name} — {t('img.tool.soon')}</div>}
               </Suspense>
             </div>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useT } from '@/services/i18n';
-import { Btn, NumSlider, OptionsPanel, Seg, SizeEstimate, TextField, Toggle } from '../ui/kit';
+import { Btn, ColorField, NumSlider, OptionsPanel, Seg, SizeEstimate, TextField, Toggle } from '../ui/kit';
 import { prepBlob, useToolOpts, type ToolCtx } from '../convert/toolctx';
 import { kv } from '@/services/kv';
 import { applyTemplate, extForMime } from '../convert/export';
@@ -278,17 +278,6 @@ export default function Studio({ def, item, items, ctx }: Props) {
   );
 }
 
-function ColorField({ label, value, onChange, title }: { label: string; value: string; onChange: (v: string) => void; title: string }) {
-  return (
-    <label className="img-field">
-      <span className="img-field__label">{label}</span>
-      <span className="fs-color">
-        <input type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#10141d'} onChange={(e) => onChange(e.target.value)} aria-label={title} />
-        <span className="mono text-2xs">{value}</span>
-      </span>
-    </label>
-  );
-}
 
 /** png fallback straight from the preview canvas if the full repaint fails */
 function canvasToBlobFallback(cv: HTMLCanvasElement | null): Promise<Blob> | null {

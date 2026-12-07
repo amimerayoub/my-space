@@ -228,3 +228,15 @@
     animation: none !important;
   }
 }
+
+.img-kv-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+}
+.img-kv-row:last-child {
+  border-bottom: 0;
+}

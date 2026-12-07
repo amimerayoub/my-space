@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/services/i18n';
-import { Btn, NumSlider, OptionsPanel, Seg, SizeEstimate, Toggle } from '../ui/kit';
+import { Btn, ColorField, NumSlider, OptionsPanel, Seg, SizeEstimate, TextField, Toggle } from '../ui/kit';
 import { prepBlob, useToolOpts } from '../convert/toolctx';
 import { applyTemplate, extForMime } from '../convert/export';
 import type { ToolCtx } from '../convert/toolctx';
@@ -32,6 +32,7 @@ interface PhotoState {
   flipH: boolean;
   flipV: boolean;
   baked: Op[]; // applied crops from previous sessions of "Apply crop"
+  extra: Op[]; // non-destructive FX chips from the Effects tab
   sizeOn: boolean;
   w: number;
   h: number;
@@ -57,6 +58,7 @@ const BASE: PhotoState = {
   flipH: false,
   flipV: false,
   baked: [],
+  extra: [],
   sizeOn: false,
   w: 0,
   h: 0,
@@ -105,6 +107,18 @@ const TOOL_PRESETS: Record<string, Partial<PhotoState>> = {
   blur: { blur: 6 },
   sharpen: { sharp: true },
   'grid-overlay': { grid: true },
+  curves: { extra: [{ op: 'tone', shadow: -14, high: 12 }] },
+  levels: { extra: [{ op: 'tone', blk: 8, wht: 6 }] },
+  gamma: { extra: [{ op: 'tone', gamma: 1.25 }] },
+  'hdr-effect': { extra: [{ op: 'tone', shadow: 28, high: -16, gamma: 1.05 }, { op: 'sharpen', amount: 0.35 }] },
+  colorize: { extra: [{ op: 'duotone', dark: '#1c2a5e', light: '#f2b632', mix: 88 }] },
+  'film-grain': { extra: [{ op: 'filmgrain', amount: 38 }] },
+  bokeh: { extra: [{ op: 'blurbokeh', radius: 26, focus: 0.32 }] },
+  'skin-smooth': { extra: [{ op: 'skin', amount: 60 }] },
+  perspective: { extra: [{ op: 'warp', skew: 12 }] },
+  redeye: { extra: [{ op: 'redeye' }] },
+  'watermark-stamp': { extra: [{ op: 'watermark', text: '© your name', pos: 9, scale: 5, opacity: 55 }] },
+  'tiled-watermark': { extra: [{ op: 'watermark', text: 'CONFIDENTIAL', tile: true, scale: 6, opacity: 16 }] },
 };
 
 interface Seg2 {
@@ -174,6 +188,7 @@ function filterOp(s: PhotoState, into: Seg2): Seg2 {
 
 function fullPlan(s: PhotoState, W: number, H: number): Seg2 {
   const p = filterOp(s, stageOps(s, W, H, true));
+  for (const o of s.extra) p.ops.push(o);
   if (s.sizeOn && s.w > 0 && s.h > 0 && (p.w !== s.w || p.h !== s.h)) {
     p.ops.push({ op: 'resize', w: clamp(Math.round(s.w), 1, 16384), h: clamp(Math.round(s.h), 1, 16384), fit: s.fit });
     p.w = clamp(Math.round(s.w), 1, 16384);
@@ -183,9 +198,9 @@ function fullPlan(s: PhotoState, W: number, H: number): Seg2 {
   return p;
 }
 
-const TAB_KEYS: EditorTab[] = ['crop', 'size', 'adjust', 'filter', 'inspect'];
+const TAB_KEYS: EditorTab[] = ['crop', 'size', 'adjust', 'filter', 'fx', 'inspect'];
 
-export default function Editor({ def, item, ctx }: { def: ToolDef; item: DropItem; ctx: ToolCtx }) {
+export default function Editor({ def, item, ctx, siblings = [] }: { def: ToolDef; item: DropItem; ctx: ToolCtx; siblings?: { name: string; url: string }[] }) {
   const t = useT() as (k: string) => string;
   const [saved, setSaved] = useToolOpts<PhotoState>('photo', BASE);
   const st = { ...BASE, ...saved };
@@ -598,6 +613,14 @@ export default function Editor({ def, item, ctx }: { def: ToolDef; item: DropIte
             <Btn small kind="accent" onClick={() => void autoEnhance()}>{t('img.photo.auto')}</Btn>
           </OptionsPanel>
         )}
+        {tab === 'fx' && <FxPanel st={st} patch={patch} t={t} />}
+        {tab === 'inspect' && def.analyze === 'ruler' && (
+          <OptionsPanel title={t('img.fx.analyze')}>
+            <div className="muted text-2xs">{t('img.fx.analyze.rulerhint')}</div>
+          </OptionsPanel>
+        )}
+        {tab === 'inspect' && def.analyze === 'ruler' && <RulerOverlay url={item.url} imgEl={imgEl} />}
+        {tab === 'inspect' && def.analyze && def.analyze !== 'ruler' && <AnalyzeView kind={def.analyze} url={item.url} name={item.name} siblings={siblings} />}
         {tab === 'inspect' && (
           <OptionsPanel title={t('img.photo.tab.inspect')}>
             <Toggle label={t('img.photo.loupe')} checked={loupe} onChange={setLoupe} />
@@ -626,3 +649,299 @@ export default function Editor({ def, item, ctx }: { def: ToolDef; item: DropIte
     </div>
   );
 }
+
+/* ------------------------------------------------ FX chips + analyzers ---- */
+
+const FX_NUMBER = (o: Op, k: string, def = 0): number => (o as unknown as Record<string, number>)[k] ?? def;
+
+const FX_CHIPS: { id: Op['op']; name: string; make: () => Op }[] = [
+  { id: 'tone', name: 'Tone / curves', make: () => ({ op: 'tone', blk: 0, wht: 0, gamma: 1, shadow: 0, high: 0 }) },
+  { id: 'duotone', name: 'Duotone', make: () => ({ op: 'duotone', dark: '#1c2a5e', light: '#f2b632', mix: 88 }) },
+  { id: 'watermark', name: 'Watermark', make: () => ({ op: 'watermark', text: '\u00a9 your name', pos: 9, scale: 5, opacity: 55 }) },
+  { id: 'pixelate', name: 'Pixelate', make: () => ({ op: 'pixelate', size: 14 }) },
+  { id: 'filmgrain', name: 'Film grain', make: () => ({ op: 'filmgrain', amount: 38 }) },
+  { id: 'blurbokeh', name: 'Bokeh focus', make: () => ({ op: 'blurbokeh', radius: 26, focus: 0.32 }) },
+  { id: 'skin', name: 'Skin smooth', make: () => ({ op: 'skin', amount: 60 }) },
+  { id: 'warp', name: 'Perspective', make: () => ({ op: 'warp', skew: 12 }) },
+  { id: 'redeye', name: 'Red-eye', make: () => ({ op: 'redeye' }) },
+];
+
+function FxPanel({ st, patch, t }: { st: PhotoState; patch: (p: Partial<PhotoState>) => void; t: (k: string) => string }) {
+  const idxOf = (k: Op['op']) => st.extra.findIndex((o) => o.op === k && !(k === 'watermark' && o.op === 'watermark' && false));
+  const setAt = (i: number, op: Op) => patch({ extra: st.extra.map((o, j) => (j === i ? op : o)) });
+  const rm = (k: Op['op']) => patch({ extra: st.extra.filter((o) => o.op !== k) });
+  const toggle = (c: (typeof FX_CHIPS)[number]) => {
+    const i = idxOf(c.id);
+    if (i > -1) rm(c.id);
+    else patch({ extra: [...st.extra, c.make()] });
+  };
+  const ti = idxOf('tone');
+  const di = idxOf('duotone');
+  const wi = idxOf('watermark');
+  const pi = idxOf('pixelate');
+  const gi = idxOf('filmgrain');
+  const bi = idxOf('blurbokeh');
+  const si = idxOf('skin');
+  const piw = idxOf('warp');
+  const num = (i: number, k: string, def = 0) => (i > -1 ? FX_NUMBER(st.extra[i], k, def) : def);
+  return (
+    <OptionsPanel title={t('img.photo.tab.fx')}>
+      <div className="ps-fx" role="group" aria-label={t('img.photo.tab.fx')}>
+        {FX_CHIPS.map((c) => (
+          <button key={c.id} className={`ps-fx__b ${idxOf(c.id) > -1 ? 'is-on' : ''}`} onClick={() => toggle(c)} aria-pressed={idxOf(c.id) > -1}>
+            {c.name}
+          </button>
+        ))}
+      </div>
+      {ti > -1 && (
+        <>
+          <NumSlider label="Black point" value={num(ti, 'blk')} min={0} max={40} unit="%" onChange={(v) => setAt(ti, { ...st.extra[ti], blk: v } as Op)} />
+          <NumSlider label="White point" value={num(ti, 'wht')} min={0} max={40} unit="%" onChange={(v) => setAt(ti, { ...st.extra[ti], wht: v } as Op)} />
+          <NumSlider label="Gamma" value={Math.round(num(ti, 'gamma', 1) * 100)} min={30} max={300} unit="" onChange={(v) => setAt(ti, { ...st.extra[ti], gamma: v / 100 } as Op)} />
+          <NumSlider label="Shadows" value={num(ti, 'shadow')} min={-50} max={50} onChange={(v) => setAt(ti, { ...st.extra[ti], shadow: v } as Op)} />
+          <NumSlider label="Highlights" value={num(ti, 'high')} min={-50} max={50} onChange={(v) => setAt(ti, { ...st.extra[ti], high: v } as Op)} />
+        </>
+      )}
+      {di > -1 && (
+        <>
+          <ColorField label="Shadows" value={String((st.extra[di] as unknown as { dark: string }).dark)} onChange={(v) => setAt(di, { ...st.extra[di], dark: v } as Op)} title="Shadow color" />
+          <ColorField label="Highlights" value={String((st.extra[di] as unknown as { light: string }).light)} onChange={(v) => setAt(di, { ...st.extra[di], light: v } as Op)} title="Highlight color" />
+          <NumSlider label="Mix" value={num(di, 'mix', 100)} min={0} max={100} unit="%" onChange={(v) => setAt(di, { ...st.extra[di], mix: v } as Op)} />
+        </>
+      )}
+      {wi > -1 && (
+        <>
+          <TextField label="Text" value={String((st.extra[wi] as unknown as { text: string }).text)} onChange={(v) => setAt(wi, { ...st.extra[wi], text: v } as Op)} />
+          <NumSlider label="Size" value={num(wi, 'scale', 6)} min={1} max={20} unit="%" onChange={(v) => setAt(wi, { ...st.extra[wi], scale: v } as Op)} />
+          <NumSlider label="Opacity" value={num(wi, 'opacity', 55)} min={3} max={100} unit="%" onChange={(v) => setAt(wi, { ...st.extra[wi], opacity: v } as Op)} />
+          <NumSlider label="Position (1–9 grid)" value={num(wi, 'pos', 9)} min={1} max={9} onChange={(v) => setAt(wi, { ...st.extra[wi], pos: v } as Op)} />
+          <Toggle label="Tiled" checked={Boolean((st.extra[wi] as unknown as { tile?: boolean }).tile)} onChange={(v) => setAt(wi, { ...st.extra[wi], tile: v } as Op)} />
+        </>
+      )}
+      {pi > -1 && <NumSlider label="Block size" value={num(pi, 'size', 14)} min={2} max={80} unit="px" onChange={(v) => setAt(pi, { ...st.extra[pi], size: v } as Op)} />}
+      {gi > -1 && <NumSlider label="Amount" value={num(gi, 'amount', 38)} min={0} max={100} onChange={(v) => setAt(gi, { ...st.extra[gi], amount: v } as Op)} />}
+      {bi > -1 && (
+        <>
+          <NumSlider label="Blur radius" value={num(bi, 'radius', 26)} min={4} max={80} unit="px" onChange={(v) => setAt(bi, { ...st.extra[bi], radius: v } as Op)} />
+          <NumSlider label="Focus area" value={Math.round(num(bi, 'focus', 0.32) * 100)} min={5} max={90} unit="%" onChange={(v) => setAt(bi, { ...st.extra[bi], focus: v / 100 } as Op)} />
+        </>
+      )}
+      {si > -1 && <NumSlider label="Smoothing" value={num(si, 'amount', 60)} min={0} max={100} onChange={(v) => setAt(si, { ...st.extra[si], amount: v } as Op)} />}
+      {piw > -1 && <NumSlider label="Skew" value={num(piw, 'skew', 12)} min={0} max={40} onChange={(v) => setAt(piw, { ...st.extra[piw], skew: v } as Op)} />}
+    </OptionsPanel>
+  );
+}
+
+/** Main-thread sample for analyzer cards (kept small; analysis is cheap). */
+async function analyzeSample(url: string, max = 460): Promise<ImageData | null> {
+  try {
+    const im = new Image();
+    im.src = url;
+    await im.decode();
+    const f = Math.min(1, max / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = new OffscreenCanvas(Math.max(1, Math.round(im.naturalWidth * f)), Math.max(1, Math.round(im.naturalHeight * f)));
+    const x = c.getContext('2d', { willReadFrequently: true })!;
+    x.drawImage(im, 0, 0, c.width, c.height);
+    return x.getImageData(0, 0, c.width, c.height);
+  } catch {
+    return null;
+  }
+}
+
+function gray(id: ImageData): Float32Array {
+  const g = new Float32Array(id.width * id.height);
+  for (let i = 0, j = 0; i < id.data.length; i += 4, j++) g[j] = 0.299 * id.data[i] + 0.587 * id.data[i + 1] + 0.114 * id.data[i + 2];
+  return g;
+}
+function laplacianVar(id: ImageData): number {
+  const { width: w, height: h } = id;
+  const g = gray(id);
+  let sum = 0;
+  let sum2 = 0;
+  let n = 0;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const v = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w];
+      sum += v;
+      sum2 += v * v;
+      n++;
+    }
+  }
+  return n ? sum2 / n - (sum / n) ** 2 : 0;
+}
+function noiseSigma(id: ImageData): number {
+  const { width: w, height: h } = id;
+  const g = gray(id);
+  let acc = 0;
+  let n = 0;
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const d = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w]; // same kernel, |.| estimates sigma up to a constant
+      acc += Math.abs(d);
+      n++;
+    }
+  }
+  return n ? (acc / n) * 1.4826 : 0; // MAD-to-sigma factor
+}
+function dHash(id: ImageData): bigint {
+  const g = gray(id);
+  const { width: w } = id;
+  let bits = 0n;
+  for (let y = 0; y < 8; y++) {
+    for (let x = 0; x < 8; x++) {
+      const sx = Math.round(((x + 0.5) * w) / 9);
+      const sy = Math.round(((y + 0.5) * id.height) / 9);
+      const a = g[sy * w + sx];
+      const b = g[sy * w + sx + Math.max(1, Math.round(w / 9))];
+      bits = (bits << 1n) | (a > b ? 1n : 0n);
+    }
+  }
+  return bits;
+}
+const hamming = (a: bigint, b: bigint) => {
+  let x = a ^ b;
+  let c = 0;
+  while (x) {
+    x &= x - 1n;
+    c++;
+  }
+  return c;
+};
+
+function AnalyzeView({ kind, url, name, siblings }: { kind: 'blur' | 'noise' | 'dupes' | 'contrast' | 'ruler'; url: string; name: string; siblings: { name: string; url: string }[] }) {
+  const t = useT() as (k: string) => string;
+  const [rows, setRows] = useState<{ k: string; v: string }[] | null>(null);
+  useEffect(() => {
+    let on = true;
+    setRows(null);
+    void (async () => {
+      const id = await analyzeSample(url);
+      if (!id || !on) return;
+      const out: { k: string; v: string }[] = [];
+      if (kind === 'blur') {
+        const v = laplacianVar(id);
+        out.push({ k: 'Laplacian variance', v: v.toFixed(1) });
+        out.push({ k: 'Verdict', v: v < 35 ? t('img.fx.analyze.soft') : v < 120 ? t('img.fx.analyze.ok') : t('img.fx.analyze.sharp') });
+      } else if (kind === 'noise') {
+        const s = noiseSigma(id);
+        out.push({ k: 'Noise σ (proxy)', v: s.toFixed(1) });
+        out.push({ k: 'Level', v: s < 3 ? 'clean' : s < 8 ? 'mild' : s < 16 ? 'visible' : 'heavy' });
+      } else if (kind === 'contrast') {
+        const g = gray(id);
+        let sum = 0;
+        for (const x of g) sum += x;
+        const avg = sum / Math.max(1, g.length);
+        const ratio = (l: number) => (Math.max(l, 10) + 5) / (Math.min(l, 10) + 5);
+        const lum = (avg / 255) ** 2.2;
+        out.push({ k: 'Mean luminance', v: (avg / 255).toFixed(2) });
+        out.push({ k: 'White text contrast', v: `${ratio(Math.max(lum, 0.001)).toFixed(2)}:1` });
+        out.push({ k: 'Black text contrast', v: `${ratio(Math.max(1, lum)).toFixed(2)}:1` });
+        out.push({ k: 'Best overlay', v: lum > 0.42 ? t('img.fx.analyze.black') : t('img.fx.analyze.white') });
+      } else if (kind === 'dupes') {
+        const mine = dHash(id);
+        const near: { name: string; d: number }[] = [];
+        for (const sib of siblings.slice(0, 11)) {
+          const sid = await analyzeSample(sib.url);
+          if (!sid) continue;
+          near.push({ name: sib.name, d: hamming(mine, dHash(sid)) });
+        }
+        near.sort((a, b) => a.d - b.d);
+        out.push({ k: t('img.fx.analyze.closestdist'), v: near.length ? `${near[0].name} · ${near[0].d}/64` : '—' });
+        for (const n0 of near.slice(0, 3)) out.push({ k: n0.name, v: `${n0.d}/64 ${n0.d <= 6 ? '≈ duplicate' : n0.d <= 12 ? 'similar' : 'different'}` });
+      } else if (kind === 'ruler') {
+        out.push({ k: t('img.fx.analyze.rulerhint'), v: '' });
+      }
+      if (on) setRows(out);
+    })();
+    return () => {
+      on = false;
+    };
+  }, [kind, url, siblings, name, t]);
+  if (kind === 'ruler') return null;
+  return (
+    <OptionsPanel title={t('img.fx.analyze')}>
+      {!rows && <div className="muted text-2xs">{t('img.fx.analyze.wait')}</div>}
+      {rows?.map((r) => (
+        <div key={r.k} className="img-kv-row">
+          <span className="muted">{r.k}</span>
+          <span className="mono">{r.v}</span>
+        </div>
+      ))}
+    </OptionsPanel>
+  );
+}
+
+function RulerOverlay({ url, imgEl }: { url: string; imgEl: React.RefObject<HTMLImageElement | null> }) {
+  const [pts, setPts] = useState<{ x: number; y: number }[]>([]);
+  const [dims, setDims] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    let on = true;
+    void (async () => {
+      const im = new Image();
+      im.src = url;
+      await im.decode().catch(() => null);
+      if (on) setDims({ w: im.naturalWidth, h: im.naturalHeight });
+    })();
+    return () => {
+      on = false;
+    };
+  }, [url]);
+  const add = (ev: React.PointerEvent<HTMLCanvasElement>) => {
+    const el = imgEl.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const x = ((ev.clientX - r.left) / Math.max(1, r.width)) * 100;
+    const y = ((ev.clientY - r.top) / Math.max(1, r.height)) * 100;
+    setPts((p) => (p.length >= 2 ? [{ x, y }] : [...p, { x, y }]));
+  };
+  let measure = '';
+  if (pts.length === 2 && dims) {
+    const dx = ((pts[1].x - pts[0].x) / 100) * dims.w;
+    const dy = ((pts[1].y - pts[0].y) / 100) * dims.h;
+    measure = `${Math.round(Math.hypot(dx, dy))} px · ${Math.round((Math.atan2(dy, dx) * 180) / Math.PI)}°`;
+    measure += `
+image ${dims.w}×${dims.h}`;
+  }
+  return (
+    <div className="ps-ruler" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      <canvas
+        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'auto', cursor: 'crosshair' }}
+        onPointerDown={add}
+        ref={(cv) => {
+          if (!cv) return;
+          const r = cv.getBoundingClientRect();
+          cv.width = Math.max(1, Math.round(r.width));
+          cv.height = Math.max(1, Math.round(r.height));
+          const x = cv.getContext('2d')!;
+          x.clearRect(0, 0, cv.width, cv.height);
+          if (pts.length) {
+            x.strokeStyle = '#7dd3fc';
+            x.fillStyle = '#7dd3fc';
+            x.lineWidth = 1.5;
+            x.setLineDash([5, 4]);
+            const px = pts.map((p) => [(p.x / 100) * cv.width, (p.y / 100) * cv.height] as const);
+            if (px.length === 2) {
+              x.beginPath();
+              x.moveTo(px[0][0], px[0][1]);
+              x.lineTo(px[1][0], px[1][1]);
+              x.stroke();
+            }
+            for (const p of px) {
+              x.beginPath();
+              x.arc(p[0], p[1], 3.5, 0, 7);
+              x.fill();
+            }
+          }
+        }}
+      />
+      {measure && <div className="ps-ruler__val mono" style={{ position: 'absolute', left: 8, bottom: 8, background: 'rgba(0,0,0,0.55)', padding: '2px 6px', borderRadius: 4, color: '#e2e8f0', fontSize: 11, whiteSpace: 'pre' }}>{measure}</div>}
+      <button className="img-btn img-btn--sm" style={{ position: 'absolute', right: 8, top: 8 }} onClick={() => setPts([])}>
+        Clear
+      </button>
+    </div>
+  );
+}
+
+export { };

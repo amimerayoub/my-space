@@ -8,13 +8,14 @@ import type { EncodeFormat, Fit } from '../engine/types';
    UI code. `soon: true` renders a disabled "Coming soon" entry.
    ------------------------------------------------------------------------- */
 
-export type ToolGroup = 'convert' | 'shortcuts' | 'compress' | 'resize' | 'metadata' | 'batch' | 'inspect' | 'formats' | 'extras' | 'crop' | 'adjust' | 'filters' | 'transform' | 'analysis' | 'chrome' | 'borders' | 'shadows' | 'social' | 'collage';
+export type ToolGroup = 'fx' | 'convert' | 'shortcuts' | 'compress' | 'resize' | 'metadata' | 'batch' | 'inspect' | 'formats' | 'extras' | 'crop' | 'adjust' | 'filters' | 'transform' | 'analysis' | 'chrome' | 'borders' | 'shadows' | 'social' | 'collage';
 
-export const GROUP_ORDER: ToolGroup[] = ['convert', 'shortcuts', 'compress', 'resize', 'metadata', 'batch', 'crop', 'adjust', 'filters', 'transform', 'chrome', 'borders', 'shadows', 'social', 'collage', 'analysis', 'inspect', 'formats', 'extras'];
+export const GROUP_ORDER: ToolGroup[] = ['fx', 'convert', 'shortcuts', 'compress', 'resize', 'metadata', 'batch', 'crop', 'adjust', 'filters', 'transform', 'chrome', 'borders', 'shadows', 'social', 'collage', 'analysis', 'inspect', 'formats', 'extras'];
 
 /** Sidebar labels for collection groups (photos get friendlier titles). */
 export const GROUP_LABELS: Partial<Record<ToolGroup, string>> = {
   crop: 'Crop & size',
+  fx: 'Effects',
   adjust: 'Adjust',
   filters: 'Filters',
   transform: 'Rotate & flip',
@@ -48,6 +49,8 @@ export interface ToolDef extends SuiteTool {
   frame?: FrameKind;
   /** How many images the tool needs (default 1). */
   inputs?: number;
+  /** Photo Studio inspect-tab analyzer card. */
+  analyze?: 'blur' | 'noise' | 'dupes' | 'contrast' | 'ruler';
 }
 
 export type LabView = 'info' | 'exif' | 'average' | 'dominant' | 'palette' | 'histogram' | 'cb' | 'diff' | 'compare';
@@ -70,7 +73,7 @@ export type FrameKind =
   | 'thumb'
   | 'grid';
 
-export type EditorTab = 'crop' | 'size' | 'adjust' | 'filter' | 'inspect';
+export type EditorTab = 'crop' | 'size' | 'adjust' | 'filter' | 'fx' | 'inspect';
 
 /** Everything not listed is Coming soon (phase 6) or belongs to another app. */
 const CONVERT: Record<string, Partial<ToolDef>> = {
@@ -95,6 +98,23 @@ const CONVERT: Record<string, Partial<ToolDef>> = {
 /** Photo Studio tools: slug -> editor tab. Everything else is Coming soon. */
 const PHOTOS: Record<string, Partial<ToolDef>> = {
   crop: { group: 'crop', tab: 'crop' },
+  curves: { group: 'fx', tab: 'fx' },
+  levels: { group: 'fx', tab: 'fx' },
+  gamma: { group: 'fx', tab: 'fx' },
+  'hdr-effect': { group: 'fx', tab: 'fx' },
+  colorize: { group: 'fx', tab: 'fx' },
+  'film-grain': { group: 'fx', tab: 'fx' },
+  bokeh: { group: 'fx', tab: 'fx' },
+  'skin-smooth': { group: 'fx', tab: 'fx' },
+  perspective: { group: 'fx', tab: 'fx' },
+  redeye: { group: 'fx', tab: 'fx' },
+  'watermark-stamp': { group: 'fx', tab: 'fx' },
+  'tiled-watermark': { group: 'fx', tab: 'fx' },
+  'blur-detect': { group: 'analysis', tab: 'inspect', analyze: 'blur' },
+  'noise-estimate': { group: 'analysis', tab: 'inspect', analyze: 'noise' },
+  'duplicate-scan': { group: 'analysis', tab: 'inspect', analyze: 'dupes' },
+  'contrast-checker': { group: 'analysis', tab: 'inspect', analyze: 'contrast' },
+  'measurement-ruler': { group: 'analysis', tab: 'inspect', analyze: 'ruler' },
   resize: { group: 'crop', tab: 'size' },
   'grid-overlay': { group: 'crop', tab: 'crop' },
   straighten: { group: 'crop', tab: 'crop' },
@@ -172,6 +192,7 @@ export function buildRegistry(tools: SuiteTool[]): Map<string, ToolDef> {
       batch: meta?.batch ?? false,
       preset: meta?.preset,
       tab: meta?.tab,
+      analyze: meta?.analyze,
       view: meta?.view,
       frame: meta?.frame,
       inputs: meta?.inputs ?? 1,

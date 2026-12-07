@@ -192,11 +192,28 @@ test.describe('Photo Studio', () => {
     await expect(win.locator('.cl__tool-row.is-on .cl__tool-name').first()).toContainText('Vignette');
   });
 
-  test('coming-soon photo tools are disabled in the sidebar', async ({ page }) => {
+  test('every photo tool is live now; curves opens the Effects tab and bakes a tone op', async ({ page }) => {
     const win = await openPhotoStudio(page);
+    await expect(win.locator('.cl__soon')).toHaveCount(0);
+    await importFiles(page, [{ name: 'a.jpg', buffer: await solidJpeg(page) }]);
+    await expect(win.locator('.ps-stage__img').first()).toBeVisible({ timeout: 20_000 });
     const curves = win.locator('.cl__tool-name', { hasText: 'Curves' });
-    await expect(curves).toBeVisible();
-    expect(await curves.isDisabled()).toBe(true);
+    expect(await curves.isDisabled()).toBe(false);
+    await curves.click();
+    await expect(win.locator('.ps__tab[aria-selected="true"]', { hasText: 'Effects' })).toBeVisible();
+    await expect(win.locator('.ps-fx__b', { hasText: 'Tone / curves' })).toHaveCount(1); // preset chip on
+    const plain = await downloadExport(win, page);
+    await win.getByLabel('Black point value').fill('24');
+    await page.waitForTimeout(400);
+    const lifted = await downloadExport(win, page);
+    expect(lifted.equals(plain)).toBe(false);
+  });
+
+  test('blur-detect analyzer reports a sharpness score', async ({ page }) => {
+    const win = await openPhotoStudio(page, 'blur-detect');
+    await importFiles(page, [{ name: 'sharp.jpg', buffer: await solidJpeg(page, '#2f9e44', 800, 600) }]);
+    await expect(win.locator('.ps-stage__img').first()).toBeVisible({ timeout: 20_000 });
+    await expect(win.locator('.img-kv-row', { hasText: 'Laplacian variance' })).toBeVisible({ timeout: 20_000 });
   });
 
   test('size tab resizes the export', async ({ page }) => {

@@ -218,6 +218,18 @@ export function NumSlider({
   );
 }
 
+export function ColorField({ label, value, onChange, title }: { label: string; value: string; onChange: (v: string) => void; title: string }) {
+  return (
+    <label className="img-field">
+      <span className="img-field__label">{label}</span>
+      <span className="fs-color">
+        <input type="color" value={/^#[0-9a-f]{6}$/i.test(value) ? value : '#10141d'} onChange={(e) => onChange(e.target.value)} aria-label={title} />
+        <span className="mono text-2xs">{value}</span>
+      </span>
+    </label>
+  );
+}
+
 /* --------------------------------------------------------------- Segmented */
 
 export function Seg<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
