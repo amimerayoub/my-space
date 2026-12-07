@@ -27,11 +27,11 @@ const Color = lazy(() => import('./color/ColorApp'));
 const Markdown = lazy(() => import('./markdown/MarkdownApp'));
 const Paint = lazy(() => import('./paint/PaintApp'));
 const PdfTools = lazy(() => import('./pdftools/PdfToolsApp'));
-const ImageSuitePlaceholder = lazy(() => import('./imagesuite/ImageSuitePlaceholder'));
 const ImageSuiteHub = lazy(() => import('./imagesuite/HubApp'));
 const ConvertLab = lazy(() => import('../image/convert/ConvertLabApp'));
 const PhotoStudio = lazy(() => import('../image/photo/PhotoStudioApp'));
 const ImageLab = lazy(() => import('../image/lab/ImageLabApp'));
+const FrameStudio = lazy(() => import('../image/frame/FrameStudioApp'));
 
 export const appRegistry: Record<string, AppDefinition> = {
   files: {
@@ -307,8 +307,8 @@ export const appRegistry: Record<string, AppDefinition> = {
     icon: 'monitor',
     iconId: 'frame-studio',
     category: 'media',
-    component: ImageSuitePlaceholder,
-    load: () => import('./imagesuite/ImageSuitePlaceholder'),
+    component: FrameStudio,
+    load: () => import('../image/frame/FrameStudioApp'),
     collection: 'image-suite',
     singleton: true,
     isNew: true,

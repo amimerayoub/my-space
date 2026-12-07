@@ -314,12 +314,16 @@ describe('tool registry', () => {
     expect(byApp('frame-studio')).toBe(17);
     expect(byApp('image-lab')).toBe(9);
   });
-  it('marks the 16 Convert Lab, 22 Photo Studio and 9 Image Lab tools as live, the rest soon', () => {
+  it('marks the 16 + 22 + 9 + 17 live tools as such, the rest soon', () => {
     const live = (app: string) => [...reg.values()].filter((t) => !t.soon && t.app === app);
     expect(live('convert-lab').length).toBe(16);
     expect(live('photo-studio').length).toBe(22);
     expect(live('image-lab').length).toBe(9);
-    expect([...reg.values()].every((t) => t.soon || ['convert-lab', 'photo-studio', 'image-lab'].includes(t.app))).toBe(true);
+    expect(live('frame-studio').length).toBe(17);
+    expect([...reg.values()].every((t) => t.soon || ['convert-lab', 'photo-studio', 'image-lab', 'frame-studio'].includes(t.app))).toBe(true);
+    expect(reg.get('browser-frame')?.frame).toBe('browser');
+    expect(reg.get('collage-grid')?.frame).toBe('grid');
+    expect(reg.get('collage-grid')?.inputs).toBe(9);
     expect(reg.get('histogram')?.view).toBe('histogram');
     expect(reg.get('image-diff')?.inputs).toBe(2);
     expect(reg.get('webp-convert')?.name).toBe('Image Converter');

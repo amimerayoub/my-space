@@ -59,5 +59,15 @@
     ],
     "limit": "30 kB",
     "gzip": true
+  },
+  {
+    "name": "Frame Studio shell + studio + painters (gzip)",
+    "path": [
+      "dist/assets/FrameStudioApp-*.js",
+      "dist/assets/Studio-*.js",
+      "dist/assets/FrameStudioApp-*.css"
+    ],
+    "limit": "35 kB",
+    "gzip": true
   }
 ]

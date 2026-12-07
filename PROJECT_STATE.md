@@ -13,8 +13,8 @@
 
 ## Current status (verify before trusting)
 
-- Tool registry split (`src/apps/imagesuite/tools.json` = source of truth, 99 entries): convert-lab 34 · photo-studio 39 · frame-studio 17 · image-lab 9. Live implementations in `src/image/engine/registry.ts` tables `CONVERT`/`PHOTOS`/`LAB`; **unlisted = auto "soon"** (`soon: !meta`). Frame Studio itself is still `ImageSuitePlaceholder`.
-- Live count: **16 + 22 + 9 = 47 tools**, grouped per app; the exact contract (counts, groups, tab/view mapping, soon-flags, ZIP final chunk, strip losslessness) is encoded in `tests/unit/image-engine.test.ts` + `image-lab.test.ts` + `image-suite-tools.test.ts` — run them before changing registry data.
+- Tool registry split (`src/apps/imagesuite/tools.json` = source of truth, 99 entries): convert-lab 34 · photo-studio 39 · frame-studio 17 · image-lab 9. Live implementations in `src/image/engine/registry.ts` tables `CONVERT`/`PHOTOS`/`LAB`; **unlisted = auto "soon"** (`soon: !meta`). **Frame Studio shipped last** (`src/image/frame/`: 17 live tools — browser/mac/linux chrome, phone/laptop mockups, polaroid, borders, shadows, mirror, OG/X/YouTube cards, collage grid; painters in `frames.ts`, preview/export in `Studio.tsx`). Every suite app is real; `ImageSuitePlaceholder.tsx` is now orphaned fallback.
+- Live count: **16 + 22 + 9 + 17 = 64 tools**, grouped per app; the exact contract (counts, groups, tab/view mapping, soon-flags, ZIP final chunk, strip losslessness) is encoded in `tests/unit/image-engine.test.ts` + `image-lab.test.ts` + `image-suite-tools.test.ts` — run them before changing registry data.
 - Gates all green at `dc03a8a`: 123 unit · 70 e2e (40 shell/collections + 10 convert + 10 photo + 10 lab) · tsc · eslint · size-limit 7/7 (budgets in `.size-limit.json`, enforced in `.github/workflows/ci.yml` after `npm run build`) · perf: 20 MP convert 2.3 s, UI p95 18 ms during batch.
 - E2E: `playwright.config.ts` uses **vite preview** — always `npm run build` before `npx playwright test`. Specs assume **English** UI and single worker.
 
@@ -32,10 +32,17 @@
 
 ## Next up (in proposed order)
 
-1. **Frame Studio** (last placeholder; 17 tools): device/browser mockups, borders, polaroid, shadows, collage grid, OG/youtube templates. Fits the existing `soon: !meta` registry + kit DropZone/Filmstrip; heavy `pad`/`filter`/`crop` reuse, plus a small shapes/chrome library drawn on canvas. Same pattern: `src/image/frame/`, lazy chunk, ≤30 kB gz budget, ~10 e2e, registry table entries, i18n ×3.
+1. ~~Frame Studio~~ ⚠ OUTDATED — shipped; see commit below and `src/image/frame/`.
 2. **Convert Lab part 2**: image→PDF (own minimal PDF writer, jpeg-embed), GIF paste/defer (needs a GIF encoder — heavy; decide at the time), ICO/favicon multi-size (`encode.ts` already writes ICO), HEIC decode gate (capability detect + clear error exists).
 3. Photo Studio deferred: redaction (pixelate op), curves/levels (LUT), watermarks (text/graphic overlays in worker).
 4. Recipes/state preservation for suite flows (user-saved presets), then polish + opt-in experimental apps (Forge/Atlas) later.
+5. Housekeeping option: delete now-orphaned `src/apps/imagesuite/ImageSuitePlaceholder.tsx` ONLY after confirming no registry fallback needs it.
+
+## Frame Studio gotchas (this phase)
+
+- Tool looks are applied once per slug and persisted under kv `img.frame.theme` (`Studio.tsx`). Reason: window/state restore drove a second Studio mount minutes after first paint, which re-zeroed the theme and made browser-frame layout e2e flake (36 vs 56 pad). A persisted theme on remount must NOT be clobbered; only unseen slugs get a re-preset.
+- Preview canvas fits inside 1100 px — specs assert exact frame sizes on the **exported decoded bytes**, never `canvas.width` of the preview. Social kinds are pixel-exact at export (og 1200×630, card 1600×900, thumb 1280×720).
+- `frameLayout()` + `gridLayout/gridCells()` are DOM-free and covered in `tests/unit/frame-layouts.test.ts` — extend those, not the browsers, for geometry changes.
 
 ## Conventions
 

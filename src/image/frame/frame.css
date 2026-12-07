@@ -1,0 +1,74 @@
+/* Frame Studio workspace — stage + controls. Shares the .cl shell CSS. */
+
+.fs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 264px;
+  gap: 8px;
+  height: 100%;
+  min-height: 0;
+}
+
+.fs-root .cl__tool {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.fs-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background:
+    repeating-conic-gradient(rgba(255, 255, 255, 0.045) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px,
+    var(--color-bg-primary);
+}
+
+.fs-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+.fs__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+  padding-inline-end: 2px;
+}
+
+.fs-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fs-color input[type='color'] {
+  width: 34px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+
+@media (max-width: 820px) {
+  .fs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-root * {
+    transition: none !important;
+  }
+}
