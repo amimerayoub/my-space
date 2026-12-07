@@ -18,7 +18,7 @@ export const collections: CollectionManifest[] = [
       fr: '99 outils d’image locaux en 4 applis',
       ar: '٩٩ أداة صور محلية في ٤ تطبيقات',
     },
-    apps: ['photo-studio', 'convert-lab', 'frame-studio', 'image-lab'],
+    apps: ['photo-studio', 'convert-lab', 'type-studio', 'frame-studio', 'image-lab'],
     iconMode: 'composite',
     defaultState: 'expanded',
     hubAppId: 'image-hub',

@@ -33,24 +33,29 @@ export function DropZone({
   onFiles,
   onFromFiles,
   compact = false,
+  accept: acceptOverride,
+  fileFilter,
 }: {
   onFiles: (files: File[]) => void;
   onFromFiles?: () => void;
   compact?: boolean;
+  /** override the default image accept/filter (e.g. font files) */
+  accept?: string;
+  fileFilter?: (f: File) => boolean;
 }) {
   const t = useT();
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const dirInput = useRef<HTMLInputElement>(null);
-  const accept = 'image/*,.avif,.bmp,.ico,.svg,.webp,.heic,.heif,.tiff';
+  const accept = acceptOverride ?? 'image/*,.avif,.bmp,.ico,.svg,.webp,.heic,.heif,.tiff';
 
   const take = useCallback(
     (list: FileList | null) => {
       if (!list?.length) return;
-      const files = Array.from(list).filter((f) => f.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif|bmp|svg|ico|heic|heif|tiff?)$/i.test(f.name));
+      const files = Array.from(list).filter((f) => (fileFilter ? fileFilter(f) : f.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif|bmp|svg|ico|heic|heif|tiff?)$/i.test(f.name)));
       if (files.length) onFiles(files);
     },
-    [onFiles],
+    [onFiles, fileFilter],
   );
 
   // Paste support while mounted.

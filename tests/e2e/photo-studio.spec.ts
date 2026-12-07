@@ -73,7 +73,7 @@ test.describe('Photo Studio', () => {
     const win = await openPhotoStudio(page);
     await importFiles(page, [{ name: 'a.jpg', buffer: await solidJpeg(page) }]);
     await expect(win.locator('.ps-stage__img').first()).toBeVisible({ timeout: 20_000 });
-    await expect(win.locator('.ps__tab')).toHaveCount(5);
+    await expect(win.locator('.ps__tab')).toHaveCount(6);
     await expect(win.locator('.ps-crop')).toBeVisible();
   });
 

@@ -13,8 +13,14 @@
 
 ## Current status (verify before trusting)
 
-- Tool registry split (`src/apps/imagesuite/tools.json` = source of truth, 99 entries): convert-lab 34 · photo-studio 39 · frame-studio 17 · image-lab 9. Live implementations in `src/image/engine/registry.ts` tables `CONVERT`/`PHOTOS`/`LAB`; **unlisted = auto "soon"** (`soon: !meta`). **Frame Studio shipped last** (`src/image/frame/`: 17 live tools — browser/mac/linux chrome, phone/laptop mockups, polaroid, borders, shadows, mirror, OG/X/YouTube cards, collage grid; painters in `frames.ts`, preview/export in `Studio.tsx`). Every suite app is real; `ImageSuitePlaceholder.tsx` is now orphaned fallback.
-- Live count: **16 + 22 + 9 + 17 = 64 tools**, grouped per app; the exact contract (counts, groups, tab/view mapping, soon-flags, ZIP final chunk, strip losslessness) is encoded in `tests/unit/image-engine.test.ts` + `image-lab.test.ts` + `image-suite-tools.test.ts` — run them before changing registry data.
+- Tool registry split (`src/apps/imagesuite/tools.json` = source of truth, 99 entries): convert-lab 34 · photo-studio 39 · frame-studio 17 · image-lab 9. Live implementations in `src/image/engine/registry.ts` tables `CONVERT`/`PHOTOS`/`LAB`; **unlisted = auto "soon"** (`soon: !meta`). **Frame Studio** (`src/image/frame/`) + **Type Studio** (`src/image/type/`) are both real. `ImageSuitePlaceholder.tsx` is orphaned fallback.
+- Live count: **16 + 39 + 9 + 17 = 81 tools** of 99 classified;
+  Photo Studio is fully live (17 new Effects-tab chips + 5 inspect analyzers);
+- **Type Studio shipped** (`src/image/type/`): a 5th suite app — real
+  FontFace font installer (drop .ttf/.otf/.woff2, persisted in kv), 12
+  templates, freeform text layers (drag/hide/lock/z-order), stroke/shadow/
+  plate controls, bg color/gradient/photo, 1-3× PNG/JPG/WebP export, saved
+  designs in IndexedDB. 10 e2e tests (`tests/e2e/type-studio.spec.ts`). the exact contract (counts, groups, tab/view mapping, soon-flags, ZIP final chunk, strip losslessness) is encoded in `tests/unit/image-engine.test.ts` + `image-lab.test.ts` + `image-suite-tools.test.ts` — run them before changing registry data.
 - Gates all green at `dc03a8a`: 123 unit · 70 e2e (40 shell/collections + 10 convert + 10 photo + 10 lab) · tsc · eslint · size-limit 7/7 (budgets in `.size-limit.json`, enforced in `.github/workflows/ci.yml` after `npm run build`) · perf: 20 MP convert 2.3 s, UI p95 18 ms during batch.
 - E2E: `playwright.config.ts` uses **vite preview** — always `npm run build` before `npx playwright test`. Specs assume **English** UI and single worker.
 

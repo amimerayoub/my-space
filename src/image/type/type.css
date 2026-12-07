@@ -1,0 +1,351 @@
+/* Type Studio workspace styles (shares .cl chrome from convert.css). */
+
+.ts-root {
+  grid-template-columns: 250px minmax(0, 1fr) 224px;
+}
+
+.ts-side,
+.ts-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  min-height: 0;
+  scrollbar-width: thin;
+}
+
+.ts-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ts-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.ts-tab {
+  flex: 1;
+  font-size: 11px;
+  padding: 4px 2px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary, #8b98ad);
+  cursor: pointer;
+}
+
+.ts-tab.is-on {
+  border-color: var(--glass-border);
+  background: rgba(88, 166, 255, 0.12);
+  color: var(--text-primary, #dbe5f3);
+}
+
+.ts-section {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary, #6c7a92);
+  margin: 8px 0 2px;
+}
+
+.ts-add {
+  width: 100%;
+}
+
+.ts-layers,
+.ts-fonts,
+.ts-docs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ts-layer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.ts-layer:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ts-layer.is-on {
+  border-color: #58a6ff66;
+  background: rgba(88, 166, 255, 0.1);
+}
+
+.ts-layer__n {
+  color: var(--text-secondary, #66748c);
+  font-size: 10px;
+  width: 16px;
+}
+
+.ts-layer__t {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-layer__ops,
+.ts-font__del {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.ts-mini {
+  border: none;
+  background: none;
+  color: var(--text-secondary, #7f8ca3);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+
+.ts-mini:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+}
+
+.ts-mini-btn {
+  text-align: left;
+  font-size: 11px;
+  padding: 4px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.ts-mini-btn.is-on {
+  border-color: #58a6ff;
+  background: rgba(88, 166, 255, 0.14);
+}
+
+.ts-font {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ts-font:hover {
+  border-color: var(--glass-border);
+}
+
+.ts-font.is-on {
+  border-color: #58a6ff88;
+  background: rgba(88, 166, 255, 0.12);
+}
+
+.ts-font__del {
+  color: #e57373;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.ts-doc {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ts-doc__open {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.ts-doc__open:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ts-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ts-bar__spacer {
+  flex: 1;
+}
+
+.ts-stage {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--glass-border);
+  background: repeating-conic-gradient(rgba(255, 255, 255, 0.045) 0% 25%, transparent 0% 50%) 0 0 / 16px 16px, var(--color-bg-primary);
+  overflow: hidden;
+}
+
+.ts-canvas {
+  max-width: 100%;
+  max-height: 100%;
+  touch-action: none;
+  cursor: default;
+}
+
+.ts-cue {
+  position: absolute;
+  inset: auto 12px 12px 12px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--text-secondary, #7c89a0);
+  pointer-events: none;
+}
+
+.ts-hint {
+  text-align: center;
+}
+
+.ts-props {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 42%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--color-bg-secondary, rgba(255, 255, 255, 0.02));
+}
+
+.ts-props__text {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  gap: 6px;
+}
+
+.ts-ta {
+  resize: vertical;
+  font-family: inherit;
+}
+
+.ts-select {
+  height: 30px;
+}
+
+.ts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+}
+
+.ts-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ts-inline-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ts-details summary {
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--text-secondary, #8b98ad);
+  margin-bottom: 4px;
+}
+
+.ts-tpls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ts-tpl {
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ts-tpl:hover {
+  border-color: #58a6ff88;
+}
+
+.ts-tpl__img {
+  width: 100%;
+  height: 92px;
+  object-fit: contain;
+  border-radius: 3px;
+  background: #0a0e16;
+}
+
+.ts-tpl__name {
+  font-size: 10px;
+  color: var(--text-secondary, #97a4ba);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 980px) {
+  .ts-root {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .ts-aside {
+    display: none;
+  }
+}
+
+.ts-dropwrap { display: flex; flex-direction: column; gap: 2px; }
+/* Font drop row — wired in TypeStudioApp via <FontDrop>. */
+.ts-fontdrop {
+  margin-top: 6px;
+  padding: 10px 8px;
+  border: 1px dashed var(--glass-border);
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--text-secondary, #8b98ad);
+  cursor: pointer;
+  text-align: center;
+}
+
+.ts-fontdrop:hover {
+  border-color: #58a6ff88;
+  color: inherit;
+}

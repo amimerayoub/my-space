@@ -15,16 +15,17 @@ test.beforeEach(async ({ page }) => {
   await booted(page);
 });
 
-test('start menu shows the Image Suite group with its four apps', async ({ page }) => {
+test('start menu shows the Image Suite group with its five apps', async ({ page }) => {
   await startBtn(page).click();
   await expect(group(page)).toBeVisible();
   await expect(header(page)).toHaveAttribute('aria-expanded', 'true');
   const rows = page.locator('.col-group__row');
-  await expect(rows).toHaveCount(4);
+  await expect(rows).toHaveCount(5);
   await expect(rows.nth(0)).toContainText('Photo Studio');
   await expect(rows.nth(1)).toContainText('Convert Lab');
-  await expect(rows.nth(2)).toContainText('Frame Studio');
-  await expect(rows.nth(3)).toContainText('Image Lab');
+  await expect(rows.nth(2)).toContainText('Type Studio');
+  await expect(rows.nth(3)).toContainText('Frame Studio');
+  await expect(rows.nth(4)).toContainText('Image Lab');
   // members do not also appear flat in the grid
   await expect(page.locator('.launcher__grid .app-cell', { hasText: 'Photo Studio' })).toHaveCount(0);
 });
@@ -39,7 +40,7 @@ test('collapse expands with state persisted across reloads', async ({ page }) =>
   await startBtn(page).click();
   await expect(header(page)).toHaveAttribute('aria-expanded', 'false');
   await header(page).click();
-  await expect(page.locator('.col-group__row')).toHaveCount(4);
+  await expect(page.locator('.col-group__row')).toHaveCount(5);
 });
 
 test('apps load lazily: no app chunk before the first open', async ({ page }) => {
@@ -163,7 +164,7 @@ test('open all (Alt+Enter) launches every app of the collection', async ({ page 
   await startBtn(page).click();
   await header(page).focus();
   await page.keyboard.press('Alt+Enter');
-  for (const id of ['photo-studio', 'convert-lab', 'frame-studio', 'image-lab']) {
+  for (const id of ['photo-studio', 'convert-lab', 'type-studio', 'frame-studio', 'image-lab']) {
     await expect(windowOf(page, id)).toBeVisible({ timeout: 15_000 });
   }
 });

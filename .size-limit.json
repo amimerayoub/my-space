@@ -69,5 +69,14 @@
     ],
     "limit": "35 kB",
     "gzip": true
+  },
+  {
+    "name": "Type Studio shell + fonts + templates (gzip)",
+    "path": [
+      "dist/assets/TypeStudioApp-*.js",
+      "dist/assets/TypeStudioApp-*.css"
+    ],
+    "limit": "28 kB",
+    "gzip": true
   }
 ]

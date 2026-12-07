@@ -526,5 +526,22 @@
       "128": "icons/dark/trash-128.png",
       "256": "icons/dark/trash-256.png"
     }
+  },
+  "type-studio": {
+    "name": "Frame Studio",
+    "light": {
+      "16": "icons/light/type-studio-16.png",
+      "32": "icons/light/type-studio-32.png",
+      "64": "icons/light/type-studio-64.png",
+      "128": "icons/light/type-studio-128.png",
+      "256": "icons/light/type-studio-256.png"
+    },
+    "dark": {
+      "16": "icons/dark/type-studio-16.png",
+      "32": "icons/dark/type-studio-32.png",
+      "64": "icons/dark/type-studio-64.png",
+      "128": "icons/dark/type-studio-128.png",
+      "256": "icons/dark/type-studio-256.png"
+    }
   }
 }

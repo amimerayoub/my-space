@@ -14,9 +14,9 @@ import { useMachine } from '@/services/machine';
 /* The collection system is data + pure resolvers; the UI only reads them. */
 
 describe('collection registry', () => {
-  it('ships the Image Suite with the four apps in order', () => {
+  it('ships the Image Suite with the five apps in order', () => {
     const col = getCollection('image-suite');
-    expect(col?.apps).toEqual(['photo-studio', 'convert-lab', 'frame-studio', 'image-lab']);
+    expect(col?.apps).toEqual(['photo-studio', 'convert-lab', 'type-studio', 'frame-studio', 'image-lab']);
   });
 
   it('resolves apps in declared order against the real registry', () => {
@@ -48,7 +48,7 @@ describe('collection registry', () => {
   it('honours user order and hidden apps', () => {
     const col = getCollection('image-suite')!;
     const out = resolveCollectionApps(col, { order: ['image-lab', 'photo-studio'], hiddenApps: ['frame-studio'] });
-    expect(out.map((a) => a.id)).toEqual(['image-lab', 'photo-studio', 'convert-lab']);
+    expect(out.map((a) => a.id)).toEqual(['image-lab', 'photo-studio', 'convert-lab', 'type-studio']);
   });
 });
 

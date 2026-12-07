@@ -32,6 +32,7 @@ const ConvertLab = lazy(() => import('../image/convert/ConvertLabApp'));
 const PhotoStudio = lazy(() => import('../image/photo/PhotoStudioApp'));
 const ImageLab = lazy(() => import('../image/lab/ImageLabApp'));
 const FrameStudio = lazy(() => import('../image/frame/FrameStudioApp'));
+const TypeStudio = lazy(() => import('../image/type/TypeStudioApp'));
 
 export const appRegistry: Record<string, AppDefinition> = {
   files: {
@@ -300,6 +301,21 @@ export const appRegistry: Record<string, AppDefinition> = {
     description: 'Convert formats, compress, batch resize, favicons, PDF.',
     defaultSize: { w: 1040, h: 680 },
     keywords: ['convert', 'compress', 'resize', 'batch', 'webp', 'avif', 'ico', 'favicon', 'heic', 'jpg', 'png', 'pdf', 'gif', 'base64'],
+  },
+  'type-studio': {
+    id: 'type-studio',
+    title: 'Type Studio',
+    icon: 'monitor',
+    iconId: 'type-studio',
+    category: 'media',
+    component: TypeStudio,
+    load: () => import('../image/type/TypeStudioApp'),
+    collection: 'image-suite',
+    singleton: true,
+    isNew: true,
+    description: 'Design text over images: fonts, templates, full layer control.',
+    defaultSize: { w: 1180, h: 720 },
+    keywords: ['text', 'font', 'quote', 'poster', 'banner', 'story', 'typography', 'design', 'template', 'watermark', 'neon', 'youtube'],
   },
   'frame-studio': {
     id: 'frame-studio',

@@ -65,9 +65,11 @@ handled by `DesktopIcons`); a collection can be pinned to the desktop too.
 
 ## Resource rules (enforced by these files)
 
-- All four suite apps are now real lazy apps (Convert Lab, Photo Studio,
-  Image Lab, Frame Studio) — the shared placeholder chunk remains only as a
-  fallback for future collection members (shell ≤ 40 kB, tool module
+- All five suite apps are real lazy apps (Convert Lab, Photo Studio,
+  Type Studio, Frame Studio, Image Lab) — the placeholder chunk remains only
+  as a fallback for future collection members. Type Studio is a workspace
+  app (no tools.json entries): templates + layer panels + font installer.
+  Its fonts are user-installed via FontFace, persisted as raw bytes in kv. (shell ≤ 40 kB, tool module
   ≤ 15 kB, batch ≤ 30 kB, worker ≤ 60 kB gzip — enforced by `.size-limit.json`
   in CI). Nothing
   app-side loads before first open, and only the **last-used** app is
