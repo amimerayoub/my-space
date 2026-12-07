@@ -5,12 +5,13 @@ import { useUi } from '@/services/ui';
 import { applyTheme, cacheThemeForBoot } from '@/services/theme';
 import { syncLocaleFromSettings } from '@/services/i18n';
 import { useGlobalShortcuts } from '@/services/shortcuts';
-import { launchApp } from '@/services/launch';
+import { launchApp, prefetchLastUsedApp } from '@/services/launch';
 import { TopBar } from './components/TopBar';
 import { WindowsLayer } from './components/WindowsLayer';
 import { BootScreen } from './components/BootScreen';
 import { Dock } from './components/Dock';
 import { Launcher } from './components/Launcher';
+import { CollectionOverlays } from './components/Collection';
 import { SearchOverlay } from './components/SearchOverlay';
 import { Panels } from './components/Panels';
 import { DesktopIcons } from './components/DesktopIcons';
@@ -48,6 +49,13 @@ export function App() {
     const id = window.setTimeout(() => launchApp('getstarted', { first: true }), 350);
     return () => window.clearTimeout(id);
   }, [booting, settings.firstRunDone]);
+
+  // The one allowed prefetch: the app the user opened last, on idle, on a
+  // fast connection without data saver. Collections are never bulk-loaded.
+  useEffect(() => {
+    if (booting) return;
+    prefetchLastUsedApp();
+  }, [booting]);
 
   useEffect(() => {
     const onLock = () => useUi.getState().setLocked(true);
@@ -95,7 +103,7 @@ export function App() {
 
 
   return (
-    <div className={`desktop ${layout === 'macos' ? 'desktop--mac' : ''}`}>
+    <div className={`desktop ${layout === 'macos' ? 'desktop--mac' : ''} ${settings.reducedMotion ? 'desktop--lite' : ''}`}>
       <TopBar />
       <div className="desktop__body">
         {settings.showDesktopIcons ? <DesktopIcons /> : null}
@@ -104,6 +112,7 @@ export function App() {
       </div>
       <Panels />
       <Launcher />
+      <CollectionOverlays />
       <SearchOverlay />
       <Overview />
       <Switcher />

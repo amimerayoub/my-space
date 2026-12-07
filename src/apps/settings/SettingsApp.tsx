@@ -233,6 +233,19 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
                     onChange={(v) => patch({ reducedMotion: v })}
                   />
                 </div>
+
+                {/* Menu layout: the collection overrides live in the same machine slice. */}
+                <div className="row gap-3">
+                  <Button
+                    icon="layers"
+                    onClick={() => {
+                      useMachine.getState().resetMenuLayout();
+                      useMachine.getState().notify({ title: t('settings.menuLayoutReset'), kind: 'success' });
+                    }}
+                  >
+                    {t('settings.resetMenuLayout')}
+                  </Button>
+                </div>
               </>
             ) : null}
 

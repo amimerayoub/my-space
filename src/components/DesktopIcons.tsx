@@ -1,13 +1,15 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Icon } from './Icon';
 import { AppIcon } from './AppIcon';
 import { ShortcutIcon } from './ShortcutIcon';
+import { CollectionIcon, CollectionPopover, readAppDrag, useCollectionMenu, DRAG_APP } from './Collection';
+import { getCollection, collectionName } from '@/apps/collections';
 import { useMachine } from '@/services/machine';
 import { getApp, iconIdFor } from '@/services/appRegistry';
 import { launchApp } from '@/services/launch';
 import { useUi } from '@/services/ui';
 import { useContextMenu, type MenuItem } from './ContextMenu';
-import { useT } from '@/services/i18n';
+import { useT, useI18n } from '@/services/i18n';
 import { openWebsiteShortcut } from './Dock';
 import { normalizeUrl, letterIcon } from '@/lib/favicon';
 import { VFS_ROOT } from '@/services/vfs';
@@ -163,6 +165,51 @@ function DeskShortcut({ sc, index }: { sc: Shortcut; index: number }) {
   );
 }
 
+function DeskCollection({ colId, index }: { colId: string; index: number }) {
+  const col = getCollection(colId);
+  const locale = useI18n((s) => s.locale);
+  const override = useMachine((s) => s.menuOverrides[colId]);
+  const iconSize = useMachine((s) => s.settings.iconSize);
+  const positions = useMachine((s) => s.desktopPositions);
+  const move = useMachine((s) => s.moveDesktopItem);
+  const ping = useUi((s) => s.collectionPing);
+  const key = `collection:${colId}`;
+  const { ref, pos, start } = useDrag(positions[key] ?? slotFor(index), (p) => move(key, p));
+  const [anchor, setAnchor] = useState<{ left: number; top: number; bottom: number } | null>(null);
+  const menu = useCollectionMenu(col ?? ({ id: colId, name: { en: colId }, apps: [], iconMode: 'composite', defaultState: 'expanded' }), 'tile', () =>
+    useUi.getState().renameCollection(colId),
+  );
+  const openPop = () => {
+    const r = ref.current?.getBoundingClientRect();
+    if (r) setAnchor({ left: r.left, top: r.top, bottom: r.bottom });
+  };
+  useEffect(() => {
+    if (ping?.id === colId) openPop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ping]);
+  if (!col) return null;
+  const name = collectionName(col, locale, override);
+  return (
+    <div
+      ref={ref}
+      className="desk-icon desk-icon--collection"
+      style={pos.x >= 0 ? { position: 'absolute', left: pos.x, top: pos.y } : undefined}
+      onPointerDown={start}
+      onDoubleClick={openPop}
+      onContextMenu={menu.open}
+      role="button"
+      tabIndex={0}
+      aria-label={name}
+      onKeyDown={(e) => e.key === 'Enter' && openPop()}
+    >
+      <CollectionIcon col={col} size={Math.max(40, iconSize)} eager />
+      <span className="desk-icon__label">{name}</span>
+      {anchor ? <CollectionPopover col={col} anchor={anchor} onClose={() => setAnchor(null)} /> : null}
+      {menu.element}
+    </div>
+  );
+}
+
 function StickyNote({ id }: { id: string }) {
   const t = useT();
   const note = useMachine((s) => s.notes.find((n) => n.id === id));
@@ -302,6 +349,7 @@ export function DesktopIcons() {
   const notes = useMachine((s) => s.notes);
   const menu = useContextMenu();
   const [adding, setAdding] = useState(false);
+  const [acceptDrag, setAcceptDrag] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const blankMenu: MenuItem[] = [
@@ -343,19 +391,41 @@ export function DesktopIcons() {
     useMachine.getState().notify({ title: 'Wallpaper updated', kind: 'success' });
   };
 
+  const appCount = items.filter((i) => i.kind === 'app').length;
   const stickyIds = notes.filter((n) => n.onDesktop).map((n) => n.id);
 
   return (
     <>
       <div
-        className="desktop-icons"
+        className={`desktop-icons ${acceptDrag ? 'is-droptarget' : ''}`}
         onContextMenu={(e) => e.target === e.currentTarget && menu.open(e, blankMenu)}
         onDoubleClick={(e) => e.target === e.currentTarget && useUi.getState().setLauncher(true)}
+        onDragOver={(e) => {
+          if (e.dataTransfer.types.includes(DRAG_APP)) {
+            e.preventDefault();
+            setAcceptDrag(true);
+          }
+        }}
+        onDragLeave={() => setAcceptDrag(false)}
+        onDrop={(e) => {
+          setAcceptDrag(false);
+          const id = readAppDrag(e.dataTransfer);
+          if (!id) return;
+          e.preventDefault();
+          const st = useMachine.getState();
+          if (id.startsWith('collection:')) st.addDesktopItem({ id: id.slice('collection:'.length), kind: 'collection' });
+          else if (getApp(id)) st.addDesktopItem({ id, kind: 'app' });
+        }}
       >
         {items
           .filter((i) => i.kind === 'app')
           .map((i, n) => (
             <DeskApp key={i.id} appId={i.id} index={n} />
+          ))}
+        {items
+          .filter((i) => i.kind === 'collection')
+          .map((i, n) => (
+            <DeskCollection key={`col-${i.id}`} colId={i.id} index={appCount + n} />
           ))}
         {items
           .filter((i) => i.kind === 'shortcut')

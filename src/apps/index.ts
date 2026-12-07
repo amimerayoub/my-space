@@ -27,6 +27,9 @@ const Color = lazy(() => import('./color/ColorApp'));
 const Markdown = lazy(() => import('./markdown/MarkdownApp'));
 const Paint = lazy(() => import('./paint/PaintApp'));
 const PdfTools = lazy(() => import('./pdftools/PdfToolsApp'));
+const ImageSuitePlaceholder = lazy(() => import('./imagesuite/ImageSuitePlaceholder'));
+const ImageSuiteHub = lazy(() => import('./imagesuite/HubApp'));
+const ConvertLab = lazy(() => import('../image/convert/ConvertLabApp'));
 
 export const appRegistry: Record<string, AppDefinition> = {
   files: {
@@ -259,6 +262,83 @@ export const appRegistry: Record<string, AppDefinition> = {
     component: TicTacToe,
     defaultSize: { w: 480, h: 560 },
     keywords: ['game', 'naughts', 'crosses'],
+  },
+
+  /* ------------------------------ Image Suite -----------------------------
+     Four lazy placeholders for the suite specified in emu-image-suite-prompt.md.
+     They share one dynamic import, so opening one app costs one small chunk;
+     nothing here pulls real app code into the shell bundle. ----------------- */
+  'photo-studio': {
+    id: 'photo-studio',
+    title: 'Photo Studio',
+    icon: 'image',
+    iconId: 'photo-studio',
+    category: 'media',
+    component: ImageSuitePlaceholder,
+    load: () => import('./imagesuite/ImageSuitePlaceholder'),
+    collection: 'image-suite',
+    singleton: true,
+    isNew: true,
+    description: 'Edit, enhance and filter photos — 39 on-device tools.',
+    defaultSize: { w: 980, h: 660 },
+    fileTypes: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'avif'],
+    keywords: ['photo', 'edit', 'crop', 'rotate', 'filter', 'retouch', 'hdr', 'brightness', 'heal', 'background'],
+  },
+  'convert-lab': {
+    id: 'convert-lab',
+    title: 'Convert Lab',
+    icon: 'layers',
+    iconId: 'convert-lab',
+    category: 'tools',
+    component: ConvertLab,
+    load: () => import('../image/convert/ConvertLabApp'),
+    collection: 'image-suite',
+    singleton: true,
+    isNew: true,
+    description: 'Convert formats, compress, batch resize, favicons, PDF.',
+    defaultSize: { w: 1040, h: 680 },
+    keywords: ['convert', 'compress', 'resize', 'batch', 'webp', 'avif', 'ico', 'favicon', 'heic', 'jpg', 'png', 'pdf', 'gif', 'base64'],
+  },
+  'frame-studio': {
+    id: 'frame-studio',
+    title: 'Frame Studio',
+    icon: 'monitor',
+    iconId: 'frame-studio',
+    category: 'media',
+    component: ImageSuitePlaceholder,
+    load: () => import('./imagesuite/ImageSuitePlaceholder'),
+    collection: 'image-suite',
+    singleton: true,
+    isNew: true,
+    description: 'Screenshot frames, device mockups, social cards.',
+    defaultSize: { w: 940, h: 660 },
+    keywords: ['screenshot', 'mockup', 'frame', 'device', 'shadow', 'wallpaper', 'og', 'thumbnail', 'instagram', 'banner', 'watermark', 'collage'],
+  },
+  'image-lab': {
+    id: 'image-lab',
+    title: 'Image Lab',
+    icon: 'palette',
+    iconId: 'image-lab',
+    category: 'tools',
+    component: ImageSuitePlaceholder,
+    load: () => import('./imagesuite/ImageSuitePlaceholder'),
+    collection: 'image-suite',
+    singleton: true,
+    isNew: true,
+    description: 'Inspect images: EXIF, histograms, palettes, contrast.',
+    defaultSize: { w: 900, h: 620 },
+    keywords: ['info', 'exif', 'metadata', 'histogram', 'palette', 'dominant color', 'contrast', 'wcag', 'diff', 'duplicate', 'format'],
+  },
+  'image-hub': {
+    id: 'image-hub',
+    title: 'Image Suite',
+    icon: 'folder',
+    iconId: 'photo-studio',
+    category: 'media',
+    component: ImageSuiteHub,
+    defaultSize: { w: 720, h: 620 },
+    singleton: true,
+    hidden: true, // reached from the collection UI, not the app list
   },
 };
 

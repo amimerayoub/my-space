@@ -1,0 +1,43 @@
+[
+  {
+    "name": "Convert Lab shell + UI kit + engine client (gzip)",
+    "path": [
+      "dist/assets/ConvertLabApp-*.js"
+    ],
+    "limit": "40 KB",
+    "gzip": true
+  },
+  {
+    "name": "Convert Lab single-image tool module (gzip)",
+    "path": [
+      "dist/assets/single-*.js"
+    ],
+    "limit": "15 KB",
+    "gzip": true
+  },
+  {
+    "name": "Convert Lab batch module + fflate (gzip)",
+    "path": [
+      "dist/assets/batch-*.js",
+      "dist/assets/browser-*.js"
+    ],
+    "limit": "30 KB",
+    "gzip": true
+  },
+  {
+    "name": "Image pipeline worker (gzip)",
+    "path": [
+      "dist/assets/pipeline.worker-*.js"
+    ],
+    "limit": "60 KB",
+    "gzip": true
+  },
+  {
+    "name": "Shell boot bundle (gzip, regression guard)",
+    "path": [
+      "dist/assets/index-*.js"
+    ],
+    "limit": "130 KB",
+    "gzip": true
+  }
+]

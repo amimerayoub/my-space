@@ -3,12 +3,15 @@ import { Icon } from './Icon';
 import { AppIcon } from './AppIcon';
 import { useUi } from '@/services/ui';
 import { searchAll } from '@/services/search';
+import { useSuiteTools } from '@/services/suiteTools';
 import { useT } from '@/services/i18n';
 import { Kbd } from './ui';
 
 export function SearchOverlay() {
   const t = useT();
   const open = useUi((s) => s.search);
+  // tool names join the index after its lazy chunk lands; re-run the search then
+  useSuiteTools(open);
   const [q, setQ] = useState('');
   const [index, setIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);

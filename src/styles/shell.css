@@ -1252,3 +1252,332 @@
     bottom: calc(var(--dock-size) + 16px);
   }
 }
+
+/* ------------------------------- collections ------------------------------
+   Composite group icon (CSS-only glass tile), Start-menu list group, folder
+   tiles, glass popover and the suite hub. Blur lives on single elements only.
+   ------------------------------------------------------------------------- */
+
+.col-icon {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  flex: none;
+  border-radius: var(--radius-md);
+  background: var(--glass-raised);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-1), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(calc(var(--glass-blur) - 6px)) saturate(1.3);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+/* 3 apps: the lone third cell sits centered under the pair */
+.col-icon[data-count='3'] > :nth-child(3) {
+  grid-column: 1 / -1;
+  justify-self: center;
+}
+.col-icon--hover:hover {
+  transform: scale(1.06);
+}
+html[dir='rtl'] .col-icon {
+  direction: rtl; /* mirror the 2x2 reading order */
+}
+html[dir='rtl'] .col-icon .app-icon {
+  direction: ltr;
+}
+.col-icon__badge {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast, #04121a);
+  border: 1px solid var(--glass-border);
+}
+
+/* ------------------------------- list group ------------------------------- */
+.col-group {
+  margin-bottom: var(--space-3);
+  flex: 0 0 auto; /* never shrink inside the flex panel: rows must not clip */
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--glass-surface) 55%, transparent);
+  overflow: hidden;
+}
+.col-group__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: 0;
+  text-align: start;
+  cursor: pointer;
+}
+.col-group__header:hover {
+  background: var(--color-bg-secondary);
+}
+.col-group__header .col-icon {
+  --glass-blur: 0px; /* keep blur on single elements; the panel already blurs */
+}
+.col-group__titles {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.col-group__name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.col-group__desc {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* collapse animation: 140 ms, transform/opacity only, no layout shift when
+   expanding over the grid below (the group reserves its own block) */
+.col-group__wrap {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 140ms var(--ease-out),
+    opacity 140ms var(--ease-out);
+}
+.col-group__wrap.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.col-group__inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.col-group__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--space-3) 0 52px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--glass-border) 55%, transparent);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-align: start;
+  cursor: pointer;
+}
+.col-group__row:hover,
+.col-group__row:focus-visible {
+  background: var(--color-accent-soft);
+}
+.col-group__rowtexts {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+.col-group__rowname {
+  font-size: var(--text-sm);
+}
+.col-group__rowdesc {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------- folder tile ------------------------------ */
+.col-tile .col-icon {
+  margin-inline: auto;
+}
+.col-tile .col-icon {
+  transform-origin: center;
+}
+.col-tile:hover .col-icon {
+  transform: scale(1.06);
+}
+.app-cell .col-chip {
+  position: absolute;
+  bottom: 4px;
+  inset-inline-end: 4px;
+}
+.app-cell {
+  position: relative;
+}
+.col-chip {
+  font-size: 9px;
+  line-height: 14px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-surface);
+  color: var(--color-text-secondary);
+  max-width: 88%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-cell--tool .col-chip {
+  color: var(--color-accent);
+}
+
+/* ------------------------------- folder popover --------------------------- */
+.col-pop {
+  position: fixed;
+  z-index: var(--z-panel);
+  min-width: 280px;
+  max-width: 360px;
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--glass-surface);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-3);
+  backdrop-filter: blur(calc(var(--glass-blur) + 8px)) saturate(1.5);
+}
+.col-pop--anim {
+  transform-origin: top left;
+  animation: col-pop-in 140ms var(--ease-out);
+}
+@keyframes col-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+html[dir='rtl'] .col-pop--anim {
+  transform-origin: top right;
+}
+.col-pop__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.col-pop__name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  flex: 1;
+}
+.col-pop__count {
+  font-size: 10px;
+  color: var(--color-text-secondary);
+}
+.col-pop__grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-2);
+}
+.col-pop__grid[data-count='3'] > :nth-child(3) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 50%;
+}
+.col-pop__app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--text-xs);
+  cursor: grab;
+}
+.col-pop__app:hover {
+  background: var(--color-bg-secondary);
+  border-color: var(--glass-border);
+}
+.col-pop__app .badge {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+}
+
+/* ------------------------------- desktop tile ----------------------------- */
+.desktop-icons.is-droptarget {
+  outline: 1.5px dashed var(--color-accent-line);
+  outline-offset: 8px;
+  border-radius: var(--radius-lg);
+}
+.desk-icon--collection .col-icon {
+  margin-inline: auto;
+}
+
+/* --------------------------------- hub ------------------------------------ */
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  max-width: 640px;
+  margin: 0 auto;
+}
+.hub__head h2 {
+  margin: 0;
+}
+.hub__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: var(--space-3);
+}
+.hub__card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+.hub__drop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1.5px dashed var(--glass-border);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  text-align: start;
+}
+.hub__drop.is-over,
+.hub__drop:hover {
+  border-color: var(--color-accent-line);
+  color: var(--color-text-primary);
+}
+
+/* --------------------- low-resource mode (reduced motion) ------------------ */
+.desktop--lite .col-icon,
+.desktop--lite .col-tile .col-icon {
+  backdrop-filter: none;
+  transition: none;
+}
+.desktop--lite .col-tile:hover .col-icon,
+.desktop--lite .col-icon--hover:hover {
+  transform: none;
+}
+.desktop--lite .col-pop {
+  backdrop-filter: none;
+  background: var(--color-bg-secondary);
+}
+.desktop--lite .col-pop--anim {
+  animation: none;
+}
+.desktop--lite .col-group__wrap {
+  transition: none;
+}

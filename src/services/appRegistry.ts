@@ -65,3 +65,12 @@ export function appForFile(name: string): AppDefinition | undefined {
     apps.find((a) => a.fileTypes?.includes('*'))
   );
 }
+
+/** Every app that declares this file's extension, suite members first —
+ * powers "Open with…" so a new collection surfaces there by data alone. */
+export function appsThatOpen(name: string): AppDefinition[] {
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  if (!ext) return [];
+  const list = allApps().filter((a) => a.fileTypes?.includes(ext) || a.fileTypes?.includes('*'));
+  return list.sort((a, b) => Number(!!b.collection) - Number(!!a.collection));
+}

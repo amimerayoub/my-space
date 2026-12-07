@@ -1,9 +1,13 @@
 import { isExpression, formatGrouped, evaluateExpression } from '@/lib/calc';
-import { searchApps } from './appRegistry';
+import { searchApps, getApp } from './appRegistry';
 import { launchApp } from './launch';
 import { vfs } from './vfs';
 import { useMachine } from './machine';
 import { useWindows } from './windows';
+import { useUi } from './ui';
+import { collections, collectionHay, collectionName, resolveCollectionApps } from '@/apps/collections';
+import { rankSuiteTools, openSuiteTool, suiteTools } from './suiteTools';
+import { useI18n } from './i18n';
 
 export interface SearchResult {
   id: string;
@@ -54,14 +58,46 @@ export function searchAll(rawQuery: string): SearchResult[] {
   }
 
   for (const app of searchApps(q).slice(0, 6)) {
+    const col = collections.find((c) => c.id === app.collection);
     out.push({
       id: `app:${app.id}`,
       group: 'Applications',
       label: app.title,
-      hint: app.category,
+      hint: col ? collectionName(col, useI18n.getState().locale, useMachine.getState().menuOverrides[col.id]) : app.category,
       icon: app.icon,
       iconId: app.iconId ?? app.id,
       run: () => launchApp(app.id),
+    });
+  }
+
+  // collection groups: match the collection name, its keywords and app ids
+  for (const col of collections) {
+    const override = useMachine.getState().menuOverrides[col.id];
+    if (override?.ungrouped || !collectionHay(col, useI18n.getState().locale, override).includes(q)) continue;
+    const n = resolveCollectionApps(col, override).length;
+    out.push({
+      id: `col:${col.id}`,
+      group: 'Collections',
+      label: collectionName(col, useI18n.getState().locale, override),
+      hint: n ? `${n} apps · local tools` : col.name.en,
+      icon: 'folder',
+      run: () => (col.hubAppId ? launchApp(col.hubAppId) : useUi.getState().setLauncher(true)),
+    });
+  }
+
+  // tools inside the collections ("compress", "jpg to png", "mockup", …):
+  // opens the right app with #tool=<slug> selected
+  for (const tool of rankSuiteTools(q, suiteTools(), 4)) {
+    const app = getApp(tool.app);
+    if (!app) continue;
+    out.push({
+      id: `tool:${tool.slug}`,
+      group: 'Image tools',
+      label: tool.name,
+      hint: `${app.title} · on-device`,
+      icon: app.icon,
+      iconId: app.iconId ?? app.id,
+      run: () => openSuiteTool(tool),
     });
   }
 

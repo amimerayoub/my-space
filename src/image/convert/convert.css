@@ -1,0 +1,299 @@
+/* Convert Lab shell layout. Tokens only; blur only on large surfaces. */
+
+.cl {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'side main'
+    'foot foot';
+  height: 100%;
+  min-height: 0;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+}
+
+.cl__side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-inline-end: 1px solid var(--glass-border);
+  background: var(--color-bg-secondary);
+  min-height: 0;
+}
+.cl__search {
+  width: 100%;
+  box-sizing: border-box;
+}
+.cl__nav {
+  flex: 1;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.cl__group {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  padding: var(--space-2) var(--space-2) 2px;
+}
+.cl__tool-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: var(--radius-sm);
+}
+.cl__tool-row.is-on {
+  background: var(--color-accent-soft);
+}
+.cl__tool-name {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  padding: 4px 8px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.cl__tool-name span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cl__tool-name:disabled {
+  color: var(--color-text-tertiary);
+  cursor: default;
+}
+.cl__tool-name:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+.cl__soon {
+  font-size: var(--text-2xs);
+  color: var(--color-warning);
+  white-space: nowrap;
+}
+.cl__fav {
+  border: none;
+  background: transparent;
+  color: var(--color-text-tertiary);
+  cursor: pointer;
+  font-size: var(--text-sm);
+  padding: 2px 4px;
+}
+.cl__fav:hover {
+  color: var(--color-accent);
+}
+
+.cl__main {
+  grid-area: main;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.cl__tool {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: var(--space-3);
+}
+
+.cl-preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-secondary);
+}
+.cl-preview__plain {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.cl-preview--report {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: stretch;
+}
+.cl-report {
+  border-inline-start: 1px solid var(--glass-border);
+  padding: var(--space-3);
+  overflow: auto;
+  font-size: var(--text-xs);
+}
+.cl-report h4 {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-tertiary);
+}
+.cl-report__row {
+  padding: 2px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.cl-preview--batch {
+  align-items: flex-start;
+}
+.img-batch {
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2);
+  box-sizing: border-box;
+}
+
+.cl-busy {
+  position: absolute;
+  top: var(--space-2);
+  inset-inline-end: var(--space-2);
+  font-size: var(--text-2xs);
+  color: var(--color-accent);
+  background: var(--glass-surface);
+  backdrop-filter: blur(8px);
+  padding: 2px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--glass-border);
+}
+.cl-error {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2);
+  z-index: 3;
+  font-size: var(--text-xs);
+  color: var(--color-error);
+  background: var(--glass-surface);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--color-error);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  max-width: 90%;
+}
+.cl-soon {
+  grid-column: 1 / -1;
+  display: grid;
+  place-items: center;
+  color: var(--color-text-tertiary);
+  font-size: var(--text-sm);
+}
+
+.cl-export {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: 1px solid var(--glass-border);
+  padding-top: var(--space-2);
+}
+.cl-export__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.cl-batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cl__foot {
+  grid-area: foot;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  position: relative;
+}
+.cl__foot .img-status {
+  flex: 1;
+  border-top: none;
+  border-inline-start: none;
+}
+
+.cl-sendto {
+  position: absolute;
+  bottom: 34px;
+  inset-inline-start: var(--space-3);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-surface);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 40%);
+}
+.cl-sendto button {
+  border: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  padding: 6px 14px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.cl-sendto button:hover {
+  background: var(--color-accent-soft);
+}
+
+.cl-modal {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 45%);
+}
+.cl-modal > div {
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+}
+
+/* Low-resource / reduced motion: no blur, no transitions, no busy pill anim. */
+.desktop--lite .cl-busy,
+.desktop--lite .cl-error,
+.desktop--lite .cl-sendto,
+.desktop--lite .cl-modal > div {
+  backdrop-filter: none;
+}
+
+@media (max-width: 720px) {
+  .cl {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'main'
+      'foot';
+  }
+  .cl__side {
+    display: none;
+  }
+  .cl__tool {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+}

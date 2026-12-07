@@ -1,0 +1,497 @@
+[
+ {
+  "app": "photo-studio",
+  "slug": "alpha-inspect",
+  "name": "Alpha Channel Inspect"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "auto-enhance",
+  "name": "Auto Enhance"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "grayscale",
+  "name": "Black & White"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "blur",
+  "name": "Blur"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "blur-detect",
+  "name": "Blur Detect"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "bokeh",
+  "name": "Bokeh Background"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "brightness",
+  "name": "Brightness"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "color-picker",
+  "name": "Color Picker"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "contrast",
+  "name": "Contrast"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "contrast-checker",
+  "name": "Contrast Checker"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "crop",
+  "name": "Crop Image"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "curves",
+  "name": "Curves"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "colorize",
+  "name": "Duotone Colorize"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "duplicate-scan",
+  "name": "Duplicate Scan"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "exposure",
+  "name": "Exposure"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "film-grain",
+  "name": "Film Grain"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "flip",
+  "name": "Flip Image"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "gamma",
+  "name": "Gamma"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "grid-overlay",
+  "name": "Grid Overlay"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "hdr-effect",
+  "name": "HDR Effect"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "hue-rotate",
+  "name": "Hue Rotate"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "invert",
+  "name": "Invert Colors"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "levels",
+  "name": "Levels"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "measurement-ruler",
+  "name": "Measurement Ruler"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "noise-estimate",
+  "name": "Noise Estimate"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "perspective",
+  "name": "Perspective Correct"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "pixel-zoom",
+  "name": "Pixel Zoom"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "redeye",
+  "name": "Red-Eye Removal"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "resize",
+  "name": "Resize Image"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "rotate",
+  "name": "Rotate Image"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "saturation",
+  "name": "Saturation"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "sepia",
+  "name": "Sepia"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "sharpen",
+  "name": "Sharpen"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "skin-smooth",
+  "name": "Skin Smoothing"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "straighten",
+  "name": "Straighten"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "tiled-watermark",
+  "name": "Tiled Watermark"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "vignette",
+  "name": "Vignette"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "watermark-stamp",
+  "name": "Watermark"
+ },
+ {
+  "app": "photo-studio",
+  "slug": "white-balance",
+  "name": "White Balance"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "apng-maker",
+  "name": "Animated PNG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "aspect-lock",
+  "name": "Image Resizer"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "avif-convert",
+  "name": "AVIF to JPG / PNG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "banner-crop",
+  "name": "Banner Crop"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "base64-to-image",
+  "name": "Base64 to Image"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "bulk-crop",
+  "name": "Batch Crop"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "bulk-resize",
+  "name": "Batch Resize"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "bmp-to-png",
+  "name": "BMP to PNG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "bulk-compress",
+  "name": "Batch Compressor"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "quantize-colors",
+  "name": "Image Optimizer"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "dimensions-check",
+  "name": "Batch Converter"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "favicon-maker",
+  "name": "Favicon Generator"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "file-size-report",
+  "name": "Batch Image Processor"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "format-detect",
+  "name": "Format Detect"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "gif-to-png",
+  "name": "GIF to PNG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "heic-to-jpg",
+  "name": "HEIC to JPG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "image-compress",
+  "name": "Image Compressor"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "png-to-base64",
+  "name": "Image to Base64"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "image-to-pdf",
+  "name": "Image to PDF"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "instagram-post",
+  "name": "Instagram Post"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "jpg-to-png",
+  "name": "JPG to PNG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "linkedin-banner",
+  "name": "LinkedIn Banner"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "lossless-rotate",
+  "name": "Lossless JPEG Rotate"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "pdf-to-images",
+  "name": "PDF to Images"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "png-to-ico",
+  "name": "PNG to ICO"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "png-to-jpg",
+  "name": "PNG to JPG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "image-to-rgb565",
+  "name": "RGB565 Converter"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "spritesheet-join",
+  "name": "Sprite Sheet Merge"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "story-crop",
+  "name": "Story Crop (9:16)"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "strip-metadata",
+  "name": "Strip Metadata"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "svg-to-png",
+  "name": "SVG to PNG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "tiff-to-png",
+  "name": "TIFF to PNG"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "wallpaper-crop",
+  "name": "Wallpaper Crop"
+ },
+ {
+  "app": "convert-lab",
+  "slug": "webp-convert",
+  "name": "Image Converter"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "browser-frame",
+  "name": "Browser Frame"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "browser-frame-mac",
+  "name": "Browser Frame (macOS)"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "collage-grid",
+  "name": "Collage Grid"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "device-mockup",
+  "name": "Device Mockup"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "drop-shadow",
+  "name": "Drop Shadow"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "gradient-border",
+  "name": "Gradient Border"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "mirror-reflection",
+  "name": "Mirror Reflection"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "og-image-maker",
+  "name": "OG Image Maker"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "outer-border",
+  "name": "Outer Border"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "phone-mockup",
+  "name": "Phone Mockup"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "polaroid",
+  "name": "Polaroid Frame"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "rounded-corners",
+  "name": "Rounded Corners"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "screenshot-frame",
+  "name": "Screenshot Frame"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "twitter-card",
+  "name": "Social Card"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "soft-shadow",
+  "name": "Soft Studio Shadow"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "window-frame-linux",
+  "name": "Window Frame (Linux)"
+ },
+ {
+  "app": "frame-studio",
+  "slug": "youtube-thumbnail",
+  "name": "YouTube Thumbnail"
+ },
+ {
+  "app": "image-lab",
+  "slug": "average-color",
+  "name": "Average Color"
+ },
+ {
+  "app": "image-lab",
+  "slug": "before-after",
+  "name": "Before/After Split"
+ },
+ {
+  "app": "image-lab",
+  "slug": "color-blindness",
+  "name": "Color Blindness Check"
+ },
+ {
+  "app": "image-lab",
+  "slug": "palette-extract",
+  "name": "Color Palette Extract"
+ },
+ {
+  "app": "image-lab",
+  "slug": "dominant-colors",
+  "name": "Dominant Colors"
+ },
+ {
+  "app": "image-lab",
+  "slug": "exif-viewer",
+  "name": "EXIF Viewer"
+ },
+ {
+  "app": "image-lab",
+  "slug": "histogram",
+  "name": "Histogram"
+ },
+ {
+  "app": "image-lab",
+  "slug": "image-diff",
+  "name": "Image Diff"
+ },
+ {
+  "app": "image-lab",
+  "slug": "image-info",
+  "name": "Image Inspector"
+ }
+]

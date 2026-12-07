@@ -18,6 +18,12 @@ interface UiStore {
   volume: number;
   brightness: number;
   showDesktop: boolean;
+  /** bump that tells a collection tile "open your folder popover now" */
+  collectionPing: { id: string; at: number } | null;
+  pingCollection: (id: string) => void;
+  /** collection id awaiting the rename dialog */
+  collectionRename: string | null;
+  renameCollection: (id: string | null) => void;
   /** notification centre history for this session */
   logs: Toast[];
   pushLog: (t: Toast) => void;
@@ -40,6 +46,10 @@ interface UiStore {
 
 export const useUi = create<UiStore>((set, get) => ({
   launcher: false,
+  collectionPing: null,
+  pingCollection: (id) => set({ collectionPing: { id, at: Date.now() } }),
+  collectionRename: null,
+  renameCollection: (collectionRename) => set({ collectionRename }),
   search: false,
   panel: null,
   switcher: false,

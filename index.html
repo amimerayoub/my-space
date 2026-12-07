@@ -47,8 +47,16 @@
           var link = document.createElement('link');
           link.rel = 'preload';
           link.as = 'image';
-          link.href = '/icons/' + (dark ? 'dark' : 'light') + '/emu-64.png?v=1';
           document.head.appendChild(link);
+          // match the real URL the icon registry uses (?v= is icons.json _rev),
+          // otherwise the preload and the fetch are two different cache keys
+          fetch('/icons.json', { cache: 'force-cache' })
+            .then(function (r) { return r.json(); })
+            .then(function (p) {
+              link.href =
+                '/icons/' + (dark ? 'dark' : 'light') + '/emu-64.png?v=' + (p._rev || '1');
+            })
+            .catch(function () {});
           root.dataset.pack = saved.pack || 'electric';
           if (saved.accent) root.style.setProperty('--color-accent', saved.accent);
           if (saved.fontScale) root.style.setProperty('--font-scale', String(saved.fontScale));

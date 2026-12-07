@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AppProps, VNode } from '@/types';
 import { VFS_ROOT, VFS_TRASH, vfs } from '@/services/vfs';
 import { openFile, launchApp } from '@/services/launch';
+import { appForFile, appsThatOpen } from '@/services/appRegistry';
 import { useMachine } from '@/services/machine';
 import { storageEstimate, formatBytes } from '@/lib/idb';
 import { Button, EmptyState, Icon, IconButton, Input, Modal } from '@/components/ui';
@@ -138,6 +139,16 @@ export default function FilesApp({ props, setTitle }: AppProps) {
         ]
       : [
           { label: 'Open', icon: 'arrow-right', run: () => void open(node) },
+          ...(node.kind === 'file'
+            ? appsThatOpen(node.name)
+                .filter((a) => a.id !== appForFile(node.name)?.id)
+                .slice(0, 5)
+                .map((a) => ({
+                  label: `Open with ${a.title}`,
+                  icon: a.icon,
+                  run: () => void openFile(node.id, node.name, a.id),
+                }))
+            : []),
           {
             label: 'Rename',
             icon: 'edit',

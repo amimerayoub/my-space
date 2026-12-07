@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Note, Settings, Shortcut, Toast } from '@/types';
+import type { CollectionOverride, Note, Settings, Shortcut, Toast } from '@/types';
 import { useUi } from './ui';
 
 /* ---------------------------------------------------------------------------
@@ -41,7 +41,7 @@ export const defaultSettings: Settings = {
 
 export interface DesktopItem {
   id: string;
-  kind: 'app' | 'shortcut' | 'note';
+  kind: 'app' | 'shortcut' | 'note' | 'collection';
 }
 
 export const defaultDesktopItems: DesktopItem[] = [
@@ -99,6 +99,10 @@ interface MachineStore {
   desktopItems: DesktopItem[];
   desktopPositions: Record<string, { x: number; y: number }>;
   pinnedApps: string[];
+  /** launcher customizations per collection id (collapse, rename, ungroup…) */
+  menuOverrides: Record<string, CollectionOverride>;
+  /** apps opened at least once; drives the launcher "New" badge */
+  seenApps: string[];
   toasts: Toast[];
   ready: boolean;
 
@@ -119,12 +123,20 @@ interface MachineStore {
   moveDesktopItem: (key: string, pos: { x: number; y: number }) => void;
   setPinnedApps: (ids: string[]) => void;
 
+  patchCollectionOverride: (collectionId: string, patch: Partial<CollectionOverride>) => void;
+  resetCollectionOverride: (collectionId: string) => void;
+  resetMenuLayout: () => void;
+  markAppSeen: (appId: string) => void;
+
   notify: (t: Omit<Toast, 'id'>) => void;
   dismissToast: (id: string) => void;
 
   hydrate: (
     data: Partial<
-      Pick<MachineStore, 'settings' | 'notes' | 'shortcuts' | 'desktopItems' | 'desktopPositions' | 'pinnedApps'>
+      Pick<
+        MachineStore,
+        'settings' | 'notes' | 'shortcuts' | 'desktopItems' | 'desktopPositions' | 'pinnedApps' | 'menuOverrides' | 'seenApps'
+      >
     >,
   ) => void;
   setReady: (ready: boolean) => void;
@@ -140,6 +152,8 @@ export const useMachine = create<MachineStore>((set, get) => ({
   desktopItems: defaultDesktopItems,
   desktopPositions: {},
   pinnedApps: defaultPinned,
+  menuOverrides: {},
+  seenApps: [],
   toasts: [],
   ready: false,
 
@@ -208,6 +222,20 @@ export const useMachine = create<MachineStore>((set, get) => ({
   moveDesktopItem: (key, pos) => set((s) => ({ desktopPositions: { ...s.desktopPositions, [key]: pos } })),
   setPinnedApps: (ids) => set({ pinnedApps: ids }),
 
+  patchCollectionOverride: (collectionId, patch) =>
+    set((s) => ({
+      menuOverrides: { ...s.menuOverrides, [collectionId]: { ...s.menuOverrides[collectionId], ...patch } },
+    })),
+  resetCollectionOverride: (collectionId) =>
+    set((s) => {
+      const next = { ...s.menuOverrides };
+      delete next[collectionId];
+      return { menuOverrides: next };
+    }),
+  resetMenuLayout: () => set({ menuOverrides: {} }),
+  markAppSeen: (appId) =>
+    set((s) => (s.seenApps.includes(appId) ? s : { seenApps: [...s.seenApps, appId] })),
+
   notify: (t) => {
     const id = uid('toast');
     const toast: Toast = { ...t, id, createdAt: Date.now() };
@@ -230,11 +258,13 @@ export const useMachine = create<MachineStore>((set, get) => ({
       desktopItems: data.desktopItems ?? s.desktopItems,
       desktopPositions: data.desktopPositions ?? s.desktopPositions,
       pinnedApps: data.pinnedApps ?? s.pinnedApps,
+      menuOverrides: data.menuOverrides ?? s.menuOverrides,
+      seenApps: data.seenApps ?? s.seenApps,
     })),
   setReady: (ready) => set({ ready }),
   serialize: () => {
-    const { settings, notes, shortcuts, desktopItems, desktopPositions, pinnedApps } = get();
-    return { settings, notes, shortcuts, desktopItems, desktopPositions, pinnedApps };
+    const { settings, notes, shortcuts, desktopItems, desktopPositions, pinnedApps, menuOverrides, seenApps } = get();
+    return { settings, notes, shortcuts, desktopItems, desktopPositions, pinnedApps, menuOverrides, seenApps };
   },
 }));
 

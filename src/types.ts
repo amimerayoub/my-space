@@ -75,6 +75,48 @@ export interface AppDefinition {
   hidden?: boolean;
   /** not shown on touch/mobile mode */
   desktopOnly?: boolean;
+  /** one-liner shown by the launcher rows, search results and the suite hub */
+  description?: string;
+  /** id of the collection (group) this app belongs to, see src/apps/collections.ts */
+  collection?: string;
+  /** shows a "New" badge in the launcher until the app has been opened once */
+  isNew?: boolean;
+  /** same dynamic import as `component`, exposed so the shell can
+   * idle-prefetch one app without importing anything at module level */
+  load?: () => Promise<unknown>;
+}
+
+/** A named group of apps shown as one unit in the launcher and on disk.
+ * Adding a collection = one entry in src/apps/collections.ts + `collection`
+ * fields on the apps. No UI code changes. */
+export interface CollectionManifest {
+  id: string;
+  /** localized display name; en is required, others fall back to en */
+  name: { en: string; fr?: string; ar?: string };
+  description?: { en: string; fr?: string; ar?: string };
+  /** app ids, in display order; ids with no registered app are skipped */
+  apps: string[];
+  /** how the group icon is drawn; only 'composite' (2x2 CSS tile) for now */
+  iconMode: 'composite';
+  defaultState: 'expanded' | 'collapsed';
+  /** extra launcher/search terms that find the group itself */
+  keywords?: string[];
+  /** optional hidden app opened by "Open suite" (grid of cards + drop zone) */
+  hubAppId?: string;
+}
+
+/** Per-collection user customization, persisted in IndexedDB with the machine. */
+export interface CollectionOverride {
+  /** force the group collapsed/expanded regardless of defaultState */
+  collapsed?: boolean;
+  /** custom display name */
+  name?: string;
+  /** apps the user removed from the group (they show flat) */
+  hiddenApps?: string[];
+  /** custom app order inside the group */
+  order?: string[];
+  /** dissolve the group: its apps render as ordinary flat entries */
+  ungrouped?: boolean;
 }
 
 export interface ThemeTokens {
