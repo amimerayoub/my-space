@@ -1,7 +1,8 @@
 /* Type Studio workspace styles (shares .cl chrome from convert.css). */
 
 .ts-root {
-  grid-template-columns: 250px minmax(0, 1fr) 224px;
+  position: relative;
+  grid-template-columns: 250px minmax(0, 1fr);
 }
 
 .ts-side,
@@ -353,10 +354,10 @@
 /* menubar + status: desktop chrome for Type Studio */
 .ts-root {
   grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: 250px minmax(0, 1fr) 224px;
+  grid-template-columns: 250px minmax(0, 1fr);
   grid-template-areas:
-    "bar bar bar"
-    "side main aside";
+    "bar bar"
+    "side main";
 }
 .ts-menubar {
   grid-area: bar;
@@ -402,7 +403,7 @@
   padding: 4px;
   border: 1px solid var(--glass-border);
   border-radius: 6px;
-  background: var(--color-bg-elevated, #131a28);
+  background: var(--color-bg-tertiary, #131a28);
   color: var(--color-text-primary, #dbe5f3);
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
   display: flex;
@@ -458,3 +459,55 @@
 .ts-side { grid-area: side; }
 .ts-root .cl__main { grid-area: main; }
 .ts-aside { grid-area: aside; }
+
+/* ---------- effects chips (reuse ps-fx from photo) ---------- */
+.ts-inline-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0; }
+/* ---------- start screen ---------- */
+.ts-start {
+  position: absolute; inset: 0; z-index: 60;
+  background: var(--color-bg-primary, #0b0f17);
+  display: flex; flex-direction: column; min-height: 0;
+}
+.ts-start__head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; border-bottom: 1px solid var(--color-bg-hover, #223049);
+  flex-wrap: wrap;
+}
+.ts-start__title { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+.ts-start__grid {
+  flex: 1; min-height: 0; overflow-y: auto;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 12px; padding: 16px 18px 26px; align-content: start;
+}
+.ts-start__cell {
+  border: 1px solid var(--color-bg-hover, #223049); border-radius: 8px;
+  background: var(--color-bg-secondary, #101624); color: inherit;
+  padding: 6px 6px 8px; cursor: pointer; text-align: center;
+  display: flex; flex-direction: column; gap: 5px; align-items: center;
+  font-size: 12px;
+}
+.ts-start__cell:hover { border-color: var(--accent, #58a6ff); }
+/* ---------- export dialog ---------- */
+.ts-dialog {
+  width: min(380px, 92vw); border-radius: 10px; padding: 14px 16px 16px;
+  background: var(--color-bg-secondary, #101624);
+  color: var(--color-text-primary, #dbe5f3);
+  border: 1px solid var(--glass-border, #223049);
+  display: flex; flex-direction: column; gap: 8px;
+  max-height: 88vh; overflow-y: auto;
+}
+.ts-dialog__head { display: flex; align-items: center; justify-content: space-between; font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+.ts-dialog__acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.ts-share { display: flex; flex-direction: column; gap: 5px; border: 1px dashed var(--color-bg-hover, #223049); border-radius: 7px; padding: 8px; }
+.ts-share__text { word-break: break-all; opacity: 0.85; }
+@media (max-width: 900px) {
+  .ts-root { grid-template-columns: 210px minmax(0, 1fr); }
+}
+
+.ps-fx { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+.ps-fx__b {
+  border: 1px solid var(--color-bg-hover, #223049); border-radius: 999px;
+  background: var(--color-bg-secondary, #101624); color: inherit;
+  font-size: 11px; padding: 3px 9px; cursor: pointer;
+}
+.ps-fx__b.is-on, .ps-fx__b[aria-pressed='true'] { border-color: var(--accent, #58a6ff); color: var(--accent, #58a6ff); }

@@ -21,6 +21,11 @@ export interface TextLayer {
   rtl: boolean;
   locked: boolean;
   hidden: boolean;
+  /** text effect preset: none | glow | neon | outline | drop | retro | emboss */
+  fx: string;
+  /** gradient fill from color to g2 */
+  gOn: boolean;
+  g2: string;
   stroke: { w: number; color: string };
   shadow: { on: boolean; blur: number; dy: number; color: string };
   box: { on: boolean; color: string; pad: number; radius: number };
@@ -59,6 +64,9 @@ export function defaultLayer(text = 'Your text'): TextLayer {
     rtl: false,
     locked: false,
     hidden: false,
+    fx: 'none',
+    gOn: false,
+    g2: '#58a6ff',
     stroke: { w: 0, color: '#000000' },
     shadow: { on: true, blur: 10, dy: 4, color: '#000000' },
     box: { on: false, color: '#000000', pad: 16, radius: 8 },

@@ -116,30 +116,60 @@ export function drawDoc(
     if (l.rot) ctx.rotate((l.rot * Math.PI) / 180);
     ctx.translate(-blockW / 2, -blockH / 2); // draw box-local
     ctx.globalAlpha = Math.max(0.02, l.opacity / 100);
+    // effect presets: glow/neon/outline/drop/retro/emboss
+    const size = l.size * scale;
+    let strokeW = l.stroke.w * scale;
+    let strokeColor = l.stroke.color;
+    let shBlur = l.shadow.on ? l.shadow.blur * scale : 0;
+    let shDy = l.shadow.on ? l.shadow.dy * scale : 0;
+    let shColor = l.shadow.color;
+    let retro = 0;
+    switch (l.fx) {
+      case 'glow': shBlur = Math.max(shBlur, size * 0.35); shDy = 0; shColor = l.color; break;
+      case 'neon': shBlur = Math.max(shBlur, size * 0.3); shDy = 0; shColor = l.color; strokeW = Math.max(strokeW, size * 0.02); strokeColor = l.color; break;
+      case 'outline': strokeW = Math.max(strokeW, size * 0.07); strokeColor = '#000000'; break;
+      case 'drop': shBlur = 0; shDy = Math.max(shDy, size * 0.08); shColor = 'rgba(0,0,0,0.55)'; break;
+      case 'retro': strokeW = Math.max(strokeW, size * 0.05); strokeColor = '#000000'; retro = Math.max(2, size * 0.06); break;
+      case 'emboss': shBlur = Math.max(shBlur, 2); shDy = -Math.max(2, size * 0.03); shColor = 'rgba(255,255,255,0.7)'; break;
+    }
     if (l.box.on) {
       const p = l.box.pad * scale;
       ctx.fillStyle = l.box.color;
       roundRect(ctx, -p, -p * 0.6, blockW + p * 2, blockH + p * 1.4, l.box.radius * scale);
       ctx.fill();
     }
-    if (l.shadow.on && l.shadow.blur > 0) {
-      ctx.shadowColor = l.shadow.color;
-      ctx.shadowBlur = l.shadow.blur * scale;
-      ctx.shadowOffsetY = l.shadow.dy * scale;
+    if (shBlur > 0 || shDy !== 0) {
+      ctx.shadowColor = shColor;
+      ctx.shadowBlur = shBlur;
+      ctx.shadowOffsetY = shDy;
     }
+    const fill = l.gOn
+      ? (() => {
+          const g = ctx.createLinearGradient(0, 0, 0, blockH);
+          g.addColorStop(0, l.color);
+          g.addColorStop(1, l.g2);
+          return g;
+        })()
+      : l.color;
     let stroke = false;
     try {
-      if (l.stroke.w > 0 && 'strokeText' in ctx) {
-        ctx.strokeStyle = l.stroke.color;
-        ctx.lineWidth = l.stroke.w * scale;
+      if (strokeW > 0 && 'strokeText' in ctx) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = strokeW;
         ctx.lineJoin = 'round';
         stroke = true;
       }
       for (let i = 0; i < ls.length; i++) {
         const ty = i * lh;
         ctx.textAlign = 'left';
-        ctx.fillStyle = l.color;
+        ctx.fillStyle = fill;
         const ax = l.align === 'center' ? (blockW - widths[i]) / 2 : l.align === 'left' ? 0 : blockW - widths[i];
+        if (retro > 0) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(0,0,0,0.5)';
+          for (let d = retro; d >= 1; d -= Math.max(1, retro / 3)) ctx.fillText(ls[i], ax + d * 0.6, ty + d);
+          ctx.fillStyle = fill;
+        }
         if (stroke) ctx.strokeText(ls[i], ax, ty);
         ctx.fillText(ls[i], ax, ty);
       }

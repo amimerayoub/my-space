@@ -68,3 +68,21 @@
 - UI strings: em-dashes removed from i18n values, app/collection descriptions,
   engine error messages, menu labels. Templates demo text de-emojied.
 - Specs assert on data-act/aria-pressed, never on glyphs.
+
+## Type Studio project workflow (start screen + export dialog)
+
+- Opening Type Studio shows a Projects start screen (`.ts-start`): template tiles with
+  live thumbnails, saved-design tiles (SavedThumb renders the stored doc + bg),
+  New project / Continue last design. View > Projects reopens it; Escape closes it.
+- Export lives in a dialog (`.ts-dialog` inside `.cl-modal`), NOT a right aside:
+  name, PNG/JPEG/WebP, quality, 1-3x scale, estimated size, share text with the
+  emuOS desktop link (Copy share text / Share via navigator.share with files),
+  Download / Copy / Save to Files / Close. Ctrl+E or toolbar Export opens it.
+- Text layers have fx presets (none/glow/neon/outline/drop/retro/emboss) + gradient
+  fill (gOn/g2) rendered in draw.ts; chips use `.ps-fx__b`.
+- Light mode: menubar dropdown + dialogs use --color-bg-tertiary/--color-bg-secondary
+  + --color-text-primary (never hard-coded dark).
+- Gotcha: the toolbar delete Btn takes `ariaLabel` (custom prop), not aria-label;
+  plain <button>s take aria-label. Gotcha: newDesign() switches the side panel to
+  Templates, so specs needing the bg dropzone must click the Design tab first.
+- The helper named useTemplate was renamed pickTemplate (eslint rules-of-hooks).

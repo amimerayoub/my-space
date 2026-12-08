@@ -334,9 +334,9 @@ export function BeforeAfter({ beforeUrl, afterUrl, alt = '' }: { beforeUrl: stri
 
 /* ------------------------------------------------------------------ Buttons */
 
-export function Btn({ children, onClick, kind = 'ghost', disabled, title, small }: { children: ReactNode; onClick?: () => void; kind?: 'accent' | 'ghost' | 'danger'; disabled?: boolean; title?: string; small?: boolean }) {
+export function Btn({ children, onClick, kind = 'ghost', disabled, title, small, ariaLabel }: { children: ReactNode; onClick?: () => void; kind?: 'accent' | 'ghost' | 'danger'; disabled?: boolean; title?: string; small?: boolean; ariaLabel?: string }) {
   return (
-    <button type="button" className={`img-btn img-btn--${kind} ${small ? 'img-btn--sm' : ''}`} onClick={onClick} disabled={disabled} title={title}>
+    <button type="button" className={`img-btn img-btn--${kind} ${small ? 'img-btn--sm' : ''}`} onClick={onClick} disabled={disabled} title={title} aria-label={ariaLabel}>
       {children}
     </button>
   );
