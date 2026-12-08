@@ -158,9 +158,11 @@ function DeskShortcut({ sc, index }: { sc: Shortcut; index: number }) {
     >
       <ShortcutIcon label={sc.label} url={sc.url} custom={sc.icon} size={iconSize} />
       <span className="desk-icon__label">{sc.label}</span>
-      <span className="desk-icon__badge">
-        <Icon name="external" size={9} />
-      </span>
+      {sc.openMode === 'tab' && (
+        <span className="desk-icon__badge">
+          <Icon name="external" size={9} />
+        </span>
+      )}
     </div>
   );
 }
@@ -392,6 +394,7 @@ export function DesktopIcons() {
   };
 
   const appCount = items.filter((i) => i.kind === 'app').length;
+  const colCount = items.filter((i) => i.kind === 'collection').length;
   const stickyIds = notes.filter((n) => n.onDesktop).map((n) => n.id);
 
   return (
@@ -431,7 +434,7 @@ export function DesktopIcons() {
           .filter((i) => i.kind === 'shortcut')
           .map((i, n) => {
             const sc = shortcuts.find((s) => s.id === i.id);
-            return sc ? <DeskShortcut key={i.id} sc={sc} index={n} /> : null;
+            return sc ? <DeskShortcut key={i.id} sc={sc} index={appCount + colCount + n} /> : null;
           })}
         {stickyIds.map((id) => (
           <StickyNote key={id} id={id} />

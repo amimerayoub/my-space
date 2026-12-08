@@ -55,14 +55,14 @@ export const defaultDesktopItems: DesktopItem[] = [
 
 const welcomeBody = `# Welcome to emu
 
-This note lives in your browser. There is no account, no server and no sync —
+This note lives in your browser. There is no account, no server and no sync.
 IndexedDB keeps it on this device, and **export** is how you take it with you.
 
 ## Three things to try
 
 1. Drag a window to the screen edge to snap it, or double-click its title bar.
 2. Press **Ctrl/Cmd + K** and type \`calc 12*9\` or \`theme\`.
-3. Add a website to the desktop — emu fetches its favicon and caches it.
+3. Add a website to the desktop: emu fetches its favicon and caches it.
 
 > Open Settings → Storage to see how much space your machine uses.
 `;

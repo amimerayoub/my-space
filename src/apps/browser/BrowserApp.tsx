@@ -92,6 +92,7 @@ function Fav({ url, label, size = 16 }: { url: string; label: string; size?: num
 }
 
 export default function BrowserApp({ props, setTitle }: AppProps) {
+  const appMode = props.appMode === true;
   const initial = normalizeUrl(String(props.url ?? 'https://amimer.art')) ?? 'https://amimer.art';
   const first = framedUrl(initial);
   const notify = useMachine((s) => s.notify);
@@ -236,7 +237,9 @@ export default function BrowserApp({ props, setTitle }: AppProps) {
   );
 
   return (
-    <div className="app">
+    <div className={`app ${appMode ? 'app--kiosk' : ''}`}>
+      {!appMode && (
+      <>
       <div className="app__bar" style={{ gap: 'var(--space-1)' }}>
         <div className="row" role="tablist" aria-label="Tabs" style={{ gap: 2, overflow: 'auto' }}>
           {tabs.map((t) => (
@@ -314,6 +317,8 @@ export default function BrowserApp({ props, setTitle }: AppProps) {
         />
         <IconButton icon="panel" label="Bookmarks" active={marksOpen} onClick={() => setMarksOpen((v) => !v)} />
       </div>
+      </>
+      )}
 
       <div className="app__body">
         <div className="app__main" style={{ position: 'relative', background: 'var(--color-bg-primary)' }}>

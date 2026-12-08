@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Icon } from './Icon';
 import { AppIcon } from './AppIcon';
+import { SiteFav } from './ShortcutIcon';
 import { useUi } from '@/services/ui';
 import { useMachine } from '@/services/machine';
 import { useWindows } from '@/services/windows';
@@ -173,7 +174,7 @@ export function Switcher() {
               useUi.getState().setSwitcher(false);
             }}
           >
-            <AppIcon id={iconIdFor(getApp(w.appId)) ?? 'emu'} size={48} />
+            {w.iconUrl ? <SiteFav url={w.iconUrl} label={w.title} size={48} className="site-fav site-fav--lg" /> : <AppIcon id={iconIdFor(getApp(w.appId)) ?? 'emu'} size={48} />}
             <span className="truncate">{w.title}</span>
           </button>
         ))}

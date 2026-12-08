@@ -78,11 +78,11 @@ export function engineError(kind: EngineError['kind'], message: string): EngineE
 /** Friendly messages reused across engine + UI so wording stays consistent. */
 export const MSG = {
   avifEncodeUnsupported:
-    'This browser cannot encode AVIF yet (Chrome/Edge can). Try WebP — it is nearly as small.',
+    'This browser cannot encode AVIF yet (Chrome/Edge can). Try WebP: it is nearly as small.',
   avifDecodeUnsupported: 'This browser cannot decode AVIF. Update Chrome/Edge/Firefox or convert from PNG/JPEG/WebP.',
   heicUnsupported: 'HEIC cannot be decoded in the browser without extra codecs. Open it in an image app and export as JPEG first.',
   tiffUnsupported: 'TIFF cannot be decoded in the browser without extra codecs. Export as PNG from your viewer first.',
-  tooBig: (mp: string) => `That image is ${mp} megapixels — over the 64 MP safety limit. Use auto-downscale to continue.`,
+  tooBig: (mp: string) => `That image is ${mp} megapixels, over the 64 MP safety limit. Use auto-downscale to continue.`,
   tooManyFiles: (cap: number) => `Batches are limited to ${cap} files at a time.`,
   memory: 'Not enough working memory for that batch. Enable Low-resource mode or reduce the file count.',
   empty: 'No image data received.',

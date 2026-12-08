@@ -23,6 +23,8 @@ export interface WindowState extends WindowRect {
   id: string;
   appId: string;
   title: string;
+  /** favicon tile for website shortcuts: shown instead of the app pack icon */
+  iconUrl?: string;
   workspace: number;
   z: number;
   minimized: boolean;

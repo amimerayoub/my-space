@@ -3,7 +3,7 @@
   "name": "Aurora",
   "author": "amimer",
   "version": "1.0.0",
-  "description": "A Fedora/GNOME-inspired layout language with a calmer, rounder blue. Original artwork — no vendor assets.",
+  "description": "A Fedora/GNOME-inspired layout language with a calmer, rounder blue. Original artwork, no vendor assets.",
   "chrome": "solid",
   "radius": "round",
   "iconSet": "solid",

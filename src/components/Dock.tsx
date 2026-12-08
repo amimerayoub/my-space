@@ -6,6 +6,7 @@ import { useMachine } from '@/services/machine';
 import { useWindows } from '@/services/windows';
 import { useUi } from '@/services/ui';
 import { getApp, iconIdFor } from '@/services/appRegistry';
+import { faviconUrlFor } from '@/lib/favicon';
 import { launchApp } from '@/services/launch';
 import { useContextMenu } from './ContextMenu';
 import { useT } from '@/services/i18n';
@@ -13,7 +14,13 @@ import type { Shortcut } from '@/types';
 
 export function openWebsiteShortcut(sc: Shortcut) {
   if (sc.openMode === 'tab') window.open(sc.url, '_blank', 'noopener,noreferrer');
-  else launchApp('browser', { url: sc.url, title: sc.label });
+  else
+    launchApp('browser', {
+      url: sc.url,
+      title: sc.label,
+      appMode: true,
+      iconUrl: faviconUrlFor(sc.url) ?? sc.favicon,
+    });
 }
 
 export function Dock() {

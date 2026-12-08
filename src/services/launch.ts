@@ -19,6 +19,7 @@ export function launchApp(appId: string, props: Record<string, unknown> = {}): s
   return useWindows.getState().open({
     appId,
     title: typeof props.title === 'string' ? props.title : def.title,
+    iconUrl: typeof props.iconUrl === 'string' ? props.iconUrl : undefined,
     props,
     size: def.defaultSize,
     singleton: def.singleton,

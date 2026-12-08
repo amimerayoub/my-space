@@ -66,7 +66,7 @@ const RULES: Rule[] = [
       // alone so the app can offer a real tab instead of a blank frame.
       return same(u);
     },
-    note: 'youtube.com/embed — videos and playlists only',
+    note: 'youtube.com/embed: videos and playlists only',
   },
   {
     match: (u) => u.hostname === 'vimeo.com',

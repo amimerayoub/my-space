@@ -12,6 +12,7 @@ const CASCADE = 28;
 export interface OpenOptions {
   appId: string;
   title: string;
+  iconUrl?: string;
   props?: Record<string, unknown>;
   size?: { w: number; h: number };
   singleton?: boolean;
@@ -64,7 +65,7 @@ export const useWindows = create<WindowsStore>((set, get) => ({
 
   setBounds: (b) => set({ bounds: b }),
 
-  open: ({ appId, title, props = {}, size, singleton, workspace }) => {
+  open: ({ appId, title, iconUrl, props = {}, size, singleton, workspace }) => {
     const state = get();
     if (singleton) {
       const existing = state.windows.find((w) => w.appId === appId);
@@ -94,6 +95,7 @@ export const useWindows = create<WindowsStore>((set, get) => ({
       id,
       appId,
       title,
+      iconUrl,
       workspace: ws,
       z,
       minimized: false,

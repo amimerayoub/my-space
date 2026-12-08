@@ -13,6 +13,7 @@ import {
 import type { AppDefinition, AppProps as AppPropsType, SnapZone, WindowRect, WindowState } from '@/types';
 import { Icon } from './Icon';
 import { AppIcon } from './AppIcon';
+import { SiteFav } from './ShortcutIcon';
 import { iconIdFor } from '@/services/appRegistry';
 import { Button, Spinner } from './ui';
 import { useContextMenu, type MenuItem } from './ContextMenu';
@@ -260,7 +261,11 @@ export function WindowFrame({
           </div>
         ) : (
           <span className="window__icon">
-            <AppIcon id={iconIdFor(app) ?? app.id} size={16} className="app-icon--tiny" label={app.title} />
+            {win.iconUrl ? (
+              <SiteFav url={win.iconUrl} label={win.title} size={16} />
+            ) : (
+              <AppIcon id={iconIdFor(app) ?? app.id} size={16} className="app-icon--tiny" label={app.title} />
+            )}
           </span>
         )}
         <span className="window__title" onContextMenu={titleMenu}>

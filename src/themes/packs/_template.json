@@ -3,7 +3,7 @@
   "name": "My Theme",
   "author": "you",
   "version": "1.0.0",
-  "description": "Copy this file, rename it, and register it in src/themes/index.ts. Only tokens change — never component logic.",
+  "description": "Copy this file, rename it, and register it in src/themes/index.ts. Only tokens change, never component logic.",
   "chrome": "glass",
   "radius": "tight",
   "iconSet": "line",

@@ -86,3 +86,21 @@
   plain <button>s take aria-label. Gotcha: newDesign() switches the side panel to
   Templates, so specs needing the bg dropzone must click the Design tab first.
 - The helper named useTemplate was renamed pickTemplate (eslint rules-of-hooks).
+
+## Website shortcuts as apps + favicon glass tiles
+
+- Add-website dialog defaults to "emu window": opening a shortcut launches a
+  chromeless browser window (BrowserApp props.appMode: no tab strip, no address
+  bar) titled with the site name. 'tab' mode keeps window.open + the external
+  badge; window mode shows no badge.
+- WindowState.iconUrl carries the site favicon (lib/favicon faviconUrlFor,
+  letter-tile fallback); WindowFrame titlebar + alt-tab switcher render SiteFav
+  instead of the pack icon. launchApp forwards props.iconUrl.
+- Desktop/dock shortcut icons seat the favicon inside the pack's glass tile
+  (.shortcut-icon in icons.css); unreachable favicons fall back to the letter
+  tile, framed or plain accordingly.
+- Gotcha: desktop slot indices must offset per group (apps, then collections,
+  then shortcuts) or icons stack; see appCount + colCount in DesktopIcons.
+- Gotcha: Segmented renders role="radio" buttons; specs must use getByRole radio.
+- E2E: tests/e2e/website-shortcuts.spec.ts (3 specs) targets localhost:4173
+  (same-origin iframe loads instantly; external sites are network-flaky in CI).

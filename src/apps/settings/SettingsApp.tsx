@@ -58,7 +58,7 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
   useEffect(() => {
     if (lastSection.current === section) return;
     lastSection.current = section;
-    setTitle(`${t('settings.title')} — ${SECTIONS.find((x) => x.id === section)?.label}`);
+    setTitle(`${t('settings.title')} - ${SECTIONS.find((x) => x.id === section)?.label}`);
   }, [section, setTitle, t]);
 
   useEffect(() => {
@@ -360,7 +360,7 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
                   >
                     {locales.map((l) => (
                       <option key={l.id} value={l.id}>
-                        {l.native} — {l.label}
+                        {l.native} - {l.label}
                       </option>
                     ))}
                   </Select>
@@ -385,13 +385,13 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
                   <Card style={{ minWidth: 150 }}>
                     <div className="stat">
                       <span className="stat__label">Used</span>
-                      <span className="stat__value">{quota ? formatBytes(quota.usage) : '—'}</span>
+                      <span className="stat__value">{quota ? formatBytes(quota.usage) : '-'}</span>
                     </div>
                   </Card>
                   <Card style={{ minWidth: 150 }}>
                     <div className="stat">
                       <span className="stat__label">Browser allowance</span>
-                      <span className="stat__value">{quota?.quota ? formatBytes(quota.quota) : '—'}</span>
+                      <span className="stat__value">{quota?.quota ? formatBytes(quota.quota) : '-'}</span>
                     </div>
                   </Card>
                   <Card style={{ minWidth: 150 }}>
@@ -523,7 +523,7 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
                   </p>
                 </Card>
 
-                <Field label="Lock screen PIN" hint="Stored as a salted SHA-256 hash. This is a privacy screen, not encryption — anyone with your browser can read the data.">
+                <Field label="Lock screen PIN" hint="Stored as a salted SHA-256 hash. This is a privacy screen, not encryption: anyone with your browser can read the data.">
                   <div className="row wrap">
                     {settings.lockPinHash ? (
                       <>
@@ -637,7 +637,7 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
                       ['Language', navigator.language],
                       ['Connection', navigator.onLine ? 'online' : 'offline'],
                       ['Data location', 'this browser only'],
-                      ['Storage', quota ? `${formatBytes(quota.usage)} used` : '—'],
+                      ['Storage', quota ? `${formatBytes(quota.usage)} used` : '-'],
                     ].map(([k, v]) => (
                       <tr key={k}>
                         <td className="muted">{k}</td>
