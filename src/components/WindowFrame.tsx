@@ -218,7 +218,7 @@ export function WindowFrame({
     <div
       className={`window ${active ? 'is-active' : ''} ${dragging ? 'is-dragging' : ''} ${
         win.maximized ? 'is-maximized' : ''
-      }`}
+      } ${win.minimized ? 'is-minimized' : ''}`}
       style={{ left: rect.x, top: rect.y, width: rect.w, height: rect.h, zIndex: win.z }}
       role="dialog"
       aria-label={win.title}

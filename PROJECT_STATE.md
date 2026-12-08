@@ -104,3 +104,17 @@
 - Gotcha: Segmented renders role="radio" buttons; specs must use getByRole radio.
 - E2E: tests/e2e/website-shortcuts.spec.ts (3 specs) targets localhost:4173
   (same-origin iframe loads instantly; external sites are network-flaky in CI).
+
+## Free icon placement + window animations
+
+- Desktop icons (and sticky notes) drag to any pixel now: useDrag clamps inside
+  the desktop instead of snapping to the 96x104 grid. slotFor() still lays out
+  never-dragged icons in columns.
+- Windows animate: win-in keyframe on open (scale .97 + fade), and minimized
+  windows stay mounted with .is-minimized (scale .72 + drop + fade,
+  visibility allow-discrete) so minimise/restore glide. WindowsLayer filters by
+  workspace only; the empty-state check uses the non-minimized list.
+- Durations ride --duration-fast, so prefers-reduced-motion (0ms) disables all
+  of it automatically.
+- E2E gotcha: style.left/top are host-relative; the desktop host starts 32px
+  under the topbar, so drag assertions must subtract the host boundingBox.

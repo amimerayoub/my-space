@@ -27,6 +27,27 @@ test('the tour opens, and never again once it is finished', async ({ page }) => 
   await expect(windowOf(page, 'getstarted')).toHaveCount(0);
 });
 
+test('desktop icons drag to any pixel, not just grid slots', async ({ page }) => {
+  const icon = page.locator('.desk-icon', { hasText: 'Files' });
+  const b = (await icon.boundingBox())!;
+  // drop the icon's center at an off-grid point
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(417, 253, { steps: 6 });
+  await page.mouse.up();
+  const pos = await icon.evaluate((el) => ({ left: parseFloat(el.style.left), top: parseFloat(el.style.top) }));
+  const hb = (await page.locator('.desktop-icons').boundingBox())!;
+  expect(pos.left).toBeCloseTo(417 - hb.x - b.width / 2, 1);
+  expect(pos.top).toBeCloseTo(253 - hb.y - b.height / 2, 1);
+  // off the 96x104 grid: not a legal snap slot
+  expect((pos.left - 12) % 96).not.toBeCloseTo(0, 1);
+  // free placement persists across reload
+  await page.waitForTimeout(600);
+  await page.reload();
+  await booted(page);
+  await expect(page.locator('.desk-icon', { hasText: 'Files' })).toHaveCSS('left', `${pos.left}px`);
+});
+
 test('windows open, minimise, restore and close from the dock', async ({ page }) => {
   await dock(page, 'Calculator').click();
   const calc = windowOf(page, 'calculator');

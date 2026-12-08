@@ -29,7 +29,6 @@ const ROW = 104;
 const PAD_X = 12;
 const PAD_Y = 20;
 const MAX_ROWS = 6;
-const snap = (v: number, cell: number, pad: number) => pad + Math.max(0, Math.round((v - pad) / cell) * cell);
 
 /** Where an icon sits when the user never dragged it. */
 export function slotFor(index: number): { x: number; y: number } {
@@ -52,19 +51,16 @@ function useDrag(
     const rect = el.getBoundingClientRect();
     const dx = e.clientX - rect.left;
     const dy = e.clientY - rect.top;
-    const move = (ev: PointerEvent) => {
-      setPos({
-        x: snap(ev.clientX - hostRect.left - dx, GRID, PAD_X),
-        y: snap(ev.clientY - hostRect.top - dy, ROW, PAD_Y),
-      });
-    };
+    // free placement: any pixel position, clamped inside the desktop
+    const clampPos = (ev: PointerEvent) => ({
+      x: Math.max(0, Math.min(ev.clientX - hostRect.left - dx, host.clientWidth - rect.width)),
+      y: Math.max(0, Math.min(ev.clientY - hostRect.top - dy, host.clientHeight - rect.height)),
+    });
+    const move = (ev: PointerEvent) => setPos(clampPos(ev));
     const up = (ev: PointerEvent) => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      const next = {
-        x: snap(ev.clientX - hostRect.left - dx, GRID, PAD_X),
-        y: snap(ev.clientY - hostRect.top - dy, ROW, PAD_Y),
-      };
+      const next = clampPos(ev);
       setPos(next);
       onEnd?.(next);
     };

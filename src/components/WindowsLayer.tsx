@@ -37,9 +37,9 @@ export function WindowsLayer() {
     };
   }, []);
 
-  const visible = windows
-    .filter((w) => w.workspace === activeWorkspace && !w.minimized)
-    .sort((a, b) => a.z - b.z);
+  // minimized windows stay mounted so the shell can animate them away
+  const layer = windows.filter((w) => w.workspace === activeWorkspace).sort((a, b) => a.z - b.z);
+  const visible = layer.filter((w) => !w.minimized);
 
   return (
     <div className="windows-layer" ref={ref}>
@@ -61,7 +61,7 @@ export function WindowsLayer() {
         </div>
       ) : null}
 
-      {visible.map((win) => {
+      {layer.map((win) => {
         const app = getApp(win.appId);
         if (!app) return null;
         return (
