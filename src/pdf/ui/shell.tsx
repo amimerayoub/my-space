@@ -4,6 +4,7 @@ import { kv } from '@/services/kv';
 import { DropZone, StatusBar, type DropItem } from '../../image/ui/kit';
 import { useToolCtx } from '../../image/convert/toolctx';
 import { isPdf, readPdfDoc } from '../engine/io';
+import { loadPdfLib } from '../engine/loader';
 import { pdfErrorMessage } from '../engine/errors';
 import type { PdfDoc, PdfToolMeta } from '../engine/types';
 import '../../image/convert/convert.css';
@@ -48,6 +49,16 @@ export function PdfShell({
     void kv.get<string[]>(`pdf.fav.${appId}`, []).then(setFavs);
     void kv.get<string[]>(`pdf.recent.${appId}`, []).then(setRecents);
   }, [appId]);
+
+  // Warm the cheap tier-1 chunk once, on idle, unless the user asked us not to.
+  useEffect(() => {
+    const save = (navigator as any).connection?.saveData === true;
+    if (save) return;
+    const ric = (window as any).requestIdleCallback as ((cb: () => void, o?: { timeout: number }) => number) | undefined;
+    const run = () => void loadPdfLib().catch(() => undefined);
+    const id = ric ? ric(run, { timeout: 4000 }) : window.setTimeout(run, 3000);
+    return () => { if (ric) (window as any).cancelIdleCallback(id); else clearTimeout(id); };
+  }, [ctx.lowResource]);
 
   useEffect(() => {
     const onHash = () => {

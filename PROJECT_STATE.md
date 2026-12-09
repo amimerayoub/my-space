@@ -150,5 +150,8 @@
 - Tests: tests/unit/pdf-engine.test.ts (14), tests/e2e/pdf-suite.spec.ts (5),
   fixtures tests/fixtures/one.pdf + three.pdf. collections.spec scoped to
   [data-col-anchor="image-suite"].
+- Shell warms pdf-lib on idle after open (skipped for save-data; gated on
+  ctx.lowResource). pdf.js/fontkit stay unchunked-load until a panel calls
+  loadPdfJs/loadFontkit (Vite only emits chunks for referenced dynamic imports).
 - NEXT (phase 2): Page Tools panels - thumbnail grid UI + all 22 wired to
   pages.ts/overlay.ts/impose.ts; then Studio viewer (pdf.js), Convert, Lab.
