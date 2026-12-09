@@ -167,5 +167,13 @@
     ],
     "limit": "14 kB",
     "gzip": true
+  },
+  {
+    "name": "PDF Lab panels (gzip)",
+    "path": [
+      "dist/assets/lb-*.js"
+    ],
+    "limit": "14 kB",
+    "gzip": true
   }
 ]

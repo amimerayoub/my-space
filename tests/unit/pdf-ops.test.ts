@@ -4,7 +4,8 @@ import { insertBlank, mergeDocs, rotatePages, splitRanges, subsetPages } from '@
 import { fillTemplate, stampText } from '@/pdf/engine/overlay';
 import { bookletLeaves, nUpSheets } from '@/pdf/engine/impose';
 import { openLibDoc, pageCount, pdfBlob } from '@/pdf/engine/io';
-import { headerInfo, pageSizes, paperName, readInfo } from '@/pdf/engine/inspect';
+import { headerInfo, pageSizes, paperName, readInfo, structureReport, fontInventory, colorSpaceInventory, imageWeight } from '@/pdf/engine/inspect';
+import { readFileSync } from 'node:fs';
 import { parseRanges, rangePages } from '@/pdf/engine/ranges';
 
 /* The real deal: every pdf-lib code path the Page Tools hit, executed in
@@ -107,6 +108,33 @@ describe('range parser end-to-end', () => {
     const pages = rangePages(r.ranges);
     expect(pages).toEqual([0, 1, 2]);
     expect(await pageCount(await subsetPages(src, pages))).toBe(3);
+  });
+});
+
+describe('lab inspectors (real files)', () => {
+  it('structure report on the shipped fixture', () => {
+    const b = new Uint8Array(readFileSync('tests/fixtures/one.pdf'));
+    const r = structureReport(b);
+    expect(r.version).toBe('1.7');
+    expect(r.encrypted).toBe(false);
+    expect(r.objectCount).toBeGreaterThan(5);
+  });
+  it('font inventory finds the embedded standard font', async () => {
+    const b = new Uint8Array(readFileSync('tests/fixtures/one.pdf'));
+    const fonts = await fontInventory(b);
+    expect(fonts.some((f) => f.base.startsWith('Helvetica'))).toBe(true);
+  });
+  it('image weight sees the embedded png', async () => {
+    const b = new Uint8Array(readFileSync('tests/fixtures/one.pdf'));
+    const w = await imageWeight(b);
+    expect(w.count).toBe(1);
+    expect(w.total).toBeGreaterThan(0);
+    expect(w.biggest?.name).toContain('page 1');
+  });
+  it('color spaces always report something', async () => {
+    const b = new Uint8Array(readFileSync('tests/fixtures/three.pdf'));
+    const cs = await colorSpaceInventory(b);
+    expect(cs.length).toBeGreaterThan(0);
   });
 });
 

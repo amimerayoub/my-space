@@ -323,3 +323,49 @@ test('latex editor stays an honest placeholder', async ({ page }) => {
   await pickTool(win, 'LaTeX Editor');
   await expect(win.locator('.pdf-placeholder')).toContainText('LaTeX');
 });
+
+/* ---------------- Phase 5+6: PDF Lab ---------------- */
+
+async function openLab(page: Page) {
+  await startBtn(page).click();
+  await page.locator(`.col-group${PDF} .col-group__row`).filter({ hasText: 'PDF Lab' }).click();
+  const win = windowOf(page, 'pdf-lab');
+  await expect(win).toBeVisible();
+  return win;
+}
+
+test('metadata reader shows what was written into the fixture', async ({ page }) => {
+  const win = await openLab(page);
+  await pickTool(win, 'PDF Metadata');
+  await dropPdfs(win, ['tests/fixtures/one.pdf']);
+  await win.locator('.pdf-op').getByRole('button', { name: /Read metadata/ }).click();
+  await expect(win.locator('[data-testid="meta-table"]')).toContainText('Fixture One', { timeout: 20_000 });
+  await expect(win.locator('[data-testid="meta-table"]')).toContainText('1.7');
+});
+
+test('font inspector reports the Helvetica font on page 1', async ({ page }) => {
+  const win = await openLab(page);
+  await pickTool(win, 'PDF Font Inspector');
+  await dropPdfs(win, ['tests/fixtures/one.pdf']);
+  await win.locator('.pdf-op').getByRole('button', { name: /List fonts/ }).click();
+  await expect(win.locator('[data-testid="fonts"]')).toContainText('Helvetica', { timeout: 20_000 });
+});
+
+test('structure inspector counts objects', async ({ page }) => {
+  const win = await openLab(page);
+  await pickTool(win, 'PDF Structure Inspector');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await win.locator('.pdf-op').getByRole('button', { name: /Inspect structure/ }).click();
+  await expect(win.locator('[data-testid="struct"]')).toContainText('objects', { timeout: 20_000 });
+});
+
+test('protect pdf is the honest engine-pack gate, unlock demands a password', async ({ page }) => {
+  const win = await openLab(page);
+  await pickTool(win, 'Protect PDF');
+  await expect(win.locator('.pdf-pack__state')).toHaveText('absent');
+  await expect(win.locator('.pdf-pack')).toContainText('no released pack file');
+  await pickTool(win, 'Unlock PDF');
+  await dropPdfs(win, ['tests/fixtures/one.pdf']);
+  await expect(win.locator('[data-testid="unlock-pw"]')).toBeVisible();
+  await expect(win.locator('.pdf-op').getByRole('button', { name: /Unlock & rebuild/ })).toBeDisabled();
+});
