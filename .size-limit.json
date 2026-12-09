@@ -159,5 +159,13 @@
     ],
     "limit": "500 kB",
     "gzip": true
+  },
+  {
+    "name": "PDF Convert panels (gzip)",
+    "path": [
+      "dist/assets/cv-*.js"
+    ],
+    "limit": "14 kB",
+    "gzip": true
   }
 ]

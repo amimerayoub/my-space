@@ -229,3 +229,97 @@ test('presentation mode renders the first slide', async ({ page }) => {
   await dropPdfs(win, ['tests/fixtures/three.pdf']);
   await expect(win.locator('[data-testid="pdf-present"] img')).toBeVisible({ timeout: 30_000 });
 });
+
+/* ---------------- Phase 4: PDF Convert ---------------- */
+
+async function openConvert(page: Page) {
+  await startBtn(page).click();
+  await page.locator(`.col-group${PDF} .col-group__row`).filter({ hasText: 'PDF Convert' }).click();
+  const win = windowOf(page, 'pdf-convert');
+  await expect(win).toBeVisible();
+  return win;
+}
+
+test('images to pdf builds a page per image', async ({ page }) => {
+  const win = await openConvert(page);
+  await pickTool(win, 'Images to PDF');
+  await win.locator('.img-drop input[type="file"]').first().setInputFiles(path.resolve('tests/fixtures/swatch.png'));
+  await win.locator('.pdf-op').getByRole('button', { name: /Create PDF/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 25_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(1);
+});
+
+test('text to pdf typesets a local txt file', async ({ page }) => {
+  const win = await openConvert(page);
+  await pickTool(win, 'Text to PDF');
+  await win.locator('.img-drop input[type="file"]').first().setInputFiles({
+    name: 'letter.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('Meeting notes\n\nAlpha bravo charlie.\n\nDelta echo foxtrot golf.', 'utf8'),
+  });
+  await win.locator('.pdf-op').getByRole('button', { name: /Convert to PDF/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 25_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBeGreaterThanOrEqual(1);
+});
+
+test('pdf to text extracts the fixture words', async ({ page }) => {
+  const win = await openConvert(page);
+  await pickTool(win, 'PDF to Text');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await win.locator('.pdf-op').getByRole('button', { name: /Extract text/ }).click();
+  await expect(win.locator('[data-testid="txt-stats"]')).toContainText('words', { timeout: 30_000 });
+  await expect(win.locator('.pdf-txtout')).toContainText(/Page \d of 3 alpha bravo charlie delta/);
+});
+
+test('pdf to png exports every page into a zip', async ({ page }) => {
+  const win = await openConvert(page);
+  await pickTool(win, 'PDF to PNG');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await win.locator('.pdf-op').getByRole('button', { name: /Export images/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toContainText('3 files', { timeout: 30_000 });
+  const bytes = await download(win, 'Download');
+  expect([...bytes.subarray(0, 2)]).toEqual([0x50, 0x4b]);
+});
+
+test('word to pdf converts a minimal docx built in the test', async ({ page }) => {
+  const { zipSync, strToU8 } = await import('fflate');
+  const docXml = '<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>'
+    + '<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>Quarterly Report</w:t></w:r></w:p>'
+    + '<w:p><w:r><w:t>Revenue grew in every region.</w:t></w:r></w:p>'
+    + '<w:p><w:pPr><w:numPr/></w:pPr><w:r><w:t>First bullet</w:t></w:r></w:p>'
+    + '</w:body></w:document>';
+  const zip = zipSync({
+    'word/document.xml': strToU8(docXml),
+    'word/_rels/document.xml.rels': strToU8('<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"/>'),
+  });
+  const win = await openConvert(page);
+  await pickTool(win, 'Word to PDF');
+  await win.locator('.img-drop input[type="file"]').first().setInputFiles({ name: 'report.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from(zip) });
+  await expect(win.getByText('Basic conversion.')).toBeVisible();
+  await win.locator('.pdf-op').getByRole('button', { name: /Convert to PDF/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 25_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(1);
+});
+
+test('compress light returns a valid pdf', async ({ page }) => {
+  const win = await openConvert(page);
+  await pickTool(win, 'Compress PDF');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await win.locator('.pdf-op').getByRole('button', { name: /Compress PDF/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 25_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(3);
+});
+
+test('latex editor stays an honest placeholder', async ({ page }) => {
+  const win = await openConvert(page);
+  await pickTool(win, 'LaTeX Editor');
+  await expect(win.locator('.pdf-placeholder')).toContainText('LaTeX');
+});
