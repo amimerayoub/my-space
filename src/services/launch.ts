@@ -73,7 +73,7 @@ export function prefetchLastUsedApp(): void {
 export function appIdForFile(name: string): string {
   const ext = name.split('.').pop()?.toLowerCase() ?? '';
   if (IMAGE_EXT.includes(ext)) return 'imageviewer';
-  if (ext === 'pdf') return 'pdfviewer';
+  if (ext === 'pdf') return 'pdf-studio';
   if (MEDIA_EXT.includes(ext)) return 'mediaplayer';
   return 'editor';
 }

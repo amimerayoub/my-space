@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@/services/i18n';
 import { kv } from '@/services/kv';
 import { DropZone, StatusBar, type DropItem } from '../../image/ui/kit';
@@ -30,10 +30,13 @@ export function PdfShell({
   appId,
   tools,
   panel,
+  external,
 }: {
   appId: string;
   tools: PdfToolMeta[];
   panel: (meta: PdfToolMeta) => React.ComponentType<PdfToolPanelProps>;
+  /** window props from a file launch: Blob/File received or a VFS nodeId */
+  external?: { received?: unknown; nodeId?: unknown; title?: unknown };
 }) {
   const t = useT();
   const ctx = useToolCtx(appId);
@@ -101,6 +104,30 @@ export function PdfShell({
       setBusy(false);
     }
   };
+
+  // A file opened from Files/desktop lands straight in the workspace.
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (seeded.current || !external) return;
+    seeded.current = true;
+    const blob = external.received instanceof Blob ? (external.received as Blob) : null;
+    const name = String(external.title ?? 'document.pdf');
+    if (blob) {
+      void handleFiles([new File([blob], name, { type: blob.type || 'application/pdf' })]);
+      return;
+    }
+    if (typeof external.nodeId === 'string') {
+      void (async () => {
+        try {
+          const { vfs } = await import('../../services/vfs');
+          const blob = await vfs.readBlob(external.nodeId as string);
+          if (blob) void handleFiles([new File([blob], name, { type: 'application/pdf' })]);
+        } catch {
+          /* opening stays drop-first; a bad node id must not crash the app */
+        }
+      })();
+    }
+  }, [external]);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();

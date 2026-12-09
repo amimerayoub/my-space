@@ -64,8 +64,36 @@ shared but exists once).
 - pdf-lib chunk: 177.1 kB (budget 180)
 - boot bundle: 129 kB (budget 130) - watch it as phases add i18n keys
 
-## Phase status
+## Phase status (all delivered)
 
-- Phase 1 (this): engine core, registry, collection, shells, search, icons,
-  aliases, budgets. All tools show honest placeholders.
-- Next: Page Tools, then PDF Studio, Convert, Lab, secure pack, DOCX/PPTX.
+- Phase 1: engine core, registry, collection, shells, search, icons, aliases.
+- Phase 2 Page Tools (22): combine/arrange with local thumbnails, geometry,
+  vector n-up + booklet via `embedPdf`/`drawPage`, stamp family incl. Bates.
+- Phase 3 PDF Studio (10): pdf.js viewer, presentation, page capture, pixel
+  compare, vector annotator, typed/drawn signing, safe redaction (raster
+  rebuild + metadata strip), form flatten.
+- Phase 4 PDF Convert (14): images/text/md/html->PDF typesetter, basic
+  DOCX/PPTX (fflate), light + medium compress, PDF->images/text/html,
+  byte-identical embedded-JPEG extraction.
+- Phase 5-6 PDF Lab (15): metadata in/out, structure/font/color/size reports,
+  attachments, word count, real password unlock (pdf.js + raster rebuild),
+  honest secure-pack gate for protect/change-password/restrict.
+- Phase 7: DOCX/PPTX + compare shipped inside 4/3.
+- Phase 8: low-resource caps (preview 8 pages, stage 2, batch 20), .pdf
+  association -> pdf-studio (Files launch seeds the workspace), docs.
+
+## Engine gotchas that cost real debugging
+
+- pdf-lib 1.17 has NO `doc.cleanup()`, `getPageKeys`, `movePage`;
+  `PDFPage.create(doc, size)` ignores size.
+- `page.drawText(text, opts)` - text is the FIRST positional arg.
+- `embedPng/embedJpg/embedPdf` are ASYNC (unawaited = "image must be
+  PDFImage but was NaN" at draw time).
+- `dict.lookupMaybe` throws on streams' own entries - read `dict.get` from
+  the raw `obj.dict` Map instead (see rawGet in inspect.ts).
+- pdf-lib default save() puts objects in /ObjStm: raw `N 0 obj` regex
+  undercounts; add ObjStm /N sums (structureReport does).
+- Engine page lists are 0-based; UI range text is 1-based; parseRanges is
+  the only translator.
+- React must own every node the viewer touches: draw INTO a React-rendered
+  `<canvas>`, never replaceChildren a node with React-managed siblings.

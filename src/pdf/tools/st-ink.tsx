@@ -123,8 +123,9 @@ function shapedLine(text: string, ptSize: number): { png: Uint8Array; w: number;
 
 type Tool = 'pen' | 'hl' | 'rect' | 'ellipse' | 'line' | 'arrow' | 'text' | 'img' | 'redact';
 
-function Stage({ doc, ops, setOps, tool, color, width, signature, onPage }: {
+function Stage({ doc, ops, setOps, tool, color, width, signature, onPage, cap = 6 }: {
   doc: PdfDoc;
+  cap?: number;
   ops: Ink[];
   setOps: (fn: (o: Ink[]) => Ink[]) => void;
   tool: Tool;
@@ -134,13 +135,13 @@ function Stage({ doc, ops, setOps, tool, color, width, signature, onPage }: {
   onPage: number;
 }) {
   const total = usePageCount(doc) ?? 0;
-  const pages = Array.from({ length: Math.min(total, 6) }, (_, i) => i + 1);
+  const pages = Array.from({ length: Math.min(total, cap) }, (_, i) => i + 1);
   return (
     <div className="pdfm">
       {pages.map((n) => (
         <PageMarkup key={n} doc={doc} n={n} allOps={ops} setOps={setOps} tool={tool} color={color} width={width} signature={signature} active={n === onPage} />
       ))}
-      {total > 6 && <p className="pdf-hint">Annotate the first 6 pages here; the output contains the whole document.</p>}
+      {total > cap && <p className="pdf-hint">Annotate the first {cap} pages here; the output contains the whole document.</p>}
     </div>
   );
 }
@@ -337,7 +338,7 @@ function MarkupPanel(p: PanelProps, allowed: Tool[], defaultTool: Tool, suffix: 
       </div>
       <p className="pdf-hint" data-testid="ink-count">{ops.length} marks on {new Set(ops.map((o) => o.page)).size} page(s) · {total} total</p>
       {error && <p className="pdf-err">{error}</p>}
-      <Stage doc={doc} ops={ops} setOps={setOps} tool={tool} color={color} width={width} onPage={1} />
+      <Stage doc={doc} ops={ops} setOps={setOps} tool={tool} color={color} width={width} onPage={1} cap={p.ctx.lowResource ? 2 : 6} />
       <Btn kind="accent" disabled={busy || !ops.length} onClick={() => run(async () => {
         const bytes = await applyInk(doc.bytes, ops);
         setOut({ name: makeResultName(doc.name, suffix), blob: pdfBlob(bytes) });
@@ -439,7 +440,7 @@ export function Sign(p: PanelProps) {
       <p className="pdf-hint" data-testid="sig-state">{sigBytes ? 'Signature ready. Pick "Sign" below and click a page.' : 'Draw on the pad or type your name first.'}</p>
       {ops.length > 0 && <p className="pdf-hint">{ops.length} placement(s). Undo <button type="button" className="img-btn img-btn--sm" onClick={() => setOps((o) => o.slice(0, -1))}>here</button></p>}
       {error && <p className="pdf-err">{error}</p>}
-      <Stage doc={doc} ops={ops} setOps={setOps} tool="img" color="#000" width={2} signature={sigBytes} onPage={1} />
+      <Stage doc={doc} ops={ops} setOps={setOps} tool="img" color="#000" width={2} signature={sigBytes} onPage={1} cap={p.ctx.lowResource ? 2 : 6} />
       <Btn kind="accent" disabled={busy || !sigBytes || !ops.length} onClick={() => run(async () => {
         const finalOps: Ink[] = [...ops];
         if (withDate) {
@@ -476,7 +477,7 @@ export function Redact(p: PanelProps) {
       <Toggle label="Also strip document metadata (author, title, dates)" checked={stripMeta} onChange={setStripMeta} />
       <p className="pdf-hint" data-testid="redact-count">{redactions.length} redaction box(es) placed{redactions.length ? ` on page(s) ${[...new Set(redactions.map((r) => r.page))].join(', ')}` : ''} · {total} pages</p>
       {error && <p className="pdf-err">{error}</p>}
-      <Stage doc={doc} ops={ops} setOps={setOps} tool="redact" color="#000" width={2} onPage={1} />
+      <Stage doc={doc} ops={ops} setOps={setOps} tool="redact" color="#000" width={2} onPage={1} cap={p.ctx.lowResource ? 2 : 6} />
       <Btn kind="accent" disabled={busy || !redactions.length} onClick={() => run(async () => {
         const bytes = raster ? await rasterRedact(doc, redactions, stripMeta) : await applyInk(doc.bytes, ops);
         if (!raster && stripMeta) {
@@ -580,7 +581,7 @@ export function Studio(p: PanelProps) {
       </div>
       <p className="pdf-hint">{ops.length} marks · {total} page(s)</p>
       {error && <p className="pdf-err">{error}</p>}
-      <Stage doc={doc} ops={ops} setOps={setOps} tool={tool} color={color} width={width} onPage={1} />
+      <Stage doc={doc} ops={ops} setOps={setOps} tool={tool} color={color} width={width} onPage={1} cap={p.ctx.lowResource ? 2 : 6} />
       <Btn kind="accent" disabled={busy || !ops.length} onClick={() => run(async () => {
         const bytes = await applyInk(doc.bytes, ops);
         setOut({ name: makeResultName(doc.name, 'studio'), blob: pdfBlob(bytes) });

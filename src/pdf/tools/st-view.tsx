@@ -11,13 +11,13 @@ import { makeResultName } from '../engine/io';
 const MAX_PREVIEW = 24;
 
 /** Scrollable page list at a fixed preview DPI, rendered lazily per page. */
-export function Viewer({ doc, page, onPage, zoom = 1, className = '' }: { doc: NonNullable<ReturnType<typeof pickDoc>>; page: number; onPage: (n: number) => void; zoom?: number; className?: string }) {
+export function Viewer({ doc, page, onPage, zoom = 1, className = '', cap = MAX_PREVIEW }: { doc: NonNullable<ReturnType<typeof pickDoc>>; page: number; onPage: (n: number) => void; zoom?: number; className?: string; cap?: number }) {
   const total = usePageCount(doc) ?? 0;
   const host = useRef<HTMLDivElement>(null);
   const [rendered, setRendered] = useState<number[]>([]);
   useEffect(() => {
     let live = true;
-    const pages = Array.from({ length: Math.min(total, MAX_PREVIEW) }, (_, i) => i + 1);
+    const pages = Array.from({ length: Math.min(total, cap) }, (_, i) => i + 1);
     (async () => {
       for (const n of pages) {
         if (!live) return;
@@ -56,12 +56,12 @@ export function Viewer({ doc, page, onPage, zoom = 1, className = '' }: { doc: N
       }
       if (best !== page) onPage(best);
     }}>
-      {Array.from({ length: Math.min(total, MAX_PREVIEW) }, (_, i) => (
+      {Array.from({ length: Math.min(total, cap) }, (_, i) => (
         <div key={i} className="pdfv__page" title={`page ${i + 1}`}>
           <canvas data-page={i + 1} className={rendered.includes(i + 1) ? 'pdfv__cv' : 'pdfv__cv is-waiting'} aria-label={`page ${i + 1}`} />
         </div>
       ))}
-      {total > MAX_PREVIEW && <p className="pdf-hint">Preview shows the first {MAX_PREVIEW} pages; tools still process the whole file.</p>}
+      {total > cap && <p className="pdf-hint">Preview shows the first {cap} pages; tools still process the whole file.</p>}
     </div>
   );
 }
@@ -85,7 +85,7 @@ export function PdfViewer(p: PanelProps) {
         <span className="mono">{Math.round(zoom * 100)}%</span>
         <Btn small onClick={() => setZoom((z) => Math.min(2, z + 0.2))} ariaLabel="Zoom in">+</Btn>
       </div>
-      <Viewer doc={doc} page={page} onPage={setPage} zoom={zoom} />
+      <Viewer doc={doc} page={page} onPage={setPage} zoom={zoom} cap={p.ctx.lowResource ? 8 : MAX_PREVIEW} />
     </ToolHead>
   );
 }

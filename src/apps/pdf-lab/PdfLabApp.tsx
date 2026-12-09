@@ -1,3 +1,4 @@
+import type { AppProps } from '@/types';
 import { PdfShell, PlaceholderPanel } from '@/pdf/ui/shell';
 import { usePdfTools } from '@/pdf/ui/registry';
 import { namedPanels } from '@/pdf/ui/common';
@@ -29,8 +30,8 @@ const resolve = namedPanels(
   PlaceholderPanel,
 );
 
-export default function PdfLabApp() {
+export default function PdfLabApp({ props }: AppProps) {
   const tools = usePdfTools('pdf-lab');
   if (!tools.length) return null;
-  return <PdfShell appId="pdf-lab" tools={tools} panel={(meta) => resolve(meta.slug)} />;
+  return <PdfShell appId="pdf-lab" tools={tools} panel={(meta) => resolve(meta.slug)} external={props} />;
 }
