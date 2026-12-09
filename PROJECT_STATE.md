@@ -153,5 +153,20 @@
 - Shell warms pdf-lib on idle after open (skipped for save-data; gated on
   ctx.lowResource). pdf.js/fontkit stay unchunked-load until a panel calls
   loadPdfJs/loadFontkit (Vite only emits chunks for referenced dynamic imports).
-- NEXT (phase 2): Page Tools panels - thumbnail grid UI + all 22 wired to
+- PHASE 2 LIVE (commit a8dd41e): all 22 Page Tools panels (pt-org/pt-size/pt-impose/pt-stamp chunks,
+  <=4.2kB gz each). Real-execution found 5 phase-1 API lies: pdf-lib has NO
+  doc.cleanup(), getPageKeys, PDFPage.create(size works? NO - returns letter),
+  movePage; splitRanges was off-by-one into 0-based copyPages. NEVER call
+  pdf-lib APIs without a node probe or a vitest real-execution test.
+- embedPng/embedJpg are ASYNC in pdf-lib (await, or drawImage gets NaN).
+- Viewer: React owns the <canvas data-page>, we draw into it (replaceChildren
+  on a React-managed node = removeChild crash of the whole window).
+- PHASE 3 LIVE: PDF Studio 10 tools. st-view (viewer/present/screenshot/
+  compare, pdf.js 96kB gz main + 394kB worker lazy) + st-ink (annotator/
+  editor/sign/redact/flatten/studio). Redact safe mode = raster rebuild
+  (true text destruction) + metadata strip; vector mode warns it is not
+  release-safe. e2e: 14 pdf-suite specs incl. drag-drawn ink + typed sign
+  placement. Unit: pdf-ops.test.ts 12 real pdf-lib executions in node -
+  this file is the safety net for every engine change.
+- NEXT (phase 4): Page Tools panels - thumbnail grid UI + all 22 wired to
   pages.ts/overlay.ts/impose.ts; then Studio viewer (pdf.js), Convert, Lab.

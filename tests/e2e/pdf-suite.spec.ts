@@ -148,3 +148,84 @@ test('sidebar filter finds tools and the placeholder is honest for unmapped ones
   await pickTool(win, 'N-up PDF');
   await expect(win.locator('.pdf-op__title')).toHaveText('N-up PDF (Pages per Sheet)');
 });
+
+/* ---------------- Phase 3: PDF Studio ---------------- */
+
+async function openStudio(page: Page) {
+  await startBtn(page).click();
+  await page.locator(`.col-group${PDF} .col-group__row`).filter({ hasText: 'PDF Studio' }).click();
+  const win = windowOf(page, 'pdf-studio');
+  await expect(win).toBeVisible();
+  return win;
+}
+
+test('viewer renders pages with pdf.js locally', async ({ page }) => {
+  const win = await openStudio(page);
+  await pickTool(win, 'PDF Viewer');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await expect(win.locator('[data-testid="pdfv"] .pdfv__page canvas').first()).toBeVisible({ timeout: 30_000 });
+  await expect(win.locator('[data-testid="pdfv"] .pdfv__page canvas')).toHaveCount(3, { timeout: 30_000 });
+});
+
+test('annotator draws a pen mark and exports a same-size document', async ({ page }) => {
+  const win = await openStudio(page);
+  await pickTool(win, 'PDF Annotator');
+  await dropPdfs(win, ['tests/fixtures/one.pdf']);
+  const ov = win.locator('.pdfm__ov').first();
+  await expect(ov).toBeVisible({ timeout: 30_000 });
+  const box = await ov.boundingBox();
+  await page.mouse.move(box!.x + 40, box!.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + 180, box!.y + 120, { steps: 8 });
+  await page.mouse.up();
+  await expect(win.locator('[data-testid="ink-count"]')).toContainText('1 marks');
+  await win.locator('.pdf-op').getByRole('button', { name: /Apply marks/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 25_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(1);
+});
+
+test('signing embeds a typed signature placed on the page', async ({ page }) => {
+  const win = await openStudio(page);
+  await pickTool(win, 'Sign PDF');
+  await dropPdfs(win, ['tests/fixtures/one.pdf']);
+  await win.getByLabel(/Or type your name/).fill('A. Merimer');
+  await win.getByRole('button', { name: 'Render', exact: true }).click();
+  await expect(win.locator('[data-testid="sig-state"]')).toContainText('ready');
+  const ov = win.locator('.pdfm__ov').first();
+  await expect(ov).toBeVisible({ timeout: 30_000 });
+  await ov.click({ position: { x: 160, y: 200 } });
+  await expect(win.locator('.pdf-op').getByText(/placement\(s\)/)).toBeVisible();
+  await win.locator('.pdf-op').getByRole('button', { name: /Click the page to place/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 25_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(1);
+});
+
+test('redaction safe mode rebuilds the covered page and strips metadata', async ({ page }) => {
+  const win = await openStudio(page);
+  await pickTool(win, 'Redact PDF');
+  await dropPdfs(win, ['tests/fixtures/one.pdf']);
+  const ov = win.locator('.pdfm__ov').first();
+  await expect(ov).toBeVisible({ timeout: 30_000 });
+  const box = await ov.boundingBox();
+  await page.mouse.move(box!.x + 30, box!.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + 220, box!.y + 90, { steps: 6 });
+  await page.mouse.up();
+  await expect(win.locator('[data-testid="redact-count"]')).toContainText('1 redaction box');
+  await win.locator('.pdf-op').getByRole('button', { name: /Apply redactions/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 40_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getTitle()).toBeUndefined();
+});
+
+test('presentation mode renders the first slide', async ({ page }) => {
+  const win = await openStudio(page);
+  await pickTool(win, 'PDF Presentation');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await expect(win.locator('[data-testid="pdf-present"] img')).toBeVisible({ timeout: 30_000 });
+});

@@ -51,7 +51,7 @@ export async function paperToPdf(blocks: PaperBlock[], opts: PaperOpts = {}): Pr
     }
   };
   const textWidth = (s: string, fnt: any, sz: number) => (needsCanvasText(s) ? s.length * sz * 0.52 : fnt.widthOfTextAtSize(s, sz));
-  const draw = (s: string, x: number, baseline: number, f: any, sz: number, color?: any) => {
+  const draw = async (s: string, x: number, baseline: number, f: any, sz: number, color?: any) => {
     if (!s) return;
     const col = color ?? rgb(0.05, 0.06, 0.08);
     if (!needsCanvasText(s)) {
@@ -59,7 +59,7 @@ export async function paperToPdf(blocks: PaperBlock[], opts: PaperOpts = {}): Pr
       return;
     }
     const { png, w, h } = shapedLine(s, sz, f === bold);
-    const img = doc.embedPng(png);
+    const img = await doc.embedPng(png);
     page.drawImage(img, { x, y: baseline - sz * 0.28, width: w / PXPT, height: h / PXPT });
   };
   const wrap = (s: string, _fnt: any, sz: number, maxW: number): string[] => {
@@ -86,7 +86,7 @@ export async function paperToPdf(blocks: PaperBlock[], opts: PaperOpts = {}): Pr
     if (b.t === 'img') {
       let im: any;
       try {
-        im = await (b.bytes[2] === 0x50 && b.bytes[3] === 0x4e ? Promise.resolve(doc.embedPng(b.bytes)) : doc.embedJpg(b.bytes));
+        im = await (b.bytes[1] === 0x50 && b.bytes[2] === 0x4e && b.bytes[3] === 0x47 ? doc.embedPng(b.bytes) : doc.embedJpg(b.bytes));
       } catch {
         continue;
       }
@@ -102,7 +102,7 @@ export async function paperToPdf(blocks: PaperBlock[], opts: PaperOpts = {}): Pr
       for (const ln of b.lines) {
         need(lh);
         page.drawRectangle({ x: M - 6, y: y - lh + 4, width: 3, height: lh - 4, color: rgb(0.75, 0.78, 0.82) });
-        draw(ln.slice(0, 110), M + 4, y - BODY, mono, BODY - 1);
+        await draw(ln.slice(0, 110), M + 4, y - BODY, mono, BODY - 1);
         y -= lh;
       }
       y -= 4;
@@ -117,9 +117,9 @@ export async function paperToPdf(blocks: PaperBlock[], opts: PaperOpts = {}): Pr
     for (let i = 0; i < lines.length; i++) {
       need(lh);
       const x = M + (b.t === 'li' ? 14 + b.depth * 12 : 0) + (b.t === 'quote' ? 16 : 0);
-      if (b.t === 'li' && i === 0) draw('•', M + b.depth * 12, y - sz, helv, sz);
+      if (b.t === 'li' && i === 0) await draw('•', M + b.depth * 12, y - sz, helv, sz);
       if (b.t === 'quote' && i === 0) page.drawRectangle({ x: M, y: y - lh + 5, width: 3, height: lh * Math.min(lines.length, 1) + (lines.length - 1) * lh - 6, color: rgb(0.72, 0.75, 0.8) });
-      draw(lines[i], x, y - sz, f, sz);
+      await draw(lines[i], x, y - sz, f, sz);
       y -= lh;
     }
     y -= b.t === 'head' ? 6 : sz * 0.38;

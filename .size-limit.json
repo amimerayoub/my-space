@@ -142,5 +142,22 @@
     ],
     "limit": "14 kB",
     "gzip": true
+  },
+  {
+    "name": "PDF Studio panels (gzip)",
+    "path": [
+      "dist/assets/st-*.js"
+    ],
+    "limit": "14 kB",
+    "gzip": true
+  },
+  {
+    "name": "pdf.js main + worker (lazy, gzip)",
+    "path": [
+      "dist/assets/pdf-*.js",
+      "dist/assets/pdf.worker.min-*.mjs"
+    ],
+    "limit": "500 kB",
+    "gzip": true
   }
 ]

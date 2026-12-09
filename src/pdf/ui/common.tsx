@@ -153,7 +153,7 @@ export function useStateRef<T>(v0: T): [T, (patch: Partial<T>) => void, { curren
 
 /* ---------------------- lazy panel resolver per app ---------------------- */
 
-type Named = Record<string, ComponentType<PanelProps>>;
+type Named = Record<string, unknown>;
 
 /** Map tool slug -> {load module, named export}; unmapped slugs fall back. */
 export function namedPanels(map: Record<string, { mod: () => Promise<Named>; name: string }>, fallback: ComponentType<PanelProps>) {
@@ -162,7 +162,7 @@ export function namedPanels(map: Record<string, { mod: () => Promise<Named>; nam
     let c = cache.get(slug);
     if (!c) {
       const l = map[slug];
-      c = l ? (lazy(() => l.mod().then((m) => ({ default: m[l.name] ?? fallback }))) as unknown as ComponentType<PanelProps>) : fallback;
+      c = l ? (lazy(() => l.mod().then((m) => ({ default: (m[l.name] as ComponentType<PanelProps>) ?? fallback }))) as unknown as ComponentType<PanelProps>) : fallback;
       cache.set(slug, c);
     }
     return c;
