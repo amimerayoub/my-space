@@ -190,7 +190,7 @@ export function PdfShell({
         ) : null}
         {busy ? <div className="cl-busy">{t('pdf.reading')}</div> : null}
         {!docs.length ? (
-          <DropZone accept={acceptFor(active)} fileFilter={(f) => acceptsInput(active, f)} onFiles={(f) => void handleFiles(f)} />
+          <DropZone accept={acceptFor(active)} fileFilter={(f) => acceptsInput(active, f)} onFiles={(f) => void handleFiles(f)} title={t('pdf.drop.title')} hint={t('pdf.drop.hint')} />
         ) : null}
         {active && Panel ? (
           <Suspense fallback={<div className="cl-busy">{t('pdf.opening')}</div>}>

@@ -36,6 +36,8 @@ export function DropZone({
   compact = false,
   accept: acceptOverride,
   fileFilter,
+  title: titleOverride,
+  hint: hintOverride,
 }: {
   onFiles: (files: File[]) => void;
   onFromFiles?: () => void;
@@ -43,6 +45,9 @@ export function DropZone({
   /** override the default image accept/filter (e.g. font files) */
   accept?: string;
   fileFilter?: (f: File) => boolean;
+  /** override the headline + subline (e.g. the PDF suite reuses this zone) */
+  title?: string;
+  hint?: string;
 }) {
   const t = useT();
   const [over, setOver] = useState(false);
@@ -99,8 +104,8 @@ export function DropZone({
       <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
         <path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
-      <div className="img-drop__title">{t('img.drop.title')}</div>
-      <div className="img-drop__hint">{t('img.drop.hint')}</div>
+      <div className="img-drop__title">{titleOverride ?? t('img.drop.title')}</div>
+      <div className="img-drop__hint">{hintOverride ?? t('img.drop.hint')}</div>
       <div className="img-drop__actions" onClick={(e) => e.stopPropagation()}>
         <button className="img-btn" onClick={() => input.current?.click()}>
           {t('img.drop.pick')}
