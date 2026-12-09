@@ -52,7 +52,6 @@ export async function readInfo(bytes: Uint8Array): Promise<Record<string, string
     if (v) out[label] = v;
   }
   out['Pages'] = String(doc.getPageCount());
-  doc.cleanup();
   return out;
 }
 
@@ -63,7 +62,6 @@ export async function pageSizes(bytes: Uint8Array): Promise<{ w: number; h: numb
     const { width, height } = p.getSize();
     return { w: Math.round(width * 10) / 10, h: Math.round(height * 10) / 10, rot: (p.getRotation().angle as number) % 360 };
   });
-  doc.cleanup();
   return out;
 }
 

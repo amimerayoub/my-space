@@ -1,12 +1,41 @@
 import { expect, test, type Page } from '@playwright/test';
+import path from 'node:path';
+import fs from 'node:fs';
+import { PDFDocument } from 'pdf-lib';
 import { booted, windowOf } from './helpers';
 
-/* The PDF Suite collection: group in the Start menu, tools in global search,
-   lazy chunks, the local badge, and the honest placeholder for tools whose
-   phase has not landed. */
+/* The PDF Suite: collection surfaces, search routing, lazy discipline, and
+   the Page Tools phase - merge, split, watermark, bates, organizer. */
 
 const PDF = '[data-col-anchor="pdf-suite"]';
+const IMG = '[data-col-anchor="image-suite"]';
 const startBtn = (page: Page) => page.getByRole('button', { name: /activities/i });
+
+async function openTools(page: Page) {
+  await startBtn(page).click();
+  await page.locator(`.col-group${PDF} .col-group__row`).filter({ hasText: 'Page Tools' }).click();
+  const win = windowOf(page, 'page-tools');
+  await expect(win).toBeVisible();
+  return win;
+}
+
+async function pickTool(win: Page, rowText: string) {
+  await win.locator('.cl__search').fill('');
+  await win.locator('.cl__row').filter({ hasText: rowText }).first().locator('.cl__rowmain').click();
+}
+
+async function dropPdfs(win: Page, files: string[]) {
+  await win.locator('.img-drop input[type="file"]').first().setInputFiles(files.map((f) => path.resolve(f)));
+  await expect(win.locator('.pdf-op__title')).toBeVisible({ timeout: 15_000 });
+}
+
+/** Click Download and return the saved file bytes. */
+async function download(win: Page, clickName: string): Promise<Uint8Array> {
+  const dl = win.page().waitForEvent('download');
+  await win.getByRole('button', { name: clickName }).click();
+  const file = await (await dl).path();
+  return fs.readFileSync(file!);
+}
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -36,14 +65,13 @@ test('search finds Merge PDF and routes it into Page Tools', async ({ page }) =>
   await hit.click();
   const win = windowOf(page, 'page-tools');
   await expect(win).toBeVisible();
-  await expect(win.locator('.pdf-placeholder')).toContainText('Merge PDF');
   expect(page.url()).toContain('#tool=merge-pdf');
 });
 
 test('no PDF Suite chunk loads before an app is opened', async ({ page }) => {
   const chunks: string[] = [];
   page.on('request', (r) => {
-    if (/\/assets\/(PdfStudioApp|PageToolsApp|PdfConvertApp|PdfLabApp|shell|pages|overlay|impose|inspect|manager|pdf-lib|pdf)-/.test(r.url())) chunks.push(r.url());
+    if (/\/(src\/pdf\/|assets\/(PageToolsApp|PdfStudioApp|PdfConvertApp|PdfLabApp|pt-|pdf-lib|pdf\.worker))/.test(r.url())) chunks.push(r.url());
   });
   await startBtn(page).click();
   await expect(page.locator(`.col-group${PDF}`)).toBeVisible();
@@ -52,22 +80,71 @@ test('no PDF Suite chunk loads before an app is opened', async ({ page }) => {
   expect(chunks, 'menu and search must not pull engine code').toEqual([]);
 });
 
-test('opening Page Tools shows the local badge and loads a dropped PDF', async ({ page }) => {
-  await startBtn(page).click();
-  await page.locator(`.col-group${PDF} .col-group__row`).filter({ hasText: 'Page Tools' }).click();
-  const win = windowOf(page, 'page-tools');
-  await expect(win).toBeVisible();
+test('Page Tools opens with the local badge and an input area', async ({ page }) => {
+  const win = await openTools(page);
   await expect(win.getByText('Everything runs locally')).toBeVisible();
-  await win.locator('.img-drop input[type="file"]').first().setInputFiles('tests/fixtures/one.pdf');
-  await expect(win.locator('.pdf-placeholder[data-tool]')).toBeVisible({ timeout: 15_000 });
+  await expect(win.locator('.pdf-needs')).toBeVisible();
 });
 
-test('the sidebar groups tools and deep links select them', async ({ page }) => {
-  await startBtn(page).click();
-  await page.locator('.launcher__search input').fill('watermark');
-  await page.locator('.app-cell--tool', { hasText: 'Add Watermark' }).first().click();
-  const win = windowOf(page, 'page-tools');
-  await expect(win.locator('.pdf-placeholder')).toContainText('Add Watermark');
+test('merge combines two fixtures into one four-page PDF', async ({ page }) => {
+  const win = await openTools(page);
+  await dropPdfs(win, ['tests/fixtures/one.pdf', 'tests/fixtures/three.pdf']);
+  await expect(win.locator('.pt-order li')).toHaveCount(2);
+  await win.getByRole('button', { name: /Merge 2 PDFs/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 20_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(4);
+});
+
+test('split writes one file per page as a zip download', async ({ page }) => {
+  const win = await openTools(page);
+  await pickTool(win, 'Split PDF');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await win.locator('.pdf-op').getByRole('button', { name: 'Split PDF', exact: true }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 20_000 });
+  const bytes = await download(win, 'Download');
+  expect(bytes[0]).toBe(0x50); // PK zip header
+  expect(bytes[1]).toBe(0x4b);
+});
+
+test('watermark stamps text and keeps the page count', async ({ page }) => {
+  const win = await openTools(page);
+  await pickTool(win, 'Add Watermark');
+  await dropPdfs(win, ['tests/fixtures/one.pdf']);
+  await win.getByRole('button', { name: /Add watermark/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 20_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(1);
+});
+
+test('bates numbering produces an output file', async ({ page }) => {
+  const win = await openTools(page);
+  await pickTool(win, 'Bates Numbering');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await win.getByRole('button', { name: /Apply Bates numbers/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 20_000 });
+});
+
+test('organizer renders local page thumbnails and applies a removal', async ({ page }) => {
+  const win = await openTools(page);
+  await pickTool(win, 'Page Organizer');
+  await dropPdfs(win, ['tests/fixtures/three.pdf']);
+  await expect(win.locator('[data-testid="pt-grid"] .pt-thumb')).toHaveCount(3, { timeout: 25_000 });
+  await win.locator('.pt-thumb').nth(1).getByTitle('Remove').click();
+  await expect(win.locator('.pt-thumb.is-off')).toHaveCount(1);
+  await win.getByRole('button', { name: /Apply \(2 of 3 pages\)/ }).click();
+  await expect(win.locator('[data-testid="pdf-out"]')).toBeVisible({ timeout: 20_000 });
+  const bytes = await download(win, 'Download');
+  const doc = await PDFDocument.load(bytes);
+  expect(doc.getPageCount()).toBe(2);
+});
+
+test('sidebar filter finds tools and the placeholder is honest for unmapped ones', async ({ page }) => {
+  const win = await openTools(page);
   await win.locator('.cl__search').fill('bates');
   await expect(win.locator('.cl__row', { hasText: 'Bates Numbering' })).toBeVisible();
+  await pickTool(win, 'N-up PDF');
+  await expect(win.locator('.pdf-op__title')).toHaveText('N-up PDF (Pages per Sheet)');
 });

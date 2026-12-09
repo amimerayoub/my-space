@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useT } from '@/services/i18n';
 import { kv } from '@/services/kv';
 import { DropZone, StatusBar, type DropItem } from '../../image/ui/kit';
 import { useToolCtx } from '../../image/convert/toolctx';
-import { isPdf, readPdfDoc } from '../engine/io';
+import { isPdf, readPdfDoc, readOtherDoc } from '../engine/io';
 import { loadPdfLib } from '../engine/loader';
 import { pdfErrorMessage } from '../engine/errors';
 import type { PdfDoc, PdfToolMeta } from '../engine/types';
@@ -93,7 +93,7 @@ export function PdfShell({
     setError(null);
     try {
       const out: PdfDoc[] = [];
-      for (const f of files) out.push(await readPdfDoc(f, ctx.lowResource));
+      for (const f of files) out.push(isPdf(f.name, f.type) ? await readPdfDoc(f, ctx.lowResource) : readOtherDoc(f, ctx.lowResource));
       setDocs(out);
     } catch (err) {
       setError(pdfErrorMessage(err));
@@ -163,14 +163,49 @@ export function PdfShell({
         ) : null}
         {busy ? <div className="cl-busy">{t('pdf.reading')}</div> : null}
         {!docs.length ? (
-          <DropZone accept="application/pdf,.pdf" fileFilter={(f) => isPdf(f.name, f.type)} onFiles={(f) => void handleFiles(f)} />
+          <DropZone accept={acceptFor(active)} fileFilter={(f) => acceptsInput(active, f)} onFiles={(f) => void handleFiles(f)} />
         ) : null}
-        {active && Panel ? <Panel meta={active} docs={docs} setDocs={setDocs} ctx={ctx} t={t} /> : null}
+        {active && Panel ? (
+          <Suspense fallback={<div className="cl-busy">{t('pdf.opening')}</div>}>
+            <Panel meta={active} docs={docs} setDocs={setDocs} ctx={ctx} t={t} />
+          </Suspense>
+        ) : null}
       </main>
       <footer className="cl__status">
         <StatusBar />
       </footer>
     </div>
+  );
+}
+
+/** What the active tool eats: drives the drop zone without any per-app config. */
+function acceptFor(meta: PdfToolMeta | undefined): string {
+  const map: Record<string, string> = {
+    pdf: 'application/pdf,.pdf',
+    image: 'image/*',
+    txt: '.txt,.md,text/plain',
+    md: '.md,.markdown,.txt,text/plain',
+    html: '.html,.htm,text/html',
+    docx: '.docx',
+    pptx: '.pptx',
+    tex: '.tex,.ltx,.txt',
+  };
+  const inps = meta?.inputs?.length ? meta.inputs : ['pdf'];
+  return inps.map((i) => map[i] ?? '').filter(Boolean).join(',');
+}
+
+function acceptsInput(meta: PdfToolMeta | undefined, f: File): boolean {
+  const inps = meta?.inputs?.length ? meta.inputs : ['pdf'];
+  return inps.some((i) =>
+    i === 'pdf' ? isPdf(f.name, f.type)
+    : i === 'image' ? f.type.startsWith('image/')
+    : i === 'txt' ? /\.(txt|md|markdown|log|csv)$/i.test(f.name) || f.type === 'text/plain'
+    : i === 'md' ? /\.(md|markdown|txt)$/i.test(f.name)
+    : i === 'html' ? /\.x?html?$/i.test(f.name) || f.type === 'text/html'
+    : i === 'docx' ? /\.docx$/i.test(f.name)
+    : i === 'pptx' ? /\.pptx$/i.test(f.name)
+    : i === 'tex' ? /\.(tex|ltx|txt)$/i.test(f.name)
+    : true,
   );
 }
 

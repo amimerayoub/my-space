@@ -30,7 +30,7 @@ export interface Stamp {
 
 export function fillTemplate(t: string, v: { page: number; pages: number; filename: string; date: string }): string {
   return t
-    .replaceAll('{page}', String(v.page))
+    .replace(/\{page(?::(\d+))?(?:\+(\d+))?\}/g, (_m, pad, off) => String(v.page + (off ? Number(off) : 0)).padStart(pad ? Number(pad) : 0, '0'))
     .replaceAll('{pages}', String(v.pages))
     .replaceAll('{filename}', v.filename)
     .replaceAll('{date}', v.date);
@@ -116,7 +116,6 @@ export async function stampText(srcBytes: Uint8Array, s: Stamp, filename: string
     }
   }
   const bytes = await doc.save({ useObjectStreams: true });
-  doc.cleanup();
   return bytes;
 }
 

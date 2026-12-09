@@ -134,5 +134,13 @@
     ],
     "limit": "180 kB",
     "gzip": true
+  },
+  {
+    "name": "Page Tools panels (gzip)",
+    "path": [
+      "dist/assets/pt-*.js"
+    ],
+    "limit": "14 kB",
+    "gzip": true
   }
 ]

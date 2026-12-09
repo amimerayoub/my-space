@@ -25,7 +25,31 @@ export async function readPdfDoc(file: File, lowResource: boolean): Promise<PdfD
     throw new Error('This file does not start with %PDF-: it is not a PDF or it is damaged.');
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
-  return { id: uid(), name: file.name, bytes, pages: null, size: file.size };
+  return { id: uid(), name: file.name, bytes, pages: null, size: file.size, kind: 'pdf' };
+}
+
+/** Workspace input kinds, derived from the file name only. */
+export function kindForFile(f: File): PdfDoc['kind'] {
+  if (isPdf(f.name, f.type)) return 'pdf';
+  if (f.type.startsWith('image/')) return 'image';
+  if (/\.(docx|pptx|xlsx)$/i.test(f.name) || /officedocument/.test(f.type)) return 'office';
+  return 'text';
+}
+
+/** Non-pdf inputs: keep the File handle, bytes load lazily per run. */
+export function readOtherDoc(file: File, lowResource: boolean): PdfDoc {
+  const lim = pdfLimits(lowResource);
+  if (file.size > lim.maxFileBytes) throw new Error('file is too large');
+  return { id: uid(), name: file.name, bytes: new Uint8Array(0), pages: null, size: file.size, kind: kindForFile(file), file };
+}
+
+/** Bytes of a doc whether they were read at drop time or kept as a handle. */
+export async function docBytes(doc: PdfDoc): Promise<Uint8Array> {
+  if (doc.bytes.length) return doc.bytes;
+  if (!doc.file) throw new Error('this file is no longer readable; drop it again');
+  const b = new Uint8Array(await doc.file.arrayBuffer());
+  doc.bytes = b;
+  return b;
 }
 
 /** Load bytes with pdf-lib, mapping its failures to human sentences. */
@@ -43,7 +67,6 @@ export async function openLibDoc(bytes: Uint8Array): Promise<any> {
 export async function pageCount(bytes: Uint8Array): Promise<number> {
   const doc = await openLibDoc(bytes);
   const n = doc.getPageCount() as number;
-  doc.cleanup();
   return n;
 }
 

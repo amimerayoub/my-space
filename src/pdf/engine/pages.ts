@@ -18,7 +18,6 @@ export async function subsetPages(srcBytes: Uint8Array, order: number[]): Promis
   const copied = await out.copyPages(src, order);
   copied.forEach((p: any) => out.addPage(p));
   const bytes = await out.save({ useObjectStreams: true });
-  src.cleanup();
   return bytes;
 }
 
@@ -27,14 +26,13 @@ export async function rotatePages(srcBytes: Uint8Array, pages: number[], deg: nu
   const { degrees } = await loadPdfLib();
   const doc = await openLibDoc(srcBytes);
   const set = new Set(pages);
-  for (const p of doc.getPages()) {
-    if (!set.size || set.has(doc.getPageIndex(p))) {
-      const cur = p.getRotation().angle as number;
-      p.setRotation(degrees((((cur + deg) % 360) + 360) % 360));
-    }
+  for (let i = 0; i < doc.getPageCount(); i++) {
+    if (set.size && !set.has(i)) continue;
+    const p = doc.getPage(i);
+    const cur = p.getRotation().angle as number;
+    p.setRotation(degrees((((cur + deg) % 360) + 360) % 360));
   }
   const bytes = await doc.save({ useObjectStreams: true });
-  doc.cleanup();
   return bytes;
 }
 
@@ -46,20 +44,19 @@ export async function mergeDocs(
   const out = await PDFDocument.create();
   for (const it of items) {
     const src = await openLibDoc(it.bytes);
-    const idx = it.pages ?? src.getPageKeys().map((_: unknown, i: number) => i);
+    const idx = it.pages ?? Array.from({ length: src.getPageCount() as number }, (_, i) => i);
     const copied = await out.copyPages(src, idx as number[]);
     copied.forEach((p: any) => out.addPage(p));
-    src.cleanup();
   }
   return out.save({ useObjectStreams: true });
 }
 
-/** Split into chunks of explicit ranges; returns one byte array per chunk. */
+/** Split into chunks of explicit 1-based inclusive ranges; one byte array per chunk. */
 export async function splitRanges(srcBytes: Uint8Array, ranges: [number, number][]): Promise<Uint8Array[]> {
   const out: Uint8Array[] = [];
   for (const [from, to] of ranges) {
     const order: number[] = [];
-    for (let p = from; p <= to; p++) order.push(p);
+    for (let p = from; p <= to; p++) order.push(p - 1);
     out.push(await subsetPages(srcBytes, order));
   }
   return out;
@@ -71,12 +68,16 @@ export async function insertBlank(
   at: number,
   sizeName = 'A4',
 ): Promise<Uint8Array> {
-  const { PageSizes } = await loadPdfLib();
-  const doc = await openLibDoc(srcBytes);
+  const { PDFDocument, PageSizes } = await loadPdfLib();
+  const src = await openLibDoc(srcBytes);
+  const out = await PDFDocument.create();
+  const n = src.getPageCount() as number;
+  const idx = Array.from({ length: n }, (_, i) => i);
+  (await out.copyPages(src, idx.slice(0, at))).forEach((p: any) => out.addPage(p));
   const size = (PageSizes[sizeName as keyof typeof PageSizes] ?? PageSizes.A4) as readonly [number, number];
-  doc.insertPage(at, doc.addEmptyPage(size[0], size[1]));
-  const bytes = await doc.save({ useObjectStreams: true });
-  doc.cleanup();
+  out.addPage([size[0], size[1]]);
+  (await out.copyPages(src, idx.slice(at))).forEach((p: any) => out.addPage(p));
+  const bytes = await out.save({ useObjectStreams: true });
   return bytes;
 }
 
@@ -97,7 +98,6 @@ export async function cropPages(
     p.setCropBox(box.x, box.y, x2 - box.x, y2 - box.y);
   }
   const bytes = await doc.save({ useObjectStreams: true });
-  doc.cleanup();
   return bytes;
 }
 
@@ -115,12 +115,11 @@ export async function resizePages(
     const { width, height } = sp.getSize();
     const scale = Math.min(target[0] / width, target[1] / height);
     const np = out.addPage([target[0], target[1]]);
-    copied.setSize(target[0] * scale, target[1] * scale);
-    copied.setPosition((target[0] - target[0] * scale) / 2, (target[1] - target[1] * scale) / 2);
-    np.drawPage(copied);
+    const dw = width * scale;
+    const dh = height * scale;
+    np.drawPage(copied, { x: (target[0] - dw) / 2, y: (target[1] - dh) / 2, width: dw, height: dh });
   }
   const bytes = await out.save({ useObjectStreams: true });
-  src.cleanup();
   return bytes;
 }
 
@@ -136,10 +135,8 @@ export async function addMargins(
     const [copied] = await out.copyPages(src, [i]);
     const { width, height } = src.getPage(i).getSize();
     const np = out.addPage([width + marginPt * 2, height + marginPt * 2]);
-    copied.setPosition(marginPt, marginPt);
-    np.drawPage(copied);
+    np.drawPage(copied, { x: marginPt, y: marginPt, width, height });
   }
   const bytes = await out.save({ useObjectStreams: true });
-  src.cleanup();
   return bytes;
 }

@@ -23,7 +23,7 @@ export interface PdfToolMeta {
   tags: string[];
 }
 
-/** One loaded PDF on the workspace: bytes stay owned by whoever needs them. */
+/** One loaded file on the workspace: bytes stay owned by whoever needs them. */
 export interface PdfDoc {
   id: string;
   name: string;
@@ -31,6 +31,9 @@ export interface PdfDoc {
   /** page count when known without a full parse */
   pages: number | null;
   size: number;
+  /** 'other' = accepted because the active tool lists a non-pdf input; bytes load lazily */
+  kind: 'pdf' | 'image' | 'text' | 'office';
+  file?: File;
 }
 
 export type PdfRange = { from: number; to: number };
