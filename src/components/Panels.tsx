@@ -8,6 +8,8 @@ import { useWindows } from '@/services/windows';
 import { launchApp } from '@/services/launch';
 import { Slider, Button } from './ui';
 import { PowerMenu } from './TopBar';
+import { canPrompt, dismissInstall, promptInstall } from '@/services/install';
+import { isIOS } from '@/services/device';
 
 function kindIcon(kind: string) {
   return kind === 'success' ? 'check' : kind === 'warning' ? 'warning' : kind === 'error' ? 'error' : 'info';
@@ -240,6 +242,63 @@ function CalendarPanel() {
   );
 }
 
+/* Install-as-app nudge: one tap where the browser allows a real prompt
+   (Chromium), honest manual steps where it does not (iOS). */
+function InstallPanel() {
+  const t = useT();
+  const [state, setState] = useState<'idle' | 'busy' | 'dismiss'>('idle');
+  const promptable = canPrompt();
+  const close = () => useUi.getState().setPanel(null);
+  const install = async () => {
+    setState('busy');
+    const outcome = await promptInstall();
+    if (outcome === 'accepted') {
+      close();
+      useMachine.getState().notify({ kind: 'success', title: t('install.done') });
+    } else {
+      setState('idle');
+    }
+  };
+  const later = async () => {
+    await dismissInstall();
+    close();
+  };
+  const steps = isIOS()
+    ? [t('install.step.ios1'), t('install.step.ios2')]
+    : [t('install.step.and1'), t('install.step.and2')];
+  return (
+    <div className="panel" role="dialog" aria-label={t('install.title')}>
+      <div className="panel__head">
+        <span className="panel__title">{t('install.title')}</span>
+        <button type="button" className="icon-btn" onClick={close} aria-label={t('common.close')}>
+          <Icon name="close" size={14} />
+        </button>
+      </div>
+      <div className="panel__body">
+        <p className="install__pitch">{t('install.pitch')}</p>
+        {promptable ? (
+          <button type="button" className="btn btn--primary install__cta" onClick={() => void install()} disabled={state === 'busy'}>
+            <Icon name="download" size={15} />
+            {state === 'busy' ? t('install.busy') : t('install.cta')}
+          </button>
+        ) : (
+          <ol className="install__steps">
+            {steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        )}
+        {state === 'dismiss' && <p className="install__note">{t('install.manualnote')}</p>}
+      </div>
+      <div className="panel__foot row">
+        <button type="button" className="btn btn--ghost" onClick={() => void later()}>
+          {t('install.later')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function Panels() {
   const panel = useUi((s) => s.panel);
   if (!panel) return null;
@@ -248,6 +307,7 @@ export function Panels() {
       {panel === 'notifications' ? <Notifications /> : null}
       {panel === 'quick' ? <QuickSettings /> : null}
       {panel === 'calendar' ? <CalendarPanel /> : null}
+      {panel === 'install' ? <InstallPanel /> : null}
     </>
   );
 }

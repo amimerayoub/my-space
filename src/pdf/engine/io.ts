@@ -79,3 +79,15 @@ export function makeResultName(base: string, suffix: string, ext = 'pdf'): strin
 export function pdfBlob(bytes: Uint8Array): Blob {
   return new Blob([bytes.slice()], { type: 'application/pdf' });
 }
+
+/** Remove /Info entries from a pdf-lib document. The setTitle(undefined)
+    "clear" idiom throws (pdf-lib assertIs string), so delete the names off
+    the info dict directly. */
+export async function stripDocInfo(doc: any, keys?: string[]): Promise<void> {
+  const lib = await loadPdfLib();
+  const info = doc?.catalog?.getInfo?.();
+  if (!info || !lib.PDFName) return;
+  for (const k of keys ?? ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate']) {
+    info.delete(lib.PDFName.of(k));
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { kv } from '@/services/kv';
 import { useMachine } from '@/services/machine';
+import { computeLite } from '@/services/device';
 import { launchApp } from '@/services/launch';
 import { pipeline, type Pipeline } from '../engine/pipeline';
 import { decodeFile } from '../engine/decode';
@@ -27,7 +28,7 @@ export interface ToolCtx {
 
 export function useToolCtx(source = 'convert-lab'): ToolCtx {
   const notify = useMachine((s) => s.notify);
-  const lowResource = useMachine((s) => s.settings.reducedMotion);
+  const lowResource = useMachine((s) => s.settings.reducedMotion || computeLite(s.settings, s.phone));
   const pipe = pipeline(lowResource);
   useEffect(() => {
     pipe.setLowResource(lowResource);

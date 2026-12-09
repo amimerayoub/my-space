@@ -25,6 +25,7 @@ export const defaultSettings: Settings = {
   dockPosition: 'bottom',
   dockAutoHide: false,
   fontScale: 1,
+  performance: 'auto',
   reducedMotion: false,
   highContrast: false,
   clock24h: false,
@@ -94,6 +95,9 @@ export const defaultPinned = ['files', 'notes', 'browser', 'calculator', 'termin
 
 interface MachineStore {
   settings: Settings;
+  /** live device flag: small/coarse screen (not persisted) */
+  phone: boolean;
+  setPhone: (phone: boolean) => void;
   notes: Note[];
   shortcuts: Shortcut[];
   desktopItems: DesktopItem[];
@@ -147,6 +151,8 @@ const uid = (p: string) => `${p}_${Date.now().toString(36)}${Math.random().toStr
 
 export const useMachine = create<MachineStore>((set, get) => ({
   settings: defaultSettings,
+  phone: false,
+  setPhone: (phone: boolean) => set({ phone }),
   notes: [],
   shortcuts: [],
   desktopItems: defaultDesktopItems,

@@ -283,14 +283,37 @@
 }
 
 @media (max-width: 720px) {
+  /* Narrow window or phone: the sidebar becomes a horizontal tool rail on
+     top. Hiding it would leave no way to switch tools with one finger. */
   .cl {
     grid-template-columns: 1fr;
     grid-template-areas:
+      'side'
       'main'
       'foot';
+    grid-template-rows: auto minmax(0, 1fr) auto;
   }
   .cl__side {
-    display: none;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--glass-border);
+  }
+  .cl__nav,
+  .cl__list {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  /* flatten group labels + unclassed wrappers so chips flow in one line */
+  .cl__nav > div,
+  .cl__list > div,
+  .cl__group {
+    display: contents;
+  }
+  .cl__tool-row {
+    flex: none;
+    white-space: nowrap;
   }
   .cl__tool {
     grid-template-columns: 1fr;
@@ -390,3 +413,52 @@
 .pdf-pack__state.is-ready { color: var(--ok, #4ade80); border-color: currentColor; }
 .pdf-pack__state.is-error { color: var(--danger, #ff5d5d); border-color: currentColor; }
 .pdf-pack__state.is-downloading { color: var(--warning, #ffb454); border-color: currentColor; }
+
+/* Phone: the suite shell stacks. Sidebar becomes a horizontal tool rail,
+   preview/options single column, drop zone shorter so tools are reachable. */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  body[data-mobile='1'] .cl {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'side'
+      'main'
+      'foot';
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  body[data-mobile='1'] .cl__side {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--glass-border);
+    padding-block: var(--space-2);
+  }
+  body[data-mobile='1'] .cl__nav,
+  body[data-mobile='1'] .cl__list {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-inline: var(--space-2);
+  }
+  body[data-mobile='1'] .cl__nav > div,
+  body[data-mobile='1'] .cl__list > div,
+  body[data-mobile='1'] .cl__group {
+    display: contents;
+  }
+  body[data-mobile='1'] .cl__tool-row {
+    flex: none;
+    white-space: nowrap;
+  }
+  body[data-mobile='1'] .cl__tool {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-mobile='1'] .cl-preview--report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-mobile='1'] .img-drop {
+    min-height: 132px;
+    padding: var(--space-4);
+  }
+  body[data-mobile='1'] .img-drop__hint {
+    display: none;
+  }
+}

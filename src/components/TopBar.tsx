@@ -9,6 +9,8 @@ import { getApp } from '@/services/appRegistry';
 import { launchApp } from '@/services/launch';
 import { useContextMenu, type MenuItem } from './ContextMenu';
 import { lockMachine, restartMachine, shutDown } from '@/services/power';
+import { isStandalone } from '@/services/device';
+import { installDismissed } from '@/services/install';
 
 /* ---------------------------------------------------------------------------
    Top bar / menu bar. GNOME-inspired by default, macOS-inspired when chosen.
@@ -40,12 +42,30 @@ function useOnline() {
   return online;
 }
 
+/** Show the install nudge on phones, in a browser tab, until acted on. */
+function useShowInstall(): boolean {
+  const phone = useMachine((s) => s.phone);
+  const [dismissed, setDismissed] = useState(true);
+  useEffect(() => {
+    let live = true;
+    const refresh = () => void installDismissed().then((d) => live && setDismissed(d));
+    refresh();
+    window.addEventListener('emu:install-available', refresh);
+    return () => {
+      live = false;
+      window.removeEventListener('emu:install-available', refresh);
+    };
+  }, []);
+  return phone && !dismissed && !isStandalone();
+}
+
 interface MenuDef {
   label: string;
   items: MenuItem[];
 }
 
 export function TopBar() {
+  const showInstall = useShowInstall();
   const t = useT();
   const locale = useI18n((s) => s.locale);
   const now = useClock();
@@ -266,6 +286,20 @@ export function TopBar() {
           <span className="hide-sm">{online ? 'Online' : 'Offline'}</span>
         </div>
 
+        {showInstall && (
+          <button
+            type="button"
+            className="topbar__btn topbar__install"
+            onClick={() => useUi.getState().togglePanel('install')}
+            aria-label={t('install.button')}
+            aria-expanded={panel === 'install'}
+            title={t('install.button')}
+          >
+            <Icon name="download" size={14} />
+            <span>{t('install.button')}</span>
+          </button>
+        )}
+
         <button
           type="button"
           className="topbar__btn"
@@ -318,7 +352,7 @@ export function TopBar() {
           aria-label={`${date} ${time}`}
           aria-expanded={panel === 'calendar'}
         >
-          <span>{date}</span>
+          <span className="topbar__clock-date">{date}</span>
           <span className="mono" style={{ marginInlineStart: 8 }}>
             {time}
           </span>

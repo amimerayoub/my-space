@@ -254,7 +254,9 @@ samp {
     left: 0 !important;
     top: 0 !important;
     width: 100% !important;
-    height: 100% !important;
+    /* the dock floats above windows (z 500), so full-screen apps must stop
+       short of it or their bottom controls become unclickable */
+    height: calc(100dvh - var(--topbar-h, 32px) - var(--dock-size) - 18px - env(safe-area-inset-bottom, 0px)) !important;
     border: 0;
     border-radius: 0;
   }

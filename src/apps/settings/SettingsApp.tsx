@@ -232,6 +232,18 @@ export default function SettingsApp({ props, setTitle }: AppProps) {
                     checked={settings.reducedMotion}
                     onChange={(v) => patch({ reducedMotion: v })}
                   />
+                  <Field label={t('settings.performance')} hint={t('settings.performance.hint')}>
+                    <Segmented
+                      label={t('settings.performance')}
+                      value={settings.performance}
+                      onChange={(performance) => patch({ performance })}
+                      options={[
+                        { value: 'auto', label: t('settings.performance.auto'), icon: 'smartphone' },
+                        { value: 'full', label: t('settings.performance.full'), icon: 'zap' },
+                        { value: 'lite', label: t('settings.performance.lite'), icon: 'feather' },
+                      ]}
+                    />
+                  </Field>
                 </div>
 
                 {/* Menu layout: the collection overrides live in the same machine slice. */}

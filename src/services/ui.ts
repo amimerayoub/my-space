@@ -3,7 +3,7 @@ import type { Toast } from '@/types';
 
 /* Shell UI state: which overlay is open. Never persisted. */
 
-export type PanelId = 'notifications' | 'quick' | 'calendar' | null;
+export type PanelId = 'notifications' | 'quick' | 'calendar' | 'install' | null;
 
 interface UiStore {
   launcher: boolean;

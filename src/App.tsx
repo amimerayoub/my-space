@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useMachine } from '@/services/machine';
+import { isPhone, watchPhone } from '@/services/device';
 import { useWindows } from '@/services/windows';
 import { useUi } from '@/services/ui';
 import { applyTheme, cacheThemeForBoot } from '@/services/theme';
@@ -28,19 +29,22 @@ export function App() {
   useGlobalShortcuts();
   useIconWarmup();
 
+  const phone = useMachine((s) => s.phone);
   useEffect(() => {
     applyTheme(settings);
     cacheThemeForBoot(settings);
     syncLocaleFromSettings(settings);
-  }, [settings]);
+  }, [settings, phone]);
 
+  // Live phone flag: drives data-mobile CSS, the auto lite profile and the
+  // install nudge. Same breakpoint as base.css so JS and CSS never disagree.
   useEffect(() => {
-    document.body.dataset.mobile = window.matchMedia('(max-width: 700px)').matches ? '1' : '0';
-    const onResize = () => {
-      document.body.dataset.mobile = window.matchMedia('(max-width: 700px)').matches ? '1' : '0';
+    const apply = (p: boolean) => {
+      document.body.dataset.mobile = p ? '1' : '0';
+      useMachine.getState().setPhone(p);
     };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    apply(isPhone());
+    return watchPhone(apply);
   }, []);
 
   // First boot only: the Get Started tour opens itself.

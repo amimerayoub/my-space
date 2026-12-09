@@ -1,5 +1,6 @@
 import type { Mode, ResolvedMode, Settings } from '@/types';
 import { getPack } from '@/themes';
+import { computeLite } from './device';
 import { setIconOverrides } from '@/icons/registry';
 import { ensureContrast, luminance, rgba, shade } from '@/lib/color';
 
@@ -40,14 +41,16 @@ export function applyTheme(settings: Settings, onModeChange?: (mode: ResolvedMod
   root.dataset.pack = pack.id;
   root.dataset.chrome = pack.chrome ?? 'glass';
   root.dataset.contrast = settings.highContrast ? 'high' : 'normal';
-  root.dataset.motion = settings.reducedMotion ? 'reduced' : 'full';
+  const lite = computeLite(settings, window.matchMedia('(max-width: 700px), (max-height: 480px) and (pointer: coarse)').matches);
+  root.dataset.lite = lite ? '1' : '0';
+  root.dataset.motion = settings.reducedMotion || lite ? 'reduced' : 'full';
   root.style.setProperty('--font-scale', String(settings.fontScale));
 
   clearVars();
   for (const [name, value] of Object.entries(tokens)) setVar(name, value);
 
   // Glass transparency and blur are user-tunable but stay inside safe bounds.
-  setVar('--glass-blur', `${Math.max(0, Math.min(24, settings.blur))}px`);
+  setVar('--glass-blur', lite ? '0px' : `${Math.max(0, Math.min(24, settings.blur))}px`);
   setVar('--dock-size', `${Math.max(40, Math.min(80, settings.dockSize))}px`);
   setVar('--dock-icon-size', `${Math.max(36, Math.min(72, settings.dockSize - 12))}px`);
   setVar('--desk-icon-size', `${Math.max(48, Math.min(96, settings.iconSize))}px`);

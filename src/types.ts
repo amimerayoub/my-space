@@ -217,6 +217,8 @@ export interface Settings {
   dockPosition: 'bottom' | 'left' | 'right';
   dockAutoHide: boolean;
   fontScale: number;
+  /** 'auto' runs lite on phones; lite = no blur, no animation, capped processing */
+  performance: 'auto' | 'full' | 'lite';
   reducedMotion: boolean;
   highContrast: boolean;
   clock24h: boolean;

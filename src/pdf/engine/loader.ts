@@ -6,6 +6,7 @@
 
 export interface PdfLibModule {
   PDFDocument: any;
+  PDFName: any;
   PDFPage: any;
   StandardFonts: Record<string, string>;
   rgb: (r: number, g: number, b: number) => any;

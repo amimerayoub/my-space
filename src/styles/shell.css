@@ -1611,3 +1611,90 @@ html[dir='rtl'] .col-pop--anim {
 .col-group__icon:focus-visible .col-icon {
   box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.6);
 }
+
+/* ------------------------------- install nudge ---------------------------- */
+.topbar__install {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-inline: 8px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+.install__pitch {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.install__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  justify-content: center;
+}
+.install__steps {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.install__steps li::marker {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+.install__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-tertiary);
+}
+
+/* ------------------------------ phone ergonomics ---------------------------
+   Touch-first adjustments on top of the full-screen window mode in base.css:
+   bigger hit targets, safe-area respect and a dock that scrolls instead of
+   clipping its last icon. Lite mode (data-lite) already zeroed blur/motion.
+ ------------------------------------------------------------------------- */
+@media (max-width: 700px), (max-height: 480px) and (pointer: coarse) {
+  body[data-mobile='1'] .topbar {
+    padding-inline: max(6px, env(safe-area-inset-left));
+  }
+  body[data-mobile='1'] .topbar__btn {
+    min-width: 34px;
+    min-height: 28px;
+  }
+  body[data-mobile='1'] .dock {
+    padding-bottom: max(var(--space-1), env(safe-area-inset-bottom));
+    padding-left: max(var(--space-2), env(safe-area-inset-left));
+    padding-right: max(var(--space-2), env(safe-area-inset-right));
+  }
+  body[data-mobile='1'] .dock__inner {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  body[data-mobile='1'] .panel {
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-height: min(70dvh, 480px);
+  }
+  body[data-mobile='1'] .launcher__panel {
+    width: 100%;
+    max-height: 88dvh;
+  }
+  /* hover-only affordances are dead ends on touch */
+  body[data-mobile='1'] .cl__fav {
+    opacity: 1;
+  }
+  /* the clock shows time only; date belongs on a bigger screen */
+  body[data-mobile='1'] .topbar__clock-date {
+    display: none;
+  }
+  body[data-mobile='1'] .topbar__clock {
+    margin-inline-start: 2px;
+  }
+}

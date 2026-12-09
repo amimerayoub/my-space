@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Btn, ColorField, NeedsFile, NumSlider, OutputBar, Seg, TextField, Toggle, ToolHead, pickDoc, usePageCount, useRunner, bytesToDoc, type Output, type PanelProps } from '../ui/common';
 import { loadPdfLib } from '../engine/loader';
-import { openLibDoc } from '../engine/io';
+import { openLibDoc, stripDocInfo } from '../engine/io';
 import { renderPage } from '../engine/render';
 import { needsCanvasText } from '../engine/overlay';
 import { makeResultName, pdfBlob } from '../engine/io';
@@ -482,7 +482,7 @@ export function Redact(p: PanelProps) {
         const bytes = raster ? await rasterRedact(doc, redactions, stripMeta) : await applyInk(doc.bytes, ops);
         if (!raster && stripMeta) {
           const d2 = await openLibDoc(bytes);
-          d2.setTitle(undefined); d2.setAuthor(undefined); d2.setSubject(undefined); d2.setKeywords(undefined);
+          await stripDocInfo(d2);
           const stripped = await d2.save({ useObjectStreams: true });
           setOut({ name: makeResultName(doc.name, 'redacted'), blob: pdfBlob(stripped) });
         } else {
@@ -521,9 +521,7 @@ async function rasterRedact(doc: PdfDoc, boxes: Extract<Ink, { k: 'redact' }>[],
     const np = out.addPage([width, height]);
     np.drawImage(img, { x: 0, y: 0, width, height });
   }
-  if (strip) {
-    out.setTitle(undefined); out.setAuthor(undefined); out.setSubject(undefined); out.setKeywords(undefined); out.setCreator(undefined); out.setProducer(undefined);
-  }
+  if (strip) await stripDocInfo(out);
   const final = await out.save({ useObjectStreams: true });
   return final;
 }

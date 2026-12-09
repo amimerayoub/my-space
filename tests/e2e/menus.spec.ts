@@ -73,6 +73,10 @@ test('file rows carry a context menu', async ({ page }) => {
 test('the clock menu reaches lock and calendar', async ({ page }) => {
   await page.locator('.topbar__clock').click({ button: 'right' });
   await expect(item(page, /Calendar & clock/)).toBeVisible();
+  // Without a PIN, Lock is an honest refusal (locking would trap the user);
+  // with one it shows the lock screen. Assert the menu path, then the PIN path.
   await item(page, /^Lock$/).click();
-  await expect(page.locator('.lock-screen, [class*=lock]')).toBeVisible();
+  await expect(page.getByText('No PIN set')).toBeVisible();
+  await page.evaluate(() => dispatchEvent(new Event('emu:lock')));
+  await expect(page.locator('.lock-screen')).toBeVisible();
 });

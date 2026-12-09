@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { Btn, NeedsFile, OutputBar, ToolHead, pickDoc, useRunner, type Output, type PanelProps } from '../ui/common';
 import { headerInfo, pageSizes, paperName, readInfo } from '../engine/inspect';
 import { loadPdfLib } from '../engine/loader';
-import { openLibDoc, pdfBlob, makeResultName } from '../engine/io';
+import { openLibDoc, pdfBlob, makeResultName, stripDocInfo } from '../engine/io';
 
 const jsonOut = (name: string, data: unknown): Output => ({ name, blob: new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }) });
 
@@ -74,9 +74,7 @@ export function RemoveMetadata(p: PanelProps) {
         const results: { name: string; blob: Blob }[] = [];
         for (const d of docs) {
           const lib = await openLibDoc(d.bytes);
-          lib.setTitle(undefined); lib.setAuthor(undefined); lib.setSubject(undefined);
-          lib.setKeywords(undefined); lib.setCreator(undefined); lib.setProducer(undefined);
-          try { lib.setCreationDate(undefined); lib.setModificationDate(undefined); } catch { /* some builds need null */ }
+          await stripDocInfo(lib);
           const bytes = await lib.save({ useObjectStreams: true });
           results.push({ name: makeResultName(d.name, 'clean'), blob: pdfBlob(bytes) });
         }
