@@ -118,3 +118,37 @@
   of it automatically.
 - E2E gotcha: style.left/top are host-relative; the desktop host starts 32px
   under the topbar, so drag assertions must subtract the host boundingBox.
+
+## PDF Suite (phase 1: foundation)
+
+- Second collection `pdf-suite`: 4 apps (pdf-studio/page-tools/pdf-convert/
+  pdf-lab), 62 tools in `src/apps/pdfsuite/tools.json` (10/22/15/15), icons
+  from emu-icons-ready.zip installed into public/icons + icons.json.
+- `pdf-editor` is an APP_ALIAS of `pdf-studio` (appRegistry.resolveAppId;
+  launch.ts resolves before opening so sessions/shortcuts redirect).
+- Search generalized: suiteTools merges both indexes by slug; shared tools
+  (image-to-pdf, pdf-to-images) show one row with both chips. Ranking is now
+  prefix(4) > word(3) > substring(2) > compact(1), ties by index order so
+  Image Suite results never move. Unique total 159 (99+62-2).
+- Engine `src/pdf/engine/`: types, limits (200MB/2000p/100batch, lite caps),
+  errors (human messages), ranges ("2-4, 9, 12-" parser), loader (lazy
+  pdf-lib/pdf.js/fontkit), io (readPdfDoc/openLibDoc/pageCount), pages
+  (subset/rotate/merge/split/insertBlank/crop/resize/margins), impose
+  (nUpSheets/bookletLeaves/interleave), overlay (stampText + fillTemplate +
+  needsCanvasText/isRtlText canvas shaping for Arabic), inspect (headerInfo/
+  readInfo/pageSizes/paperName), packs/manager (sha256 + IDB cache, explicit
+  click only; secure pack NOT published yet -> tools show honest error).
+- Shells: src/pdf/ui/shell.tsx (PdfShell: sidebar search/groups/favs/recents
+  via kv pdf.fav.<app>/pdf.recent.<app>, DropZone pdf-only, PlaceholderPanel
+  per tool, StatusBar local badge). Each app file is ~0.2 kB gz.
+- Deps added: pdfjs-dist@4, @pdf-lib/fontkit (lazy). pdf-lib was already there.
+- Decisions: extract-pdf-images marked sharedWith but absent from image
+  registry (kept 99 pinned); .pdf association stays on legacy pdfviewer
+  until phase 3 replaces it; pdftools app kept working until then.
+- Budgets: 6 new size-limit entries (core 40, each shell 40, pdf-lib chunk
+  180). Boot is at 129/130 kB gz - watch it when adding i18n keys.
+- Tests: tests/unit/pdf-engine.test.ts (14), tests/e2e/pdf-suite.spec.ts (5),
+  fixtures tests/fixtures/one.pdf + three.pdf. collections.spec scoped to
+  [data-col-anchor="image-suite"].
+- NEXT (phase 2): Page Tools panels - thumbnail grid UI + all 22 wired to
+  pages.ts/overlay.ts/impose.ts; then Studio viewer (pdf.js), Convert, Lab.

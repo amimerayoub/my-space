@@ -1,0 +1,1414 @@
+[
+ {
+  "slug": "pdf-viewer",
+  "name": "PDF Viewer",
+  "description": "Read any PDF on screen with zoom, outline and page search.",
+  "app": "pdf-studio",
+  "group": "read",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "read",
+   "zoom",
+   "outline"
+  ],
+  "id": "pdf-01"
+ },
+ {
+  "slug": "pdf-editor",
+  "name": "PDF Editor",
+  "description": "Layer your own text, shapes and images over the pages.",
+  "app": "pdf-studio",
+  "group": "edit",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "overlay",
+   "text",
+   "shapes"
+  ],
+  "id": "pdf-02"
+ },
+ {
+  "slug": "pdf-studio",
+  "name": "PDF Studio",
+  "description": "One desk for organizing, marking up and signing a document.",
+  "app": "pdf-studio",
+  "group": "edit",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "organize",
+   "annotate",
+   "sign"
+  ],
+  "id": "pdf-03"
+ },
+ {
+  "slug": "pdf-annotator",
+  "name": "PDF Annotator",
+  "description": "Highlight, underline and comment with real PDF annotations.",
+  "app": "pdf-studio",
+  "group": "markup",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "highlight",
+   "note",
+   "stamp"
+  ],
+  "id": "pdf-04"
+ },
+ {
+  "slug": "sign-pdf",
+  "name": "Sign PDF",
+  "description": "Draw, type or upload your signature and place it on the page.",
+  "app": "pdf-studio",
+  "group": "markup",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "signature",
+   "draw",
+   "type"
+  ],
+  "id": "pdf-05"
+ },
+ {
+  "slug": "redact-pdf",
+  "name": "Redact PDF",
+  "description": "Cover sensitive text permanently and verify it is gone.",
+  "app": "pdf-studio",
+  "group": "secure",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "blackout",
+   "privacy",
+   "regex"
+  ],
+  "id": "pdf-06"
+ },
+ {
+  "slug": "flatten-pdf-form",
+  "name": "Flatten PDF Form",
+  "description": "Lock filled form fields into the page itself.",
+  "app": "pdf-studio",
+  "group": "edit",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "form",
+   "acroform",
+   "lock"
+  ],
+  "id": "pdf-07"
+ },
+ {
+  "slug": "pdf-presentation",
+  "name": "PDF Presentation Mode",
+  "description": "Turn pages into fullscreen slides with a timer.",
+  "app": "pdf-studio",
+  "group": "read",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "slides",
+   "fullscreen",
+   "timer"
+  ],
+  "id": "pdf-08"
+ },
+ {
+  "slug": "pdf-screenshot",
+  "name": "PDF Screenshot",
+  "description": "Cut a region of any page out as a PNG.",
+  "app": "pdf-studio",
+  "group": "read",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "png"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "region",
+   "clip",
+   "png"
+  ],
+  "id": "pdf-09"
+ },
+ {
+  "slug": "compare-pdfs",
+  "name": "Compare PDFs",
+  "description": "See exactly what changed between two versions.",
+  "app": "pdf-studio",
+  "group": "read",
+  "inputs": [
+   "pdf",
+   "pdf"
+  ],
+  "outputs": [],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "diff",
+   "overlay",
+   "changes"
+  ],
+  "id": "pdf-10"
+ },
+ {
+  "slug": "merge-pdf",
+  "name": "Merge PDF",
+  "description": "Join several PDFs into one file in the order you choose.",
+  "app": "page-tools",
+  "group": "combine",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "join",
+   "append",
+   "order"
+  ],
+  "id": "pdf-11"
+ },
+ {
+  "slug": "split-pdf",
+  "name": "Split PDF",
+  "description": "Break one PDF into separate files by ranges or size.",
+  "app": "page-tools",
+  "group": "combine",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf",
+   "zip"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "ranges",
+   "every-n",
+   "chunks"
+  ],
+  "id": "pdf-12"
+ },
+ {
+  "slug": "extract-pages",
+  "name": "Extract Pages",
+  "description": "Pull the pages you want into a new document.",
+  "app": "page-tools",
+  "group": "combine",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "pick",
+   "ranges"
+  ],
+  "id": "pdf-13"
+ },
+ {
+  "slug": "delete-pages",
+  "name": "Delete Pages",
+  "description": "Drop unwanted pages and keep the rest.",
+  "app": "page-tools",
+  "group": "combine",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "remove",
+   "drop"
+  ],
+  "id": "pdf-14"
+ },
+ {
+  "slug": "reorder-pages",
+  "name": "Reorder Pages",
+  "description": "Drag pages into any sequence you like.",
+  "app": "page-tools",
+  "group": "arrange",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "move",
+   "drag",
+   "sequence"
+  ],
+  "id": "pdf-15"
+ },
+ {
+  "slug": "rotate-pages",
+  "name": "Rotate Pages",
+  "description": "Turn pages upright, one by one or all at once.",
+  "app": "page-tools",
+  "group": "arrange",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "turn",
+   "degrees",
+   "90"
+  ],
+  "id": "pdf-16"
+ },
+ {
+  "slug": "duplicate-pages",
+  "name": "Duplicate Pages",
+  "description": "Give a page a second copy right where you need it.",
+  "app": "page-tools",
+  "group": "arrange",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "copy",
+   "twin"
+  ],
+  "id": "pdf-17"
+ },
+ {
+  "slug": "reverse-pages",
+  "name": "Reverse Pages",
+  "description": "Flip the whole page order back to front.",
+  "app": "page-tools",
+  "group": "arrange",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "mirror",
+   "backwards"
+  ],
+  "id": "pdf-18"
+ },
+ {
+  "slug": "page-organizer",
+  "name": "Page Organizer",
+  "description": "Plan the final order on a thumbnail board.",
+  "app": "page-tools",
+  "group": "arrange",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "grid",
+   "drag",
+   "plan"
+  ],
+  "id": "pdf-19"
+ },
+ {
+  "slug": "remove-pages-by-range",
+  "name": "Remove Pages by Range",
+  "description": "Cut out whole ranges like 3-7 in one go.",
+  "app": "page-tools",
+  "group": "combine",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "cut",
+   "drop",
+   "ranges"
+  ],
+  "id": "pdf-20"
+ },
+ {
+  "slug": "extract-odd-even-pages",
+  "name": "Extract Odd or Even Pages",
+  "description": "Keep only the front or only the back sides.",
+  "app": "page-tools",
+  "group": "combine",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "odd",
+   "even",
+   "sides"
+  ],
+  "id": "pdf-21"
+ },
+ {
+  "slug": "merge-front-back-scans",
+  "name": "Merge Front & Back Scans",
+  "description": "Weave two scans back together as duplex pages.",
+  "app": "page-tools",
+  "group": "combine",
+  "inputs": [
+   "pdf",
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "duplex",
+   "interleave",
+   "scans"
+  ],
+  "id": "pdf-22"
+ },
+ {
+  "slug": "n-up-pdf",
+  "name": "N-up PDF (Pages per Sheet)",
+  "description": "Print several pages side by side on one sheet.",
+  "app": "page-tools",
+  "group": "impose",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "2up",
+   "4up",
+   "condense"
+  ],
+  "id": "pdf-23"
+ },
+ {
+  "slug": "pdf-booklet",
+  "name": "PDF Booklet Maker",
+  "description": "Fold-and-staple page order, ready for the printer.",
+  "app": "page-tools",
+  "group": "impose",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "fold",
+   "imposition",
+   "saddle"
+  ],
+  "id": "pdf-24"
+ },
+ {
+  "slug": "crop-pdf",
+  "name": "Crop PDF",
+  "description": "Trim the visible area of every page.",
+  "app": "page-tools",
+  "group": "style",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "trim",
+   "bounds",
+   "auto"
+  ],
+  "id": "pdf-25"
+ },
+ {
+  "slug": "resize-pdf-pages",
+  "name": "Resize PDF Pages",
+  "description": "Fit all pages onto A4, Letter or any size.",
+  "app": "page-tools",
+  "group": "style",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "a4",
+   "letter",
+   "scale"
+  ],
+  "id": "pdf-26"
+ },
+ {
+  "slug": "add-margins",
+  "name": "Add Margins to PDF",
+  "description": "Give the text room to breathe with even borders.",
+  "app": "page-tools",
+  "group": "style",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "border",
+   "frame",
+   "padding"
+  ],
+  "id": "pdf-27"
+ },
+ {
+  "slug": "add-watermark",
+  "name": "Add Watermark",
+  "description": "Stamp DRAFT or your mark across the pages.",
+  "app": "page-tools",
+  "group": "style",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "stamp",
+   "draft",
+   "diagonal"
+  ],
+  "id": "pdf-28"
+ },
+ {
+  "slug": "add-page-numbers",
+  "name": "Add Page Numbers",
+  "description": "Number the footer, from any start value.",
+  "app": "page-tools",
+  "group": "style",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "footer",
+   "count",
+   "label"
+  ],
+  "id": "pdf-29"
+ },
+ {
+  "slug": "pdf-header-footer",
+  "name": "PDF Header & Footer",
+  "description": "Put running titles and page counts on every page.",
+  "app": "page-tools",
+  "group": "style",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "top",
+   "bottom",
+   "template"
+  ],
+  "id": "pdf-30"
+ },
+ {
+  "slug": "add-date",
+  "name": "Add Date to PDF",
+  "description": "Print today's date into the corner.",
+  "app": "page-tools",
+  "group": "style",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "timestamp",
+   "today"
+  ],
+  "id": "pdf-31"
+ },
+ {
+  "slug": "bates-numbering",
+  "name": "Bates Numbering",
+  "description": "Sequential legal numbering like ACME-000042.",
+  "app": "page-tools",
+  "group": "style",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "legal",
+   "prefix",
+   "sequence"
+  ],
+  "id": "pdf-32"
+ },
+ {
+  "slug": "image-to-pdf",
+  "name": "Images to PDF",
+  "description": "Lay your photos or scans down as pages of one PDF.",
+  "app": "pdf-convert",
+  "group": "to-pdf",
+  "inputs": [
+   "image"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": "image-suite",
+  "tags": [
+   "photos",
+   "pages",
+   "paper"
+  ],
+  "id": "pdf-33"
+ },
+ {
+  "slug": "pdf-to-images",
+  "name": "PDF to Images",
+  "description": "Render pages out as JPG, PNG or WebP files.",
+  "app": "pdf-convert",
+  "group": "from-pdf",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "image",
+   "zip"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": true,
+  "sharedWith": "image-suite",
+  "tags": [
+   "render",
+   "png",
+   "jpg"
+  ],
+  "id": "pdf-34"
+ },
+ {
+  "slug": "pdf-to-jpg",
+  "name": "PDF to JPG",
+  "description": "Save every page as a shareable JPG.",
+  "app": "pdf-convert",
+  "group": "from-pdf",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "jpg",
+   "zip"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "preset",
+   "photos"
+  ],
+  "id": "pdf-35"
+ },
+ {
+  "slug": "pdf-to-png",
+  "name": "PDF to PNG",
+  "description": "Save every page as a lossless PNG.",
+  "app": "pdf-convert",
+  "group": "from-pdf",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "png",
+   "zip"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "preset",
+   "lossless"
+  ],
+  "id": "pdf-36"
+ },
+ {
+  "slug": "pdf-to-webp",
+  "name": "PDF to WebP",
+  "description": "Save every page as a small WebP.",
+  "app": "pdf-convert",
+  "group": "from-pdf",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "webp",
+   "zip"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "preset",
+   "small"
+  ],
+  "id": "pdf-37"
+ },
+ {
+  "slug": "extract-pdf-images",
+  "name": "Extract PDF Images",
+  "description": "Take the pictures already inside the PDF, untouched.",
+  "app": "pdf-convert",
+  "group": "from-pdf",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "image",
+   "zip"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": "image-suite",
+  "tags": [
+   "embedded",
+   "raw",
+   "no-reencode"
+  ],
+  "id": "pdf-38"
+ },
+ {
+  "slug": "pdf-to-text",
+  "name": "PDF to Text",
+  "description": "Get the plain words out, page by page.",
+  "app": "pdf-convert",
+  "group": "from-pdf",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "txt"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "plain",
+   "layout",
+   "copy"
+  ],
+  "id": "pdf-39"
+ },
+ {
+  "slug": "pdf-to-html",
+  "name": "PDF to HTML",
+  "description": "Rebuild the document as clean, readable web pages.",
+  "app": "pdf-convert",
+  "group": "from-pdf",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "html"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "semantic",
+   "headings",
+   "web"
+  ],
+  "id": "pdf-40"
+ },
+ {
+  "slug": "text-to-pdf",
+  "name": "Text to PDF",
+  "description": "Put plain text onto tidy paginated sheets.",
+  "app": "pdf-convert",
+  "group": "to-pdf",
+  "inputs": [
+   "txt"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "plain",
+   "paginated",
+   "wrap"
+  ],
+  "id": "pdf-41"
+ },
+ {
+  "slug": "markdown-to-pdf",
+  "name": "Markdown to PDF",
+  "description": "Turn a Markdown file into a nicely set PDF.",
+  "app": "pdf-convert",
+  "group": "to-pdf",
+  "inputs": [
+   "md"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "headings",
+   "lists",
+   "themes"
+  ],
+  "id": "pdf-42"
+ },
+ {
+  "slug": "html-to-pdf",
+  "name": "HTML to PDF",
+  "description": "Print any HTML you have straight to PDF.",
+  "app": "pdf-convert",
+  "group": "to-pdf",
+  "inputs": [
+   "html"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "print",
+   "browser",
+   "layout"
+  ],
+  "id": "pdf-43"
+ },
+ {
+  "slug": "word-to-pdf",
+  "name": "Word to PDF (Basic)",
+  "description": "A first-pass DOCX converter: words, lists, tables and pictures.",
+  "app": "pdf-convert",
+  "group": "to-pdf",
+  "inputs": [
+   "docx"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 4,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "docx",
+   "beta",
+   "fidelity"
+  ],
+  "id": "pdf-44"
+ },
+ {
+  "slug": "powerpoint-to-pdf",
+  "name": "PowerPoint to PDF (Basic)",
+  "description": "A first-pass PPTX converter: one slide per page.",
+  "app": "pdf-convert",
+  "group": "to-pdf",
+  "inputs": [
+   "pptx"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 4,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "slides",
+   "beta",
+   "fidelity"
+  ],
+  "id": "pdf-45"
+ },
+ {
+  "slug": "compress-pdf",
+  "name": "Compress PDF",
+  "description": "Shrink a heavy PDF with a visible before-and-after.",
+  "app": "pdf-convert",
+  "group": "shrink",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "smaller",
+   "images",
+   "quality"
+  ],
+  "id": "pdf-46"
+ },
+ {
+  "slug": "latex-editor",
+  "name": "LaTeX Editor",
+  "description": "A TeX authoring desk with a local engine (deferred).",
+  "app": "pdf-convert",
+  "group": "to-pdf",
+  "inputs": [
+   "tex"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 4,
+  "pack": "latex",
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "tex",
+   "deferred"
+  ],
+  "id": "pdf-47"
+ },
+ {
+  "slug": "pdf-metadata",
+  "name": "PDF Metadata",
+  "description": "Look at who made the file, when and with what.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "info",
+   "author",
+   "xmp"
+  ],
+  "id": "pdf-48"
+ },
+ {
+  "slug": "remove-pdf-metadata",
+  "name": "Remove PDF Metadata",
+  "description": "Wipe author, dates and tool traces from the file.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "strip",
+   "privacy",
+   "clean"
+  ],
+  "id": "pdf-49"
+ },
+ {
+  "slug": "pdf-size-analyzer",
+  "name": "PDF Size Analyzer",
+  "description": "Show what is actually eating the bytes.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "weight",
+   "images",
+   "breakdown"
+  ],
+  "id": "pdf-50"
+ },
+ {
+  "slug": "pdf-structure-inspector",
+  "name": "PDF Structure Inspector",
+  "description": "Open the object tree and see how the file is built.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "objects",
+   "tree",
+   "xref"
+  ],
+  "id": "pdf-51"
+ },
+ {
+  "slug": "pdf-page-counter",
+  "name": "PDF Page Counter",
+  "description": "Answer how many pages in a second, even for many files.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "count",
+   "how-many"
+  ],
+  "id": "pdf-52"
+ },
+ {
+  "slug": "pdf-page-size-orientation",
+  "name": "PDF Page Size & Orientation",
+  "description": "List every page size and which way it points.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "a4",
+   "landscape",
+   "portrait"
+  ],
+  "id": "pdf-53"
+ },
+ {
+  "slug": "pdf-version-checker",
+  "name": "PDF Version Checker",
+  "description": "Report the PDF version and whether it is fast-web-ready.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [],
+  "tier": 1,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "header",
+   "1-4",
+   "linearized"
+  ],
+  "id": "pdf-54"
+ },
+ {
+  "slug": "pdf-font-inspector",
+  "name": "PDF Font Inspector",
+  "description": "See which fonts travel with the file and which do not.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "embedded",
+   "substitute",
+   "typefaces"
+  ],
+  "id": "pdf-55"
+ },
+ {
+  "slug": "pdf-attachment-extractor",
+  "name": "PDF Attachment Extractor",
+  "description": "Save embedded files out, listed but never auto-opened.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "file",
+   "zip"
+  ],
+  "tier": 1,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "embedded",
+   "files",
+   "safe"
+  ],
+  "id": "pdf-56"
+ },
+ {
+  "slug": "pdf-color-space-inspector",
+  "name": "PDF Color Space Inspector",
+  "description": "Tell RGB from CMYK before you send it to print.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "json"
+  ],
+  "tier": 2,
+  "pack": null,
+  "batch": false,
+  "sharedWith": null,
+  "tags": [
+   "rgb",
+   "cmyk",
+   "gray"
+  ],
+  "id": "pdf-57"
+ },
+ {
+  "slug": "pdf-word-counter",
+  "name": "PDF Word Counter",
+  "description": "Count words and estimate reading time per page.",
+  "app": "pdf-lab",
+  "group": "inspect",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [],
+  "tier": 2,
+  "pack": null,
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "words",
+   "reading-time",
+   "pages"
+  ],
+  "id": "pdf-58"
+ },
+ {
+  "slug": "unlock-pdf",
+  "name": "Unlock PDF",
+  "description": "Open a file you have the password for, then drop the lock.",
+  "app": "pdf-lab",
+  "group": "secure",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 3,
+  "pack": "secure",
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "password",
+   "open",
+   "restrictions"
+  ],
+  "id": "pdf-59"
+ },
+ {
+  "slug": "protect-pdf",
+  "name": "Protect PDF",
+  "description": "Lock the file with an AES-256 password only you hold.",
+  "app": "pdf-lab",
+  "group": "secure",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 3,
+  "pack": "secure",
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "aes-256",
+   "encrypt",
+   "password"
+  ],
+  "id": "pdf-60"
+ },
+ {
+  "slug": "change-pdf-password",
+  "name": "Change PDF Password",
+  "description": "Rotate the password on a file you already own.",
+  "app": "pdf-lab",
+  "group": "secure",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 3,
+  "pack": "secure",
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "user",
+   "owner",
+   "rotate"
+  ],
+  "id": "pdf-61"
+ },
+ {
+  "slug": "restrict-pdf-permissions",
+  "name": "Restrict PDF Permissions",
+  "description": "Decide who may print, copy or edit.",
+  "app": "pdf-lab",
+  "group": "secure",
+  "inputs": [
+   "pdf"
+  ],
+  "outputs": [
+   "pdf"
+  ],
+  "tier": 3,
+  "pack": "secure",
+  "batch": true,
+  "sharedWith": null,
+  "tags": [
+   "print",
+   "copy",
+   "edit",
+   "owner"
+  ],
+  "id": "pdf-62"
+ }
+]

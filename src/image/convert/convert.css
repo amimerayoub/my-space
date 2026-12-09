@@ -297,3 +297,26 @@
     grid-template-rows: minmax(0, 1fr) auto;
   }
 }
+
+/* PDF Suite additions: local badge, pack chip, placeholder panel. */
+.pdf-local {
+  color: var(--color-text-tertiary);
+}
+.pdf-packchip {
+  margin-inline-start: 6px;
+  padding: 0 5px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  font-size: 9px;
+  opacity: 0.75;
+}
+.pdf-placeholder {
+  max-width: 520px;
+  margin: 8% auto;
+  text-align: center;
+  display: grid;
+  gap: 8px;
+}
+.pdf-placeholder h3 {
+  margin: 0;
+}

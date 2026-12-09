@@ -1,8 +1,10 @@
 # Collections (app groups)
 
 A collection is a named group of apps that behaves like one unit in the
-launcher, on the desktop and in search — the Windows Start "folder group" and
-the Launchpad folder, driven entirely by data. `Image Suite` is the first one.
+launcher, on the desktop and in search - the Windows Start "folder group" and
+the Launchpad folder, driven entirely by data. `Image Suite` and `PDF Suite`
+are the two collections today; adding a third is one entry in
+collections.ts plus the apps.
 
 ```
 src/apps/collections.ts      the registry (data only)
@@ -47,12 +49,14 @@ Nothing else references the pairing.
 
 Search matches the tool names of every collection that ships an index JSON
 (kept inside the app folder so it stays out of the shell bundle —
-`src/apps/imagesuite/tools.json`, 99 entries: `{ app, slug, name }`).
-`src/services/suiteTools.ts` loads it on first keystroke via dynamic import,
-ranks matches (prefix > whole-word > substring > space-insensitive) and opens
-the owning app with `props.tool` + a mirrored `#tool=<slug>` in the URL. To
-give a second collection searchable tools, add its `<slug>` routes and merge a
-second fetch into `loadSuiteTools()`.
+`src/apps/imagesuite/tools.json`, 99 entries, and
+`src/apps/pdfsuite/tools.json`, 62 entries, each `{ app, slug, name }`).
+`src/services/suiteTools.ts` loads all indexes on first keystroke via dynamic
+import, merges them by slug (a tool in two collections becomes one row listing
+both, shown as chips), ranks matches (prefix > whole-word > substring >
+space-insensitive, index order breaking ties so the image suite never shifts)
+and opens the owning app with `props.tool` + a mirrored `#tool=<slug>` in the
+URL. A new collection's index is added by one line in `loadSuiteTools()`.
 
 ## User overrides
 

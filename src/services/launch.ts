@@ -1,4 +1,4 @@
-import { getApp } from './appRegistry';
+import { getApp, resolveAppId } from './appRegistry';
 import { useWindows } from './windows';
 import { useMachine } from './machine';
 import { getCollection, resolveCollectionApps } from '@/apps/collections';
@@ -15,9 +15,10 @@ export function launchApp(appId: string, props: Record<string, unknown> = {}): s
     });
     return null;
   }
-  useMachine.getState().markAppSeen(appId);
+  const id = resolveAppId(appId);
+  useMachine.getState().markAppSeen(id);
   return useWindows.getState().open({
-    appId,
+    appId: id,
     title: typeof props.title === 'string' ? props.title : def.title,
     iconUrl: typeof props.iconUrl === 'string' ? props.iconUrl : undefined,
     props,

@@ -6,8 +6,18 @@ import { appRegistry } from '@/apps';
    only; adding an app means adding one entry in src/apps/index.ts.
    ------------------------------------------------------------------------- */
 
+/* Old app ids that became suite members: a saved session or desktop shortcut
+   with the old id opens the new app instead. Adding an alias = one line. */
+export const APP_ALIASES: Record<string, string> = {
+  'pdf-editor': 'pdf-studio',
+};
+
+export function resolveAppId(id: string): string {
+  return APP_ALIASES[id] ?? id;
+}
+
 export function getApp(id: string): AppDefinition | undefined {
-  return appRegistry[id];
+  return appRegistry[resolveAppId(id)];
 }
 
 /** Which pack artwork an app uses. Falls back to the app id, so an app with no

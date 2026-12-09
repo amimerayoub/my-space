@@ -78,5 +78,61 @@
     ],
     "limit": "28 kB",
     "gzip": true
+  },
+  {
+    "name": "Page Tools app shell (gzip)",
+    "path": [
+      "dist/assets/PageToolsApp-*.js"
+    ],
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "PDF Suite shared core (shell + registry, gzip)",
+    "path": [
+      "dist/assets/registry-*.js"
+    ],
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "Page Tools app shell (gzip)",
+    "path": [
+      "dist/assets/PageToolsApp-*.js"
+    ],
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "PDF Studio app shell (gzip)",
+    "path": [
+      "dist/assets/PdfStudioApp-*.js"
+    ],
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "PDF Convert app shell (gzip)",
+    "path": [
+      "dist/assets/PdfConvertApp-*.js"
+    ],
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "PDF Lab app shell (gzip)",
+    "path": [
+      "dist/assets/PdfLabApp-*.js"
+    ],
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "pdf-lib lazy chunk (gzip)",
+    "path": [
+      "dist/assets/PdfToolsApp-*.js"
+    ],
+    "limit": "180 kB",
+    "gzip": true
   }
 ]

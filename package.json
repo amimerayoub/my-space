@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "emu \u2014 a web desktop operating system. Electric Glass design system, offline-first, local-only storage.",
+  "description": "emu — a web desktop operating system. Electric Glass design system, offline-first, local-only storage.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -23,8 +23,10 @@
     "@fontsource/cormorant-garamond": "^5.1.1",
     "@fontsource/inter": "^5.1.1",
     "@fontsource/jetbrains-mono": "^5.1.1",
+    "@pdf-lib/fontkit": "^1.1.1",
     "fflate": "^0.8.4",
     "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^4.10.38",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zustand": "^5.0.3"

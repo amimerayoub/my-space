@@ -6,7 +6,7 @@ import { useMachine } from './machine';
 import { useWindows } from './windows';
 import { useUi } from './ui';
 import { collections, collectionHay, collectionName, resolveCollectionApps } from '@/apps/collections';
-import { rankSuiteTools, openSuiteTool, suiteTools } from './suiteTools';
+import { rankSuiteTools, openSuiteTool, suiteTools, suiteLabel } from './suiteTools';
 import { useI18n } from './i18n';
 
 export interface SearchResult {
@@ -92,9 +92,9 @@ export function searchAll(rawQuery: string): SearchResult[] {
     if (!app) continue;
     out.push({
       id: `tool:${tool.slug}`,
-      group: 'Image tools',
+      group: 'Suite tools',
       label: tool.name,
-      hint: `${app.title} · on-device`,
+      hint: `${app.title} · ${suiteLabel(tool)}`,
       icon: app.icon,
       iconId: app.iconId ?? app.id,
       run: () => openSuiteTool(tool),

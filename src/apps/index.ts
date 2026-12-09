@@ -27,6 +27,10 @@ const Color = lazy(() => import('./color/ColorApp'));
 const Markdown = lazy(() => import('./markdown/MarkdownApp'));
 const Paint = lazy(() => import('./paint/PaintApp'));
 const PdfTools = lazy(() => import('./pdftools/PdfToolsApp'));
+const PdfStudio = lazy(() => import('./pdf-studio/PdfStudioApp'));
+const PageTools = lazy(() => import('./page-tools/PageToolsApp'));
+const PdfConvert = lazy(() => import('./pdf-convert/PdfConvertApp'));
+const PdfLab = lazy(() => import('./pdf-lab/PdfLabApp'));
 const ImageSuiteHub = lazy(() => import('./imagesuite/HubApp'));
 const ConvertLab = lazy(() => import('../image/convert/ConvertLabApp'));
 const PhotoStudio = lazy(() => import('../image/photo/PhotoStudioApp'));
@@ -255,6 +259,57 @@ export const appRegistry: Record<string, AppDefinition> = {
     defaultSize: { w: 900, h: 620 },
     fileTypes: ['pdf'],
     keywords: ['pdf', 'merge', 'split', 'rotate', 'stamp', 'sign'],
+  },
+  'pdf-studio': {
+    id: 'pdf-studio',
+    title: 'PDF Studio',
+    description: 'Read, annotate, sign and redact one document.',
+    icon: 'book',
+    iconId: 'pdf-studio',
+    category: 'productivity',
+    component: PdfStudio,
+    defaultSize: { w: 1080, h: 720 },
+    collection: 'pdf-suite',
+    fileTypes: ['pdf'],
+    keywords: ['pdf', 'viewer', 'sign', 'redact', 'compare', 'annotate'],
+  },
+  'page-tools': {
+    id: 'page-tools',
+    title: 'Page Tools',
+    description: 'Merge, split, reorder, watermark and impose pages.',
+    icon: 'layers',
+    iconId: 'page-tools',
+    category: 'tools',
+    component: PageTools,
+    defaultSize: { w: 1080, h: 720 },
+    collection: 'pdf-suite',
+    fileTypes: ['pdf'],
+    keywords: ['pdf', 'merge', 'split', 'pages', 'rotate', 'watermark', 'booklet'],
+  },
+  'pdf-convert': {
+    id: 'pdf-convert',
+    title: 'PDF Convert',
+    description: 'To and from PDF: images, text, HTML, Markdown.',
+    icon: 'refresh',
+    iconId: 'pdf-convert',
+    category: 'tools',
+    component: PdfConvert,
+    defaultSize: { w: 1080, h: 720 },
+    collection: 'pdf-suite',
+    fileTypes: ['pdf'],
+    keywords: ['pdf', 'convert', 'jpg', 'png', 'text', 'html', 'markdown', 'compress'],
+  },
+  'pdf-lab': {
+    id: 'pdf-lab',
+    title: 'PDF Lab',
+    description: 'Inspect structure, clean metadata, manage passwords.',
+    icon: 'sliders',
+    iconId: 'pdf-lab',
+    category: 'tools',
+    component: PdfLab,
+    defaultSize: { w: 1080, h: 720 },
+    collection: 'pdf-suite',
+    keywords: ['pdf', 'metadata', 'unlock', 'protect', 'password', 'inspect'],
   },
   tictactoe: {
     id: 'tictactoe',

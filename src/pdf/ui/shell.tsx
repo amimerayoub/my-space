@@ -1,0 +1,203 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useT } from '@/services/i18n';
+import { kv } from '@/services/kv';
+import { DropZone, StatusBar, type DropItem } from '../../image/ui/kit';
+import { useToolCtx } from '../../image/convert/toolctx';
+import { isPdf, readPdfDoc } from '../engine/io';
+import { pdfErrorMessage } from '../engine/errors';
+import type { PdfDoc, PdfToolMeta } from '../engine/types';
+import '../../image/convert/convert.css';
+
+/* ---------------------------------------------------------------------------
+   PdfShell: the frame shared by all four PDF apps. Same layout and the same
+   `.cl__*` DOM contract as the Image Suite apps (the specs already speak it):
+   left tool sidebar (search, groups, favorites, recents) · center workspace
+   · status bar with the local badge. Tool bodies are pluggable; while a tool
+   is not implemented yet its panel states the truth: what it will do, its
+   tier, and whether it needs an engine pack.
+   ------------------------------------------------------------------------- */
+
+export interface PdfToolPanelProps {
+  meta: PdfToolMeta;
+  docs: PdfDoc[];
+  setDocs: (d: PdfDoc[]) => void;
+  ctx: ReturnType<typeof useToolCtx>;
+  t: (k: string) => string;
+}
+
+export function PdfShell({
+  appId,
+  tools,
+  panel,
+}: {
+  appId: string;
+  tools: PdfToolMeta[];
+  panel: (meta: PdfToolMeta) => React.ComponentType<PdfToolPanelProps>;
+}) {
+  const t = useT();
+  const ctx = useToolCtx(appId);
+  const [slug, setSlug] = useState<string>(() => window.location.hash.match(/#tool=([\w-]+)/)?.[1] ?? tools[0]?.slug ?? '');
+  const [query, setQuery] = useState('');
+  const [favs, setFavs] = useState<string[]>([]);
+  const [recents, setRecents] = useState<string[]>([]);
+  const [docs, setDocs] = useState<PdfDoc[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    void kv.get<string[]>(`pdf.fav.${appId}`, []).then(setFavs);
+    void kv.get<string[]>(`pdf.recent.${appId}`, []).then(setRecents);
+  }, [appId]);
+
+  useEffect(() => {
+    const onHash = () => {
+      const s = window.location.hash.match(/#tool=([\w-]+)/)?.[1];
+      if (s && tools.some((x) => x.slug === s)) setSlug(s);
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, [tools]);
+
+  const active = tools.find((x) => x.slug === slug) ?? tools[0];
+  const pick = (s: string) => {
+    setSlug(s);
+    try {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#tool=${s}`);
+    } catch {
+      /* locked history: state still carries the tool */
+    }
+    const next = [s, ...recents.filter((r) => r !== s)].slice(0, 8);
+    setRecents(next);
+    void kv.set(`pdf.recent.${appId}`, next);
+  };
+
+  const toggleFav = (s: string) => {
+    const next = favs.includes(s) ? favs.filter((f) => f !== s) : [...favs, s];
+    setFavs(next);
+    void kv.set(`pdf.fav.${appId}`, next);
+  };
+
+  const handleFiles = async (files: File[]) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const out: PdfDoc[] = [];
+      for (const f of files) out.push(await readPdfDoc(f, ctx.lowResource));
+      setDocs(out);
+    } catch (err) {
+      setError(pdfErrorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return q ? tools.filter((x) => `${x.name} ${x.slug} ${x.tags.join(' ')}`.toLowerCase().includes(q)) : tools;
+  }, [tools, query]);
+
+  const groups = useMemo(() => {
+    const m = new Map<string, PdfToolMeta[]>();
+    for (const x of shown) m.set(x.group, [...(m.get(x.group) ?? []), x]);
+    return [...m.entries()];
+  }, [shown]);
+
+  const favTools = favs.map((s) => tools.find((x) => x.slug === s)).filter((x): x is PdfToolMeta => !!x);
+  const recentTools = recents.map((s) => tools.find((x) => x.slug === s)).filter((x): x is PdfToolMeta => !!x);
+  const Panel = active ? panel(active) : null;
+
+  return (
+    <div className="cl">
+      <aside className="cl__side" aria-label={t('img.sidebar.tools')}>
+        <input
+          className="img-text cl__search"
+          type="search"
+          placeholder={t('img.sidebar.search')}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label={t('img.sidebar.search')}
+        />
+        <div className="cl__list scroll">
+          {!!favTools.length && !query && (
+            <>
+              <div className="cl__group">{t('img.sidebar.fav')}</div>
+              {favTools.map((td) => (
+                <Row key={td.slug} td={td} active={td.slug === slug} fav onPick={pick} onFav={toggleFav} />
+              ))}
+            </>
+          )}
+          {!!recentTools.length && !query && (
+            <>
+              <div className="cl__group">{t('img.sidebar.recents')}</div>
+              {recentTools.map((td) => (
+                <Row key={`r-${td.slug}`} td={td} active={td.slug === slug} fav={favs.includes(td.slug)} onPick={pick} onFav={toggleFav} />
+              ))}
+            </>
+          )}
+          {groups.map(([g, list]) => (
+            <div key={g}>
+              <div className="cl__group">{t(`pdf.group.${g}`)}</div>
+              {list.map((td) => (
+                <Row key={td.slug} td={td} active={td.slug === slug} fav={favs.includes(td.slug)} onPick={pick} onFav={toggleFav} />
+              ))}
+            </div>
+          ))}
+        </div>
+      </aside>
+      <main className="cl__main">
+        {error ? (
+          <div className="cl-error" role="alert">
+            {error}
+          </div>
+        ) : null}
+        {busy ? <div className="cl-busy">{t('pdf.reading')}</div> : null}
+        {!docs.length ? (
+          <DropZone accept="application/pdf,.pdf" fileFilter={(f) => isPdf(f.name, f.type)} onFiles={(f) => void handleFiles(f)} />
+        ) : null}
+        {active && Panel ? <Panel meta={active} docs={docs} setDocs={setDocs} ctx={ctx} t={t} /> : null}
+      </main>
+      <footer className="cl__status">
+        <StatusBar />
+      </footer>
+    </div>
+  );
+}
+
+function Row({ td, active, fav, onPick, onFav }: { td: PdfToolMeta; active: boolean; fav: boolean; onPick: (s: string) => void; onFav: (s: string) => void }) {
+  const t = useT();
+  return (
+    <div className={`cl__row ${active ? 'is-active' : ''}`}>
+      <button type="button" className="cl__rowmain" onClick={() => onPick(td.slug)} title={td.tier >= 3 ? t('pdf.tierNote') : td.name}>
+        {td.name}
+        {td.tier === 3 && <span className="pdf-packchip">{td.pack}</span>}
+        {td.tier === 4 && <span className="pdf-soon">{t('img.soon')}</span>}
+      </button>
+      <button type="button" className="cl__fav" aria-pressed={fav} aria-label={t('img.sidebar.fav')} onClick={() => onFav(td.slug)}>
+        <svg width="11" height="11" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L1.2 9.4l6.1-.8z"
+            fill={fav ? 'currentColor' : 'none'}
+            stroke="currentColor"
+            strokeWidth="1.6"
+          />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/** Honest placeholder panel for tools whose phase has not landed yet. */
+export function PlaceholderPanel({ meta, t }: PdfToolPanelProps) {
+  return (
+    <section className="pdf-placeholder" data-tool={meta.slug}>
+      <h3>{meta.name}</h3>
+      <p>{meta.description}</p>
+      <p className="text-2xs muted">
+        {meta.tier === 4 ? t('pdf.tier4') : meta.tier === 3 ? t('pdf.tier3') : t('pdf.tierSoon')}
+        {meta.pack ? ` (${t('pdf.pack')}: ${meta.pack})` : ''}
+      </p>
+    </section>
+  );
+}
+
+export type { DropItem };

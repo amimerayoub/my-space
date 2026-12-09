@@ -27,6 +27,19 @@ export const collections: CollectionManifest[] = [
       'screenshot', 'mockup', 'color', 'palette', 'pdf', 'gif', 'favicon',
     ],
   },
+  {
+    id: 'pdf-suite',
+    name: { en: 'PDF Suite', fr: 'Suite PDF', ar: 'حزمة PDF' },
+    description: {
+      en: '62 local PDF tools in 4 apps',
+      fr: '62 outils PDF locaux en 4 applis',
+      ar: '٦٢ أداة PDF محلية في ٤ تطبيقات',
+    },
+    apps: ['pdf-studio', 'page-tools', 'pdf-convert', 'pdf-lab'],
+    iconMode: 'composite',
+    defaultState: 'expanded',
+    keywords: ['pdf', 'merge', 'split', 'compress', 'sign', 'redact', 'convert', 'pages', 'watermark', 'password'],
+  },
 ];
 
 export function getCollection(id: string): CollectionManifest | undefined {

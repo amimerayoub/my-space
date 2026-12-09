@@ -5,8 +5,9 @@ import { booted, setSettings, windowOf } from './helpers';
    tool search, overrides persistence, theme swap and desktop drops. */
 
 const startBtn = (page: Page) => page.getByRole('button', { name: /activities/i });
-const group = (page: Page) => page.locator('.col-group');
-const header = (page: Page) => page.locator('.col-group__header');
+const IMG = '[data-col-anchor="image-suite"]';
+const group = (page: Page) => page.locator(`.col-group${IMG}`);
+const header = (page: Page) => page.locator(`${IMG} .col-group__header`);
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/');
@@ -19,7 +20,7 @@ test('start menu shows the Image Suite group with its five apps', async ({ page 
   await startBtn(page).click();
   await expect(group(page)).toBeVisible();
   await expect(header(page)).toHaveAttribute('aria-expanded', 'true');
-  const rows = page.locator('.col-group__row');
+  const rows = page.locator(`${IMG} .col-group__row`);
   await expect(rows).toHaveCount(5);
   await expect(rows.nth(0)).toContainText('Photo Studio');
   await expect(rows.nth(1)).toContainText('Convert Lab');
@@ -40,14 +41,14 @@ test('collapse expands with state persisted across reloads', async ({ page }) =>
   await startBtn(page).click();
   await expect(header(page)).toHaveAttribute('aria-expanded', 'false');
   await header(page).click();
-  await expect(page.locator('.col-group__row')).toHaveCount(5);
+  await expect(page.locator(`${IMG} .col-group__row`)).toHaveCount(5);
 });
 
 test('apps load lazily: no app chunk before the first open', async ({ page }) => {
   const chunks: string[] = [];
   page.on('request', (r) => {
     // the tools index (≤2 kB gz) may ride with the launcher; app code must not
-    if (/\/assets\/(ImageSuitePlaceholder|HubApp|ConvertLabApp|PhotoStudioApp|ImageLabApp|FrameStudioApp|Studio|editor|views|single|batch|pipeline\.worker|browser)-/.test(r.url())) chunks.push(r.url());
+    if (/\/assets\/(ImageSuitePlaceholder|HubApp|ConvertLabApp|PhotoStudioApp|ImageLabApp|FrameStudioApp|Studio|editor|views|single|batch|pipeline\.worker|browser|PdfStudioApp|PageToolsApp|PdfConvertApp|PdfLabApp|shell|pages|overlay|impose|inspect|manager)-/.test(r.url())) chunks.push(r.url());
   });
   await startBtn(page).click();
   await expect(header(page)).toBeVisible();
@@ -56,7 +57,7 @@ test('apps load lazily: no app chunk before the first open', async ({ page }) =>
   expect(chunks, 'opening the menu or searching must not pull app code').toEqual([]);
   await page.locator('.launcher__search button').click(); // clear the query → group returns
   await expect(header(page)).toBeVisible();
-  await page.locator('.col-group__row').first().click();
+  await page.locator(`${IMG} .col-group__row`).first().click();
   await expect(windowOf(page, 'photo-studio')).toBeVisible();
   // opening one app shares its single placeholder chunk; the hub stays unloaded
   expect(chunks.every((u) => !/HubApp/.test(u)), 'hub must not load with the menu').toBe(true);
@@ -82,7 +83,7 @@ test('collections are hidden while searching: members show flat with a chip', as
 test('macOS layout: folder tile opens and closes the glass popover', async ({ page }) => {
   await setSettings(page, { layout: 'macos' });
   await startBtn(page).click();
-  const tile = page.locator('.col-tile');
+  const tile = page.locator(`.col-tile${IMG}`);
   await expect(tile).toBeVisible();
   await tile.click();
   const pop = page.getByRole('dialog', { name: 'Image Suite' });
@@ -100,7 +101,7 @@ test('keyboard: right expands and focuses the first app, enter opens it', async 
   await header(page).click(); // collapse
   await header(page).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.col-group__row').first()).toBeFocused({ timeout: 5000 });
+  await expect(page.locator(`${IMG} .col-group__row`).first()).toBeFocused({ timeout: 5000 });
   await page.keyboard.press('Enter');
   await expect(windowOf(page, 'photo-studio')).toBeVisible();
 });
@@ -108,7 +109,7 @@ test('keyboard: right expands and focuses the first app, enter opens it', async 
 test('the collection artwork follows the theme', async ({ page }) => {
   await setSettings(page, { layout: 'macos', mode: 'dark' });
   await startBtn(page).click();
-  await page.locator('.col-tile').click();
+  await page.locator(`.col-tile${IMG}`).click();
   const pop = page.getByRole('dialog', { name: 'Image Suite' });
   await expect(pop).toBeVisible();
   // the popover's 40 px app icons are above the pack's 24 px thin-slot policy,
@@ -128,14 +129,14 @@ test('context menu: pin to desktop creates a folder, drop from the menu list pin
 test('dragging a group app to the desktop creates a shortcut', async ({ page }) => {
   await startBtn(page).click();
   await expect(header(page)).toBeVisible();
-  await page.evaluate(() => {
-    const row = document.querySelector('.col-group__row') as HTMLElement;
+  await page.evaluate((sel) => {
+    const row = document.querySelector(sel) as HTMLElement;
     const desk = document.querySelector('.desktop-icons') as HTMLElement;
     const dt = new DataTransfer();
     row.dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }));
     desk.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
     desk.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
-  });
+  }, `${IMG} .col-group__row`);
   await expect(page.locator('.desk-icon', { hasText: 'Photo Studio' })).toBeVisible();
 });
 
