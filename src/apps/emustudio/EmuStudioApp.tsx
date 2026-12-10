@@ -302,6 +302,38 @@ export default function EmuStudioApp({ props }: AppProps) {
     setDoc((d) => zOrder(d, page.id, selection[0]!, dir), 'z-order');
   };
 
+  const doExportAllPng = async () => {
+    if (!tab) return;
+    setBusy(true);
+    try {
+      const { paintPage, primeImages } = await import('@/studio/render/renderer');
+      const { zipStream } = await import('@/image/engine/zip');
+      const scale = 2;
+      const entries = [];
+      for (let i = 0; i < tab.doc.pages.length; i++) {
+        const pg = tab.doc.pages[i]!;
+        await primeImages(pg, Math.max(tab.doc.size.w, tab.doc.size.h) * scale, hooks.lowResource);
+        const c = document.createElement('canvas');
+        c.width = tab.doc.size.w * scale;
+        c.height = tab.doc.size.h * scale;
+        paintPage(c.getContext('2d')!, tab.doc, pg, { scale, tx: 0, ty: 0 }, { lowResource: hooks.lowResource }, true, { w: c.width, h: c.height });
+        const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+        if (blob) entries.push({ name: `${String(i + 1).padStart(2, '0')}.png`, data: blob });
+      }
+      if (!entries.length) return;
+      const zip = await zipStream(entries, entries.length === 1 ? undefined : () => {});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(zip);
+      a.download = `${tab.doc.name.replace(/[^\w-]+/g, '_')}-pages.zip`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    } catch (e) {
+      useMachine.getState().notify({ title: t('studio.exportfail'), body: String(e instanceof Error ? e.message : e), kind: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const doExportSvg = async () => {
     if (!tab || !page) return;
     setBusy(true);
@@ -440,6 +472,9 @@ export default function EmuStudioApp({ props }: AppProps) {
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => void exportPng(tab, page.id, hooks.lowResource)} aria-label={t('studio.export')}>PNG</button>
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => void doExportPdf()} disabled={busy} aria-label={t('studio.exportpdf')}>{busy ? '…' : 'PDF'}</button>
           <button type="button" className="studio__btn" onClick={() => void doExportSvg()} disabled={busy} aria-label={t('studio.exportsvg')}>SVG</button>
+          {tab.doc.pages.length > 1 && (
+            <button type="button" className="studio__btn" onClick={() => void doExportAllPng()} disabled={busy} aria-label={t('studio.exportall')} title={t('studio.exportall')}>Z</button>
+          )}
         </div>
       </header>
 

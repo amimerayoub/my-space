@@ -1,5 +1,6 @@
 import type { Doc, Fill, GroupLayer, ImageLayer, Layer, Page, ShapeLayer, TextLayer } from '../model/types';
 import { layoutText, fontFamilyStack } from '../render/textlayout';
+import { srcCrop } from '../render/renderer';
 import { getAssetBlob, getAssetRef } from '../model/assets';
 
 /* ---------------------------------------------------------------------------
@@ -124,7 +125,13 @@ async function layerMarkup(l: Layer, doc: Doc, defs: string[], blobUrl: (hash: s
     const filt = adjFilters(l, defs);
     const clip = l.radius > 0 ? ` clip-path="url(#c${defsId})"` : '';
     if (l.radius > 0) defs.push(`<clipPath id="c${defsId++}"><rect width="${l.w}" height="${l.h}" rx="${Math.min(l.radius, l.w / 2, l.h / 2)}"/></clipPath>`);
-    return `${open}<image href="${href}" x="0" y="0" width="${l.w}" height="${l.h}" preserveAspectRatio="${l.fit === 'stretch' ? 'none' : l.fit === 'fill' ? 'xMidYMid slice' : 'xMidYMid meet'}"${filt}${clip}/></g>`;
+    const ref = doc.assets[l.hash];
+    const mar = l.fit === 'stretch' ? 'none' : l.fit === 'fill' ? 'xMidYMid slice' : 'xMidYMid meet';
+    if (l.crop && ref?.w && ref?.h) {
+      const s = srcCrop(ref.w, ref.h, l.crop);
+      return `${open}<svg x="0" y="0" width="${l.w}" height="${l.h}" viewBox="${s.x} ${s.y} ${s.w} ${s.h}" preserveAspectRatio="${mar}"><image href="${href}" x="0" y="0" width="${ref.w}" height="${ref.h}"${filt}/></svg></g>`;
+    }
+    return `${open}<image href="${href}" x="0" y="0" width="${l.w}" height="${l.h}" preserveAspectRatio="${mar}"${filt}${clip}/></g>`;
   }
   const t = l as TextLayer;
   const lay = layoutText(t, t.w);

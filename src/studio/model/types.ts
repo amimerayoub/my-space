@@ -106,6 +106,8 @@ export interface ImageLayer extends LayerBase {
   alt?: string;
   /** paint-time adjustments (ctx.filter); neutral when omitted */
   adj?: { br?: number; co?: number; sa?: number; ga?: number; bl?: number };
+  /** crop insets as fractions of the source image, each 0..0.9 */
+  crop?: { l: number; t: number; r: number; b: number };
 }
 
 export interface GroupLayer extends LayerBase {

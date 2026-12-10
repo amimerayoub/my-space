@@ -352,6 +352,15 @@ export function Panel(q: PanelProps) {
           <button type="button" className="p-btn" onClick={() => q.commitLayer(l.id, { flipY: !l.flipY } as Partial<Layer>, 'flip')} title={t('studio.p.flipy')}>⇅</button>
         </Row>
         <Num label={t('studio.p.radius')} value={l.radius} min={0} onInput={(v) => q.commitLayer(l.id, { radius: v } as Partial<Layer>, 'radius')} />
+        <Row>
+          <span className="p-hint">{t('studio.p.crop')}</span>
+          {(['l', 't', 'r', 'b'] as const).map((k) => (
+            <Num key={k} label={k.toUpperCase()} value={Math.round((l.crop?.[k] ?? 0) * 100)} min={0} onInput={(v) => q.commitLayer(l.id, { crop: { l: 0, t: 0, r: 0, b: 0, ...l.crop, [k]: Math.min(0.9, Math.max(0, v / 100)) } } as Partial<Layer>, 'crop')} />
+          ))}
+          {l.crop && (
+            <button type="button" className="p-btn" onClick={() => q.commitLayer(l.id, { crop: undefined } as Partial<Layer>, 'uncrop')}>×</button>
+          )}
+        </Row>
         <Slider label={t('studio.p.br')} value={adj.br ?? 1} min={0.2} max={2} step={0.02} onLive={(v) => liveAdj({ br: v })} begin={begin} end={end} fmt={(v) => v.toFixed(2)} />
         <Slider label={t('studio.p.co')} value={adj.co ?? 1} min={0.2} max={2} step={0.02} onLive={(v) => liveAdj({ co: v })} begin={begin} end={end} fmt={(v) => v.toFixed(2)} />
         <Slider label={t('studio.p.sa')} value={adj.sa ?? 1} min={0} max={1.8} step={0.02} onLive={(v) => liveAdj({ sa: v })} begin={begin} end={end} fmt={(v) => v.toFixed(2)} />

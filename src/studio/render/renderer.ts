@@ -258,6 +258,16 @@ function drawImage(ctx: CanvasRenderingContext2D, l: ImageLayer, hooks: Hooks, v
   return false;
 }
 
+/** Source rectangle after normalized crop insets; pure + unit-tested. */
+export function srcCrop(iw: number, ih: number, c?: ImageLayer['crop']): { x: number; y: number; w: number; h: number } {
+  if (!c) return { x: 0, y: 0, w: iw, h: ih };
+  const l = Math.max(0, Math.min(0.9, c.l));
+  const t = Math.max(0, Math.min(0.9, c.t));
+  const r = Math.max(0, Math.min(0.9, c.r));
+  const b = Math.max(0, Math.min(0.9, c.b));
+  return { x: Math.round(iw * l), y: Math.round(ih * t), w: Math.max(1, Math.round(iw * (1 - l - r))), h: Math.max(1, Math.round(ih * (1 - t - b))) };
+}
+
 function paintPlaceholder(ctx: CanvasRenderingContext2D, l: ImageLayer): void {
   ctx.fillStyle = 'rgba(128,128,128,0.18)';
   ctx.beginPath();
@@ -267,26 +277,25 @@ function paintPlaceholder(ctx: CanvasRenderingContext2D, l: ImageLayer): void {
 }
 
 function drawFit(ctx: CanvasRenderingContext2D, bmp: ImageBitmap, l: ImageLayer): void {
-  const iw = bmp.width;
-  const ih = bmp.height;
+  const src = srcCrop(bmp.width, bmp.height, l.crop);
+  const ar = src.w / src.h;
+  const bar = l.w / l.h;
   if (l.fit === 'stretch') {
-    ctx.drawImage(bmp, 0, 0, l.w, l.h);
+    ctx.drawImage(bmp, src.x, src.y, src.w, src.h, 0, 0, l.w, l.h);
     return;
   }
-  const ar = iw / ih;
-  const bar = l.w / l.h;
   if (l.fit === 'fill') {
-    let sw = iw;
-    let sh = ih;
-    if (ar > bar) sw = ih * bar;
-    else sh = iw / bar;
-    ctx.drawImage(bmp, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, l.w, l.h);
+    let sw = src.w;
+    let sh = src.h;
+    if (ar > bar) sw = src.h * bar;
+    else sh = src.w / bar;
+    ctx.drawImage(bmp, src.x + (src.w - sw) / 2, src.y + (src.h - sh) / 2, sw, sh, 0, 0, l.w, l.h);
   } else {
     let dw = l.w;
     let dh = l.h;
     if (ar > bar) dh = l.w / ar;
     else dw = l.h * ar;
-    ctx.drawImage(bmp, 0, 0, iw, ih, (l.w - dw) / 2, (l.h - dh) / 2, dw, dh);
+    ctx.drawImage(bmp, src.x, src.y, src.w, src.h, (l.w - dw) / 2, (l.h - dh) / 2, dw, dh);
   }
 }
 

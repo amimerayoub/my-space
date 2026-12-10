@@ -262,7 +262,17 @@ splitting fontOf() strings (that regex was a bug I dodged mid-write).
 Ledger: python heredocs eat backslashes in single-quoted TS strings - when
 inserting JS via scripts, build escapes with chr() or verify bytes with od.
 
-NEXT: crop-as-rect over the image engine, multi-run paragraphs, collections
-wiring (Studio docs as collectible artifacts), all-pages PNG zip export
-(fflate zipStream already exists), mobile panel drawer polish, PPTX only
-with a real fixture-validated writer.
+PHASE 5 LIVE: image CROP (ImageLayer.crop insets 0..0.9, srcCrop() pure +
+unit-pinned, renderer drawFit crops the SOURCE per fit mode, SVG export maps
+it to an inner <svg viewBox>), all-pages PNG ZIP via the existing fflate
+zipStream (Z button appears only on multi-page docs; e2e asserts PK + entry
+names byte-wise). Studio now exports PNG / PDF / SVG / ZIP.
+- e2e ledger: playWRIGHT label selectors on compact label-wrapped inputs
+  need getByLabel('L',{exact:true}) - substring 'L' also hit 'Line height'
+  neighbours.
+- Image import e2e works headless: build a PNG dataURL in-page, then
+  page.setInputFiles on the hidden input (never click the picker).
+
+NEXT: multi-run paragraphs, collections wiring (Studio docs as collectible
+artifacts), panel drag-crop handles (not just % fields), mobile panel drawer
+polish, PPTX only with a real fixture-validated writer.

@@ -256,3 +256,18 @@ describe('guides', () => {
     expect(r.guides.some((g) => g.axis === 'v' && g.pos === 120)).toBe(true);
   });
 });
+
+/* ----------------------------- phase 4: crop ------------------------------ */
+
+describe('srcCrop', () => {
+  it('clamps insets and keeps a usable rect', async () => {
+    const { srcCrop } = await import('@/studio/render/renderer');
+    expect(srcCrop(200, 100)).toEqual({ x: 0, y: 0, w: 200, h: 100 });
+    expect(srcCrop(200, 100, { l: 0.25, t: 0, r: 0.25, b: 0.5 })).toEqual({ x: 50, y: 0, w: 100, h: 50 });
+    const c = srcCrop(100, 100, { l: 0.95, t: -1, r: 0, b: 2 });
+    expect(c.x).toBe(90); // clamped to 0.9
+    expect(c.y).toBe(0); // clamped to 0
+    expect(c.w).toBeGreaterThanOrEqual(1);
+    expect(c.h).toBeGreaterThanOrEqual(1);
+  });
+});

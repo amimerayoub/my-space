@@ -335,3 +335,73 @@ test('SVG export is well-formed XML carrying the layer tree', async ({ page }) =
   expect(parsed.groups).toBeGreaterThanOrEqual(4);
   expect(parsed.texts).toBeGreaterThanOrEqual(3);
 });
+
+test('multi-page PNG zip carries every page', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByLabel('Templates').selectOption('slides');
+  await win.getByLabel('Add page').click();
+  await expect(win.getByText('Saved locally')).toBeVisible({ timeout: 5_000 });
+  const [dl] = await Promise.all([
+    page.waitForEvent('download', { timeout: 60_000 }),
+    win.getByLabel('Export all pages as PNG zip').click(),
+  ]);
+  const stream = await dl.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const c of stream ?? []) chunks.push(c as Buffer);
+  const buf = Buffer.concat(chunks);
+  expect(buf.subarray(0, 2).toString('latin1')).toBe('PK');
+  const names = buf.toString('latin1');
+  expect(names).toContain('01.png');
+  expect(names).toContain('02.png');
+});
+
+test('an imported image can be cropped and the crop persists', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  // build a real PNG in-page and feed the hidden file input
+  const png = await page.evaluate(
+    () =>
+      new Promise<string>((res) => {
+        const c = document.createElement('canvas');
+        c.width = 200;
+        c.height = 100;
+        const g = c.getContext('2d')!;
+        g.fillStyle = '#e11d48';
+        g.fillRect(0, 0, 200, 100);
+        res(c.toDataURL('image/png').split(',')[1]!);
+      }),
+  );
+  await page.setInputFiles('.studio input[type="file"]', { name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  const panel = win.locator('[data-testid="studio-panel"]');
+  await expect(panel.getByText('Crop %')).toBeVisible({ timeout: 15_000 });
+  await panel.getByLabel('L', { exact: true }).fill('30');
+  await expect(win.getByText('Saved locally')).toBeVisible({ timeout: 5_000 });
+  const cropped = await page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        const o = indexedDB.open('emu', 3);
+        o.onsuccess = () => {
+          const rq = o.result
+            .transaction('state', 'readonly')
+            .objectStore('state')
+            .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+          rq.onsuccess = () => {
+            const c = rq.result as IDBCursorWithValue | null;
+            if (!c) return resolve(false);
+            const doc = c.value as { pages: { layers: { type: string; crop?: { l: number } }[] }[] };
+            for (const pg of doc.pages) for (const l of pg.layers) if (l.type === 'image' && Math.abs((l.crop?.l ?? 0) - 0.3) < 0.011) return resolve(true);
+            c.continue();
+          };
+        };
+        o.onerror = () => resolve(false);
+      }),
+  );
+  expect(cropped).toBe(true);
+});
