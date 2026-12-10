@@ -245,6 +245,22 @@ export function Editor(p: EditorProps) {
     [p],
   );
 
+  const cropEdgeAt = (d: { x: number; y: number }): 'l' | 't' | 'r' | 'b' | 'in' | null => {
+    if (!cropLayer || !cropGeom) return null;
+    const lp = toLocal(cropLayer, d.x, d.y);
+    const S = cropGeom;
+    const c = cropLayer.crop ?? { l: 0, t: 0, r: 0, b: 0 };
+    const R = { x: S.x + c.l * S.w, y: S.y + c.t * S.h, w: S.w * (1 - c.l - c.r), h: S.h * (1 - c.t - c.b) };
+    const tol = 9 / p.view.scale;
+    if (Math.abs(lp.x - R.x) < tol && lp.y > R.y - tol && lp.y < R.y + R.h + tol) return 'l';
+    if (Math.abs(lp.x - (R.x + R.w)) < tol && lp.y > R.y - tol && lp.y < R.y + R.h + tol) return 'r';
+    if (Math.abs(lp.y - R.y) < tol && lp.x > R.x - tol && lp.x < R.x + R.w + tol) return 't';
+    if (Math.abs(lp.y - (R.y + R.h)) < tol && lp.x > R.x - tol && lp.x < R.x + R.w + tol) return 'b';
+    if (lp.x > R.x && lp.x < R.x + R.w && lp.y > R.y && lp.y < R.y + R.h) return 'in';
+    return null;
+  };
+  const cropCursor = (e: string | null): string => (e === 'l' || e === 'r' ? 'ew-resize' : e === 't' || e === 'b' ? 'ns-resize' : e === 'in' ? 'move' : '');
+
   const onPointerDown = (e: React.PointerEvent) => {
     (e.target as Element).setPointerCapture(e.pointerId);
     const pt = local(e);
@@ -264,14 +280,7 @@ export function Editor(p: EditorProps) {
       const lp = toLocal(cropLayer, d.x, d.y);
       const S = cropGeom;
       const c = cropLayer.crop ?? { l: 0, t: 0, r: 0, b: 0 };
-      const R = { x: S.x + c.l * S.w, y: S.y + c.t * S.h, w: S.w * (1 - c.l - c.r), h: S.h * (1 - c.t - c.b) };
-      const tol = 9 / p.view.scale;
-      let edge: 'l' | 't' | 'r' | 'b' | 'in' | null = null;
-      if (Math.abs(lp.x - R.x) < tol && lp.y > R.y - tol && lp.y < R.y + R.h + tol) edge = 'l';
-      else if (Math.abs(lp.x - (R.x + R.w)) < tol && lp.y > R.y - tol && lp.y < R.y + R.h + tol) edge = 'r';
-      else if (Math.abs(lp.y - R.y) < tol && lp.x > R.x - tol && lp.x < R.x + R.w + tol) edge = 't';
-      else if (Math.abs(lp.y - (R.y + R.h)) < tol && lp.x > R.x - tol && lp.x < R.x + R.w + tol) edge = 'b';
-      else if (lp.x > R.x && lp.x < R.x + R.w && lp.y > R.y && lp.y < R.y + R.h) edge = 'in';
+      const edge = cropEdgeAt(d);
       if (edge) {
         p.beginGesture('crop');
         modeRef.current = { m: 'crop', id: cropLayer.id, edge, c0: c, sx: lp.x, sy: lp.y, sw: S.w, sh: S.h };
@@ -331,7 +340,20 @@ export function Editor(p: EditorProps) {
       return;
     }
     const mode = modeRef.current;
-    if (mode.m === 'idle') return;
+    if (mode.m === 'idle') {
+      // hover affordance: crop edges, resize handles and rotate get real cursors
+      const cv = canvasRef.current;
+      if (cv) {
+        const d = toDoc(p.view, pt.x, pt.y);
+        let cur = cropCursor(cropEdgeAt(d));
+        if (!cur && selBox && p.selection.length === 1) {
+          const h = pickHandle(selBox, p.view.scale, d.x, d.y);
+          cur = h === 'rot' ? 'grab' : h === 'nw' || h === 'se' ? 'nwse-resize' : h === 'ne' || h === 'sw' ? 'nesw-resize' : h === 'n' || h === 's' ? 'ns-resize' : h ? 'ew-resize' : '';
+        }
+        cv.style.cursor = cur;
+      }
+      return;
+    }
     const d = toDoc(p.view, pt.x, pt.y);
     if (mode.m === 'pan') {
       p.setView({ ...mode.v0, tx: mode.v0.tx + (pt.x - mode.sx), ty: mode.v0.ty + (pt.y - mode.sy) });
