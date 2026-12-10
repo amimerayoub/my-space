@@ -378,5 +378,23 @@ so canvas content bled through its text (94% color-mix + 14px blur).
 - Probe tip: phones show ONE window - the OS Get Started window must be
   skipped before emu-studio becomes visible.
 
+PHASE 14 LIVE (user-requested doc-editor flow):
+- Paste: window 'paste' listener - clipboard images go through addImage,
+  plain text becomes an auto-sized paragraph layer (textNaturalHeight) at
+  page center; ignored while a real input/textarea owns focus.
+- Heading presets H1-H5 + paragraph + real Bold toggle in the panel TEXT
+  section; all selection-aware via commitRun.
+- Themes: model/themes.ts - 5 decoration presets (Midnight, Paper, Sunset,
+  Mint, Royal): page bg fill + 'thm'-prefixed deco shapes + text recolor
+  (>=28px accent, <16px sub, else ink). applyTheme is idempotent (deco
+  swapped by prefix, never stacked); toolbar Theme select.
+- Page keeps filling the workspace on window resize (ResizeObserver refit)
+  until the user zooms/pans by hand (viewTouched flag); fit margin 48->28.
+- Heredoc trap: backslash-r escapes became real control chars inside
+  generated TS; use String.fromCharCode and verify with cat -A.
+- Full-suite flake: 3 studio tests failed once, then passed --last-failed
+  and a fresh full run (156/156).
+
+
 NEXT: PPTX only with a fixture-validated writer, snap-feedback line while
 dragging guides, undo-label surface in UI, font subsetting for SVG embeds.

@@ -136,6 +136,102 @@ test('the first-run tour walks four steps and never returns', async ({ page }) =
   await expect(page.locator('.studio__tour')).toHaveCount(0); // the flag stuck
 });
 
+test('pasted text lands as a sized layer; themes decorate the page', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  // 1) paste plain text -> new text layer with that exact text
+  await page.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.setData('text/plain', 'Pasted manifesto words');
+    dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }));
+  });
+  const readText = async (): Promise<string | null> =>
+    page.evaluate(
+      () =>
+        new Promise<string | null>((resolve) => {
+          const o = indexedDB.open('emu', 3);
+          o.onsuccess = () => {
+            const rq = o.result
+              .transaction('state', 'readonly')
+              .objectStore('state')
+              .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+            rq.onsuccess = () => {
+              const c = rq.result as IDBCursorWithValue | null;
+              if (!c) return resolve(null);
+              for (const l of (c.value as { pages: { bg: { c?: string }; layers: { type: string; runs?: { text: string; size: number }[] }[] }[] }).pages[0]!.layers)
+                if (l.type === 'text' && l.runs?.some((r) => r.text.includes('Pasted manifesto'))) return resolve(l.runs.map((r) => r.text).join(''));
+              return resolve(null);
+            };
+          };
+        }),
+    );
+  await expect
+    .poll(async () => readText(), { timeout: 10_000 })
+    .toContain('Pasted manifesto words');
+
+  // 2) H2 preset on the selected layer -> run size 40
+  await win.locator('[data-testid="studio-hH2"]').click();
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          () =>
+            new Promise<number | null>((resolve) => {
+              const o = indexedDB.open('emu', 3);
+              o.onsuccess = () => {
+                const rq = o.result
+                  .transaction('state', 'readonly')
+                  .objectStore('state')
+                  .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+                rq.onsuccess = () => {
+                  const c = rq.result as IDBCursorWithValue | null;
+                  if (!c) return resolve(null);
+                  for (const l of (c.value as { pages: { layers: { type: string; runs?: { size: number }[] }[] }[] }).pages[0]!.layers)
+                    if (l.type === 'text' && l.runs?.some((r) => r.size === 40)) return resolve(40);
+                  return resolve(null);
+                };
+              };
+            }),
+        ),
+      { timeout: 10_000 },
+    )
+    .toBe(40);
+
+  // 3) theme decorates the page and stays idempotent
+  await win.locator('[data-testid="studio-themesel"]').selectOption('midnight');
+  const decoCount = async (): Promise<number | null> =>
+    page.evaluate(
+      () =>
+        new Promise<number | null>((resolve) => {
+          const o = indexedDB.open('emu', 3);
+          o.onsuccess = () => {
+            const rq = o.result
+              .transaction('state', 'readonly')
+              .objectStore('state')
+              .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+            rq.onsuccess = () => {
+              const c = rq.result as IDBCursorWithValue | null;
+              if (!c) return resolve(null);
+              const pg = c.value.pages[0] as { bg: { c?: string }; layers: { id: string }[] };
+              if (pg.bg?.c !== '#0b0e14') return resolve(null);
+              return resolve(pg.layers.filter((l) => l.id.startsWith('thm')).length);
+            };
+          };
+        }),
+    );
+  await expect
+    .poll(async () => decoCount(), { timeout: 10_000 })
+    .toBeGreaterThan(0);
+  const before = await decoCount();
+  await win.locator('[data-testid="studio-themesel"]').selectOption('midnight');
+  await expect
+    .poll(async () => decoCount(), { timeout: 10_000 })
+    .toBe(before); // re-applying swaps deco, never stacks
+});
+
 test('dragging a shape selects and moves it; marquee selects empty space', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());

@@ -268,6 +268,14 @@ export function Panel(q: PanelProps) {
           </select>
         </Row>
         <Row>
+          {([['H1', 56, 800], ['H2', 40, 800], ['H3', 30, 700], ['H4', 22, 700], ['H5', 17, 600], ['P', 15, 400]] as const).map(([gl, size, weight]) => (
+            <button key={gl} type="button" className={`p-btn ${r.size === size ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { size, weight }, 'heading')} title={gl === 'P' ? t('studio.p.para') : gl} data-testid={`studio-h${gl}`}>
+              {gl === 'P' ? <span style={{ fontFamily: 'serif', fontStyle: 'italic' }}>P</span> : gl}
+            </button>
+          ))}
+        </Row>
+        <Row>
+          <button type="button" className={`p-btn ${(r.weight ?? 400) >= 600 ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { weight: (r.weight ?? 400) >= 600 ? 400 : 700 }, 'bold')}><b>B</b></button>
           <button type="button" className={`p-btn ${r.italic ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { italic: !r.italic }, 'italic')}><i>I</i></button>
           <button type="button" className={`p-btn ${r.underline ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { underline: !!r.underline }, 'underline')}><u>U</u></button>
           <button type="button" className={`p-btn ${r.strike ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { strike: !!r.strike }, 'strike')}><s>S</s></button>

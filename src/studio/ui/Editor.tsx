@@ -514,7 +514,7 @@ export function Editor(p: EditorProps) {
 
 /** Fit a doc into a viewport with margin. */
 export function fitView(doc: Doc, vp: { w: number; h: number }): View {
-  const s = Math.min((vp.w - 48) / doc.size.w, (vp.h - 48) / doc.size.h);
+  const s = Math.min((vp.w - 28) / doc.size.w, (vp.h - 28) / doc.size.h);
   const scale = Math.max(0.05, Math.min(4, s));
   return { scale, tx: (vp.w - doc.size.w * scale) / 2, ty: (vp.h - doc.size.h * scale) / 2 };
 }

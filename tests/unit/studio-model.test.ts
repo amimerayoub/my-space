@@ -312,3 +312,28 @@ describe('multi-run text', () => {
     expect(frags[1]!.w).toBeGreaterThan(frags[0]!.w); // 40px bold beats 20px regular in width
   });
 });
+
+/* ---------------------------- phase 14: themes ---------------------------- */
+
+describe('themes', () => {
+  const run = (text: string, size: number): any => ({ text, font: 'inter', size, weight: 700, italic: false, underline: false, strike: false, color: '#111111' });
+  it('applies idempotently, recolors headings and body', async () => {
+    const { applyTheme, isThemeDeco } = await import('@/studio/model/themes');
+    const { createDoc, defaultText } = await import('@/studio/model/doc');
+    const doc = createDoc('t', {}, 'blank');
+    const pg = doc.pages[0]!;
+    pg.layers = [defaultText({ id: 'h', runs: [run('Title', 40)] }), defaultText({ id: 'b', runs: [run('small', 12)] }), defaultText({ id: 'm', runs: [run('body', 20)] })];
+    const once = applyTheme(doc, pg.id, 'midnight');
+    const twice = applyTheme(once, pg.id, 'midnight');
+    const l1 = once.pages[0]!.layers;
+    const l2 = twice.pages[0]!.layers;
+    expect(l2).toHaveLength(l1.length); // second apply swaps deco, never stacks
+    expect(l1.filter(isThemeDeco).length).toBeGreaterThan(0);
+    const get = (ls: typeof l1, id: string): any => ls.find((l) => l.id === id);
+    expect(get(l1, 'h').runs[0].color).toBe('#00e5ff'); // >=28 -> accent
+    expect(get(l1, 'b').runs[0].color).toBe('#9aa1af'); // <16 -> sub
+    expect(get(l1, 'm').runs[0].color).toBe('#e8eaf0'); // body -> ink
+    expect(twice.pages[0]!.bg).toEqual({ k: 'solid', c: '#0b0e14' });
+    expect(get(l2, 'h').runs[0].text).toBe('Title'); // content untouched
+  });
+});

@@ -24,6 +24,7 @@ import { textNaturalHeight } from '@/studio/render/textlayout';
 import { applyTextEdit, flattenRuns, styleRange } from '@/studio/model/text';
 import { Tour, TOUR_FLAG } from '@/studio/ui/Tour';
 import { Icon } from '@/studio/ui/icons';
+import { THEMES, applyTheme } from '@/studio/model/themes';
 import type { View } from '@/studio/render/renderer';
 import '@/studio/studio.css';
 
@@ -51,7 +52,13 @@ export default function EmuStudioApp({ props }: AppProps) {
   const [tabs, setTabs] = useState<Tab[]>([]);
   const [active, setActive] = useState('');
   const [selection, setSelection] = useState<string[]>([]);
-  const [view, setView] = useState<View>({ scale: 0.5, tx: 40, ty: 40 });
+  const [view, setViewRaw] = useState<View>({ scale: 0.5, tx: 40, ty: 40 });
+  /* manual zoom/pan marks the view as touched so resize-refit backs off */
+  const viewTouched = useRef(false);
+  const setView = (v: View) => {
+    viewTouched.current = true;
+    setViewRaw(v);
+  };
   const [editing, setEditing] = useState<TextLayer | null>(null);
   const [snap, setSnap] = useState(true);
   const [tour, setTour] = useState(() => {
@@ -146,8 +153,24 @@ export default function EmuStudioApp({ props }: AppProps) {
   useEffect(() => {
     if (!tab || !wrapRef.current) return;
     const r = wrapRef.current.getBoundingClientRect();
-    setView(fitView(tab.doc, { w: r.width, h: r.height }));
+    viewTouched.current = false;
+    setViewRaw(fitView(tab.doc, { w: r.width, h: r.height }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only on page/doc size changes
+  }, [active, tab?.doc.size.w, tab?.doc.size.h]);
+
+  /* the page keeps filling the workspace while the window resizes, until the
+     user zooms or pans by hand (then their view is respected) */
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      if (viewTouched.current || !tab) return;
+      const r = el.getBoundingClientRect();
+      if (r.width > 40 && r.height > 40) setViewRaw(fitView(tab.doc, { w: r.width, h: r.height }));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- observer re-arms per doc size
   }, [active, tab?.doc.size.w, tab?.doc.size.h]);
 
   /* autosave: debounced 800 ms after the last change */
@@ -228,6 +251,46 @@ export default function EmuStudioApp({ props }: AppProps) {
     setDoc((d) => addLayer(d, page.id, l), 'add text');
     setSelection([l.id]);
   };
+
+  const pasteText = (raw: string) => {
+    if (!tab || !page) return;
+    const text = raw.split(String.fromCharCode(13)).join('').slice(0, 4000);
+    const w = Math.round(tab.doc.size.w * 0.7);
+    const l = defaultText({
+      x: Math.round((tab.doc.size.w - w) / 2),
+      y: Math.round(tab.doc.size.h * 0.38),
+      w,
+      h: 10,
+      runs: [{ text, font: 'inter', size: 22, weight: 400, italic: false, underline: false, strike: false, color: '#111111' }],
+    });
+    l.h = Math.round(textNaturalHeight(l) + 12);
+    setDoc((d) => addLayer(d, page.id, l), 'paste text');
+    setSelection([l.id]);
+  };
+
+  /* Ctrl/Cmd+V anywhere in the studio: images go to the asset pipeline,
+     text becomes an auto-sized paragraph layer */
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
+      const dt = e.clipboardData;
+      if (!dt) return;
+      const imgs = Array.from(dt.files).filter((f) => f.type.startsWith('image/'));
+      if (imgs.length) {
+        e.preventDefault();
+        void addImage(imgs);
+        return;
+      }
+      const text = dt.getData('text/plain');
+      if (text && text.trim()) {
+        e.preventDefault();
+        pasteText(text);
+      }
+    };
+    addEventListener('paste', onPaste);
+    return () => removeEventListener('paste', onPaste);
+  });
 
   const addShape = (path: 'rect' | 'ellipse' | 'triangle' | 'diamond' | 'star' | 'polygon' | 'heart' | 'line' | 'arrow') => {
     if (!tab || !page) return;
@@ -585,6 +648,11 @@ export default function EmuStudioApp({ props }: AppProps) {
             {TEMPLATES.map((tp) => <option key={tp.id} value={tp.id}>{tp.name}</option>)}
           </select>
           <span className="studio__sep" />
+          <select className="studio__sel" value="" aria-label={t('studio.theme')} data-testid="studio-themesel" onChange={(e) => { const v = e.target.value; if (v && page) setDoc((d) => applyTheme(d, page.id, v), 'theme'); e.target.selectedIndex = 0; }}>
+            <option value="">{t('studio.theme')}</option>
+            {THEMES.map((th) => <option key={th.id} value={th.id}>{th.name}</option>)}
+          </select>
+          <span className="studio__sep" />
           <button type="button" className={`studio__btn ${snap ? 'is-on' : ''}`} onClick={() => setSnap((s) => !s)} aria-label={t('studio.snap')} aria-pressed={snap}><Icon n="magnet" /></button>
           <button type="button" className={`studio__btn ${rulers ? 'is-on' : ''}`} onClick={() => setRulers((s) => !s)} aria-label={t('studio.rulers')} aria-pressed={rulers}><Icon n="ruler" /></button>
           <button type="button" className={`studio__btn ${panel ? 'is-on' : ''}`} onClick={() => setPanel((s) => !s)} aria-label={t('studio.panel')} aria-pressed={panel}><Icon n="panel" /></button>
@@ -592,7 +660,7 @@ export default function EmuStudioApp({ props }: AppProps) {
           <button type="button" className="studio__btn" onClick={undo} disabled={!cur.history.canUndo} aria-label={t('studio.undo')}><Icon n="undo" /></button>
           <button type="button" className="studio__btn" onClick={redo} disabled={!cur.history.canRedo} aria-label={t('studio.redo')}><Icon n="redo" /></button>
           <span className="studio__sep" />
-          <button type="button" className="studio__btn" onClick={() => { const r = wrapRef.current?.getBoundingClientRect(); if (r) setView(fitView(tab.doc, { w: r.width, h: r.height })); }} aria-label={t('studio.fit')}><Icon n="fit" /></button>
+          <button type="button" className="studio__btn" onClick={() => { const r = wrapRef.current?.getBoundingClientRect(); if (r) { viewTouched.current = false; setViewRaw(fitView(tab.doc, { w: r.width, h: r.height })); } }} aria-label={t('studio.fit')}><Icon n="fit" /></button>
           <span className="studio__zoom">{Math.round(view.scale * 100)}%</span>
           <span className="studio__sep" />
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => setPngOpen(true)} aria-label={t('studio.export')}>PNG</button>
