@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Icon, type IconName } from './icons';
 import type { BlendMode, Doc, Effect, Fill, ImageLayer, Layer, Page, ShapeLayer, TextLayer, Unit } from '../model/types';
 import { fromPx, toPx } from '../model/units';
 import { fontStack, listFonts, addFontFile, initFonts } from '@/image/type/fontstore';
@@ -204,8 +205,8 @@ export function Panel(q: PanelProps) {
         <button type="button" className="p-btn" onClick={() => q.zOp('back')}>{t('studio.p.back')}</button>
         {single && (
           <>
-            <button type="button" className={`p-btn ${single.locked ? 'is-on' : ''}`} onClick={() => q.commitLayer(single.id, { locked: !single.locked }, 'lock')} title={t('studio.p.lock')}>⚿</button>
-            <button type="button" className={`p-btn ${single.hidden ? 'is-on' : ''}`} onClick={() => q.commitLayer(single.id, { hidden: !single.hidden }, 'hide')} title={t('studio.p.hide')}>◉</button>
+            <button type="button" className={`p-btn ${single.locked ? 'is-on' : ''}`} onClick={() => q.commitLayer(single.id, { locked: !single.locked }, 'lock')} title={t('studio.p.lock')}><Icon n="lock" /></button>
+            <button type="button" className={`p-btn ${single.hidden ? 'is-on' : ''}`} onClick={() => q.commitLayer(single.id, { hidden: !single.hidden }, 'hide')} title={t('studio.p.hide')}>{single.hidden ? <Icon n="eyeOff" /> : <Icon n="eye" />}</button>
           </>
         )}
         {selected.length > 0 && <button type="button" className="p-btn p-btn--danger" onClick={q.onRemove}>{t('studio.p.del')}</button>}
@@ -213,18 +214,19 @@ export function Panel(q: PanelProps) {
       <Slider label={t('studio.p.opacity')} value={Math.round((single?.opacity ?? 1) * 100)} min={0} max={100} step={1} onLive={(v) => live({ opacity: v / 100 })} begin={begin} end={end} fmt={(v) => `${v}%`} />
       {selected.length > 0 && (
         <Row>
-          {([['left', '⇤'], ['hcenter', '↔'], ['right', '⇥'], ['top', '⤒'], ['vcenter', '↕'], ['bottom', '⤓']] as const).map(([k, gl]) => (
-            <button key={k} type="button" className="p-btn" onClick={() => q.alignOp(k)} title={t(`studio.p.al.${k}`)}>{gl}</button>
+          {([['left', 'alignL'], ['hcenter', 'alignC'], ['right', 'alignR'], ['top', 'alignT'], ['vcenter', 'alignM'], ['bottom', 'alignB']] as const satisfies readonly (readonly [string, IconName])[]).map(([k, gl]) => (
+            <button key={k} type="button" className="p-btn" onClick={() => q.alignOp(k)} title={t(`studio.p.al.${k}`)} aria-label={t(`studio.p.al.${k}`)}><Icon n={gl} /></button>
           ))}
           {selected.length >= 3 && (
             <>
-              <button type="button" className="p-btn" onClick={() => q.distOp('h')} title={t('studio.p.dist.h')}>⇹</button>
-              <button type="button" className="p-btn" onClick={() => q.distOp('v')} title={t('studio.p.dist.v')}>⤢</button>
+              <button type="button" className="p-btn" onClick={() => q.distOp('h')} title={t('studio.p.dist.h')}><Icon n="distH" /></button>
+              <button type="button" className="p-btn" onClick={() => q.distOp('v')} title={t('studio.p.dist.v')}><Icon n="distV" /></button>
             </>
           )}
         </Row>
       )}
       <Row>
+        <span className="p-lbl">{t('studio.p.blend')}</span>
         <select value={single?.blend ?? 'normal'} disabled={!single} onChange={(e) => single && q.commitLayer(single.id, { blend: e.target.value as BlendMode }, 'blend')} aria-label={t('studio.p.blend')}>
           {(['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten'] as const).map((b) => <option key={b} value={b}>{b}</option>)}
         </select>
@@ -244,7 +246,7 @@ export function Panel(q: PanelProps) {
         <Row>
           <select value={r.font} onChange={(e) => editRun(l, { font: e.target.value }, 'font')} aria-label={t('studio.p.font')}>
             <option value="inter">Inter</option>
-            {fontList.map((f) => <option key={f.name} value={f.name}>{f.name}{f.custom ? ' ★' : ''}</option>)}
+            {fontList.map((f) => <option key={f.name} value={f.name}>{f.name}{f.custom ? ' +' : ''}</option>)}
           </select>
           <button type="button" className="p-btn" onClick={() => fontFileRef.current?.click()} title={t('studio.p.fontadd')}>+Aa</button>
           <input ref={fontFileRef} type="file" accept=".ttf,.otf,.woff,.woff2" hidden
@@ -269,8 +271,8 @@ export function Panel(q: PanelProps) {
           <button type="button" className={`p-btn ${r.italic ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { italic: !r.italic }, 'italic')}><i>I</i></button>
           <button type="button" className={`p-btn ${r.underline ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { underline: !!r.underline }, 'underline')}><u>U</u></button>
           <button type="button" className={`p-btn ${r.strike ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { strike: !!r.strike }, 'strike')}><s>S</s></button>
-          {([['left', '⯇'], ['center', '☰'], ['right', '⯈'], ['justify', '≡']] as const).map(([a, gl]) => (
-            <button key={a} type="button" className={`p-btn ${l.align === a ? 'is-on' : ''}`} onClick={() => q.commitLayer(l.id, { align: a }, 'align')} aria-label={a}>{gl}</button>
+          {([['left', 'textL'], ['center', 'textC'], ['right', 'textR'], ['justify', 'textJ']] as const satisfies readonly (readonly [string, IconName])[]).map(([a, gl]) => (
+            <button key={a} type="button" className={`p-btn ${l.align === a ? 'is-on' : ''}`} onClick={() => q.commitLayer(l.id, { align: a }, 'align')} aria-label={a}><Icon n={gl} /></button>
           ))}
         </Row>
         <Row>
@@ -278,13 +280,13 @@ export function Panel(q: PanelProps) {
         </Row>
         <Row>
           <label className="p-check"><input type="checkbox" checked={!!r.grad} onChange={(e) => editRun(l, { grad: e.target.checked ? { a: 90, s: [r.color, '#00e5ff'] } : undefined }, 'gradient')} /> {t('studio.p.grad')}</label>
-          {r.grad && <ColorInk label="∇" value={r.grad.s[1] ?? '#00e5ff'} brand={[]} onPick={(c) => editRun(l, { grad: { a: r.grad!.a, s: [r.grad!.s[0] ?? r.color, c] } }, 'gradient')} />}
+          {r.grad && <ColorInk label="2" value={r.grad.s[1] ?? '#00e5ff'} brand={[]} onPick={(c) => editRun(l, { grad: { a: r.grad!.a, s: [r.grad!.s[0] ?? r.color, c] } }, 'gradient')} />}
         </Row>
         <Slider label={t('studio.p.lh')} value={l.lh} min={0.8} max={2.4} step={0.05} onLive={(v) => { q.patchLive(l.id, { lh: v } as Partial<Layer>); }} begin={begin} end={end} fmt={(v) => v.toFixed(2)} />
         <Slider label={t('studio.p.ls')} value={l.ls} min={-3} max={14} step={0.5} onLive={(v) => { q.patchLive(l.id, { ls: v } as Partial<Layer>); }} begin={begin} end={end} fmt={(v) => `${v}px`} />
         <Row>
-          {([['top', '↑'], ['middle', '↔'], ['bottom', '↓']] as const).map(([v, gl]) => (
-            <button key={v} type="button" className={`p-btn ${l.vAlign === v ? 'is-on' : ''}`} onClick={() => q.commitLayer(l.id, { vAlign: v }, 'valign')} aria-label={v}>{gl}</button>
+          {([['top', 'vTop'], ['middle', 'vMid'], ['bottom', 'vBot']] as const satisfies readonly (readonly [string, IconName])[]).map(([v, gl]) => (
+            <button key={v} type="button" className={`p-btn ${l.vAlign === v ? 'is-on' : ''}`} onClick={() => q.commitLayer(l.id, { vAlign: v }, 'valign')} aria-label={v}><Icon n={gl} /></button>
           ))}
           <select value={l.dir} onChange={(e) => q.commitLayer(l.id, { dir: e.target.value as TextLayer['dir'] }, 'dir')} aria-label={t('studio.p.dir')}>
             <option value="auto">{t('studio.p.dirauto')}</option>
@@ -365,8 +367,8 @@ export function Panel(q: PanelProps) {
           {(['fill', 'fit', 'stretch'] as const).map((fk) => (
             <button key={fk} type="button" className={`p-btn ${l.fit === fk ? 'is-on' : ''}`} onClick={() => q.commitLayer(l.id, { fit: fk } as Partial<Layer>, 'fit')}>{t(`studio.p.imgfit.${fk}`)}</button>
           ))}
-          <button type="button" className="p-btn" onClick={() => q.commitLayer(l.id, { flipX: !l.flipX } as Partial<Layer>, 'flip')} title={t('studio.p.flipx')}>⇋</button>
-          <button type="button" className="p-btn" onClick={() => q.commitLayer(l.id, { flipY: !l.flipY } as Partial<Layer>, 'flip')} title={t('studio.p.flipy')}>⇅</button>
+          <button type="button" className="p-btn" onClick={() => q.commitLayer(l.id, { flipX: !l.flipX } as Partial<Layer>, 'flip')} title={t('studio.p.flipx')}><Icon n="flipX" /></button>
+          <button type="button" className="p-btn" onClick={() => q.commitLayer(l.id, { flipY: !l.flipY } as Partial<Layer>, 'flip')} title={t('studio.p.flipy')}><Icon n="flipY" /></button>
         </Row>
         <Num label={t('studio.p.radius')} value={l.radius} min={0} onInput={(v) => q.commitLayer(l.id, { radius: v } as Partial<Layer>, 'radius')} />
         <Row>

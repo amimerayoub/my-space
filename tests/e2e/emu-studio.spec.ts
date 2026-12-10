@@ -164,7 +164,7 @@ test('pages: add, duplicate, reorder, delete', async ({ page }) => {
   await win.getByRole('button', { name: 'Duplicate' }).click();
   await expect(win.locator('.studio__page')).toHaveCount(3);
   await win.locator('.studio__page').nth(2).getByRole('button').first().click(); // select page 3
-  await win.getByRole('button', { name: '◀' }).click(); // move it left
+  await win.getByRole('button', { name: 'Left page' }).click(); // move it left
   await win.locator('.studio__page-x').last().click();
   await expect(win.locator('.studio__page')).toHaveCount(2);
 });

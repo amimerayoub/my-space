@@ -23,6 +23,7 @@ import { imageCacheBytes } from '@/studio/render/imagecache';
 import { textNaturalHeight } from '@/studio/render/textlayout';
 import { applyTextEdit, flattenRuns, styleRange } from '@/studio/model/text';
 import { Tour, TOUR_FLAG } from '@/studio/ui/Tour';
+import { Icon } from '@/studio/ui/icons';
 import type { View } from '@/studio/render/renderer';
 import '@/studio/studio.css';
 
@@ -570,35 +571,35 @@ export default function EmuStudioApp({ props }: AppProps) {
         </div>
         <div className="studio__tools">
           <button type="button" className="studio__btn" onClick={addText} title={t('studio.addtext')}>T</button>
-          <button type="button" className="studio__btn" onClick={() => addShape('rect')} title={t('studio.addshape')}>▢</button>
-          <button type="button" className="studio__btn" onClick={() => addShape('ellipse')} title={t('studio.addellipse')}>◯</button>
-          <button type="button" className="studio__btn" onClick={() => fileRef.current?.click()} title={t('studio.addimage')}>▣</button>
+          <button type="button" className="studio__btn" onClick={() => addShape('rect')} title={t('studio.addshape')}><Icon n="rect" /></button>
+          <button type="button" className="studio__btn" onClick={() => addShape('ellipse')} title={t('studio.addellipse')}><Icon n="circle" /></button>
+          <button type="button" className="studio__btn" onClick={() => fileRef.current?.click()} title={t('studio.addimage')}><Icon n="image" /></button>
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files && void addImage(e.target.files)} />
           <select className="studio__sel" value="" aria-label={t('studio.shapes')} onChange={(e) => { const v = e.target.value as '' | 'triangle'; if (v) { addShape(v); e.target.selectedIndex = 0; } }}>
-            <option value="">◇+</option>
+            <option value="">{t('studio.shapes')}</option>
             {(['triangle', 'diamond', 'star', 'polygon', 'heart', 'line', 'arrow'] as const).map((sp) => <option key={sp} value={sp}>{sp}</option>)}
           </select>
           <span className="studio__sep" />
           <select className="studio__sel" value="" aria-label={t('studio.templates')} onChange={(e) => { const v = e.target.value; if (v) { newTab(docFromTemplate(v, t(`studio.tpl.${v}`))); e.target.selectedIndex = 0; } }}>
-            <option value="">▤</option>
+            <option value="">{t('studio.templates')}</option>
             {TEMPLATES.map((tp) => <option key={tp.id} value={tp.id}>{tp.name}</option>)}
           </select>
           <span className="studio__sep" />
-          <button type="button" className={`studio__btn ${snap ? 'is-on' : ''}`} onClick={() => setSnap((s) => !s)} aria-label={t('studio.snap')} aria-pressed={snap}>🧲</button>
-          <button type="button" className={`studio__btn ${rulers ? 'is-on' : ''}`} onClick={() => setRulers((s) => !s)} aria-label={t('studio.rulers')} aria-pressed={rulers}>▦</button>
-          <button type="button" className={`studio__btn ${panel ? 'is-on' : ''}`} onClick={() => setPanel((s) => !s)} aria-label={t('studio.panel')} aria-pressed={panel}>◧</button>
+          <button type="button" className={`studio__btn ${snap ? 'is-on' : ''}`} onClick={() => setSnap((s) => !s)} aria-label={t('studio.snap')} aria-pressed={snap}><Icon n="magnet" /></button>
+          <button type="button" className={`studio__btn ${rulers ? 'is-on' : ''}`} onClick={() => setRulers((s) => !s)} aria-label={t('studio.rulers')} aria-pressed={rulers}><Icon n="ruler" /></button>
+          <button type="button" className={`studio__btn ${panel ? 'is-on' : ''}`} onClick={() => setPanel((s) => !s)} aria-label={t('studio.panel')} aria-pressed={panel}><Icon n="panel" /></button>
           <span className="studio__sep" />
-          <button type="button" className="studio__btn" onClick={undo} disabled={!cur.history.canUndo} aria-label={t('studio.undo')}>↶</button>
-          <button type="button" className="studio__btn" onClick={redo} disabled={!cur.history.canRedo} aria-label={t('studio.redo')}>↷</button>
+          <button type="button" className="studio__btn" onClick={undo} disabled={!cur.history.canUndo} aria-label={t('studio.undo')}><Icon n="undo" /></button>
+          <button type="button" className="studio__btn" onClick={redo} disabled={!cur.history.canRedo} aria-label={t('studio.redo')}><Icon n="redo" /></button>
           <span className="studio__sep" />
-          <button type="button" className="studio__btn" onClick={() => { const r = wrapRef.current?.getBoundingClientRect(); if (r) setView(fitView(tab.doc, { w: r.width, h: r.height })); }} aria-label={t('studio.fit')}>⤢</button>
+          <button type="button" className="studio__btn" onClick={() => { const r = wrapRef.current?.getBoundingClientRect(); if (r) setView(fitView(tab.doc, { w: r.width, h: r.height })); }} aria-label={t('studio.fit')}><Icon n="fit" /></button>
           <span className="studio__zoom">{Math.round(view.scale * 100)}%</span>
           <span className="studio__sep" />
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => setPngOpen(true)} aria-label={t('studio.export')}>PNG</button>
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => { setPdfErr(''); setPdfOpen(true); }} disabled={busy} aria-label={t('studio.exportpdf')}>{busy ? '…' : 'PDF'}</button>
           <button type="button" className="studio__btn" onClick={() => void doExportSvg()} disabled={busy} aria-label={t('studio.exportsvg')}>SVG</button>
-          <button type="button" className="studio__btn" onClick={() => void doSaveToFiles()} aria-label={t('studio.saveto')} title={t('studio.saveto')}>⛁</button>
-          <button type="button" className="studio__btn" disabled aria-label={t('studio.collab')} title={t('studio.collab.soon')}>⇄</button>
+          <button type="button" className="studio__btn" onClick={() => void doSaveToFiles()} aria-label={t('studio.saveto')} title={t('studio.saveto')}><Icon n="save" /></button>
+          <button type="button" className="studio__btn" disabled aria-label={t('studio.collab')} title={t('studio.collab.soon')}><Icon n="collab" /></button>
         </div>
       </header>
 
@@ -764,8 +765,8 @@ export default function EmuStudioApp({ props }: AppProps) {
           ))}
           <button type="button" className="studio__page-add" onClick={addPage} aria-label={t('studio.addpage')}>+</button>
           <button type="button" onClick={dupPage}>{t('studio.duppage')}</button>
-          <button type="button" onClick={() => shiftPage(-1)}>◀</button>
-          <button type="button" onClick={() => shiftPage(1)}>▶</button>
+          <button type="button" onClick={() => shiftPage(-1)} aria-label={t('studio.pageleft')}><Icon n="chevL" /></button>
+          <button type="button" onClick={() => shiftPage(1)} aria-label={t('studio.pageright')}><Icon n="chevR" /></button>
         </div>
         <span className="studio__save" data-testid="studio-save">{cur.saved >= tab.doc.meta.modified ? t('studio.saved') : t('studio.saving')}</span>
         <span className="studio__mem">{(imageCacheBytes() / 1048576).toFixed(0)} MB</span>

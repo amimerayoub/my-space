@@ -360,5 +360,23 @@ grab on the rotate knob).
   the regex twice -> keys landed inside the ar dict). 'studio.addtext' is a
   safe per-dict anchor.
 
+PHASE 13 LIVE (UI hygiene, user-requested): zero emoji/glyph buttons in
+Studio. src/studio/ui/icons.tsx = 34 inline 16px stroke SVGs on currentColor
+(rect circle image template magnet ruler panel undo redo fit save collab
+chevL/R lock eye eyeOff align6 distH/V text-align4 vAlign3 flipX/Y grad).
+Replaced every tofu-prone codepoint (U+2000+): toolbar, page strip (now
+aria-label'd Left/Right page), panel rows; z-order labels '-1'/'+1'; font
+option star -> ' +'; gradient swatch label '2'. Em dashes gone from template
+copy and comments. Interface fixes found while screenshotting: selects were
+truncated (max-width 74 -> auto/118), .p-num label glued to input (gap 2->6),
+blend select had no visible label, and the PHONE SHEET was translucent glass
+so canvas content bled through its text (94% color-mix + 14px blur).
+- Glyph buttons are a rendering lottery across OS fonts - never use
+  U+2000+ codepoints as UI icons; inline SVG is 4 bytes/icon on average.
+- elementFromPoint + computed z-index beats staring at a screenshot: the
+  'overlay above sheet' was translucency, not stacking.
+- Probe tip: phones show ONE window - the OS Get Started window must be
+  skipped before emu-studio becomes visible.
+
 NEXT: PPTX only with a fixture-validated writer, snap-feedback line while
 dragging guides, undo-label surface in UI, font subsetting for SVG embeds.

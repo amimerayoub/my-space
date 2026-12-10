@@ -1,5 +1,5 @@
 /* emu Studio shell. Tokens only; no hard-coded colors beyond the canvas
-   sheet white (that IS the paper). Blur stays off — the editor is a work
+   sheet white (that IS the paper). Blur stays off - the editor is a work
    surface, not a showcase. */
 
 .studio {
@@ -251,7 +251,8 @@
 
 .studio__sel {
   height: 26px;
-  max-width: 74px;
+  width: auto;
+  max-width: 118px;
   background: transparent;
   color: inherit;
   border: 1px solid var(--border);
@@ -338,7 +339,7 @@
 .p-num {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   flex: 1 1 44%;
   min-width: 0;
 }
@@ -509,6 +510,8 @@
     border-radius: 10px 10px 0 0;
     box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.5);
     padding-block-end: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    backdrop-filter: blur(14px);
   }
   .studio__sel {
     max-width: 60px;
@@ -643,4 +646,15 @@
   background: var(--primary, #00e5ff);
   color: var(--primary-foreground, #00232a);
   border-color: transparent;
+}
+
+/* icon buttons: glyphs replaced with inline SVG (phase 13) */
+.studio__btn svg,
+.p-btn svg {
+  display: block;
+}
+
+.p-lbl {
+  color: var(--color-text-tertiary);
+  font-size: var(--text-xs, 12px);
 }
