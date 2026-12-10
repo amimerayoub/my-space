@@ -266,9 +266,9 @@ export function Panel(q: PanelProps) {
           </select>
         </Row>
         <Row>
-          <button type="button" className={`p-btn ${r.italic ? 'is-on' : ''}`} onClick={() => editRun(l, { italic: !r.italic }, 'italic')}><i>I</i></button>
-          <button type="button" className={`p-btn ${r.underline ? 'is-on' : ''}`} onClick={() => editRun(l, { underline: !!r.underline }, 'underline')}><u>U</u></button>
-          <button type="button" className={`p-btn ${r.strike ? 'is-on' : ''}`} onClick={() => editRun(l, { strike: !!r.strike }, 'strike')}><s>S</s></button>
+          <button type="button" className={`p-btn ${r.italic ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { italic: !r.italic }, 'italic')}><i>I</i></button>
+          <button type="button" className={`p-btn ${r.underline ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { underline: !!r.underline }, 'underline')}><u>U</u></button>
+          <button type="button" className={`p-btn ${r.strike ? 'is-on' : ''}`} onMouseDown={(e) => e.preventDefault()} onClick={() => editRun(l, { strike: !!r.strike }, 'strike')}><s>S</s></button>
           {([['left', '⯇'], ['center', '☰'], ['right', '⯈'], ['justify', '≡']] as const).map(([a, gl]) => (
             <button key={a} type="button" className={`p-btn ${l.align === a ? 'is-on' : ''}`} onClick={() => q.commitLayer(l.id, { align: a }, 'align')} aria-label={a}>{gl}</button>
           ))}

@@ -325,5 +325,24 @@ keeps l+r == the earlier inset sum.
 - 'kv:studio.doc.' IDB-range literal: ￿ through heredoc became the raw
   char ￿ (harmless but confusing) - write such keys in one place.
 
-NEXT: multi-run paragraphs, PPTX only with a fixture-validated writer,
-onboarding tour, crop handle cursors, snap-feedback while dragging guides.
+PHASE 11 LIVE: multi-run text. model/text.ts = pure run math (isolateRange,
+styleRange split+merge, flattenRuns, applyTextEdit with prefix/suffix diffing
+from the overlay textarea). textlayout computeLayout + renderer.drawText +
+svg exporter are run-aware: lines are Frag lists painted piecewise per run,
+measurements per-run-style so mixed sizes wrap honestly; headless measure
+fallback parses px out of the font string (~0.5em/char). Panel B/I/U/color
+route through commitRun which NOW checks the live textarea selection: select
+words mid-edit -> only that span gets the style; the whole edit session is
+ONE undo step (beginGesture on focus / end on blur+escape) and auto-grows the
+box to textNaturalHeight on exit. mousedown preventDefault on style buttons
+so clicking them cannot blur the editor. +2 unit +1 e2e (190/154 listed).
+- GATE TRAP: `tsc --noEmit -p .` PASSED while `npm run build` (tsc -b,
+  project refs) had 5 errors - a crashed python patch had left imports out.
+  ALWAYS gate with npm run build, never bare tsc -p .
+- reuseExistingServer:true locally means a FAILED build silently serves the
+  STALE preview bundle - failing tests with unchanged behavior = build first.
+- Assert your python replace targets BEFORE writing; a mid-script raise
+  leaves partial files behind.
+
+NEXT: PPTX only with a fixture-validated writer, onboarding tour, crop
+

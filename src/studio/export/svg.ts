@@ -135,24 +135,31 @@ async function layerMarkup(l: Layer, doc: Doc, defs: string[], blobUrl: (hash: s
   }
   const t = l as TextLayer;
   const lay = layoutText(t, t.w);
-  const r = t.runs[0];
-  if (!r) return '';
-  const fam = fontFamilyStack(r.font);
+  const base = t.runs[0];
+  if (!base) return '';
   const anchor = t.align === 'center' ? 'middle' : t.align === 'right' ? 'end' : lay.dir === 'rtl' ? 'end' : 'start';
   const lineH = lay.lineH * lay.scale;
-  const size = Math.max(4, r.size * lay.scale);
-  let y = t.vAlign === 'middle' ? (t.h - lay.lines.length * lineH) / 2 + size * 0.85 : t.vAlign === 'bottom' ? t.h - lay.lines.length * lineH + size * 0.85 : size * 0.85;
+  let y = t.vAlign === 'middle' ? (t.h - lay.lines.length * lineH) / 2 + Math.max(4, base.size * lay.scale) * 0.85 : t.vAlign === 'bottom' ? t.h - lay.lines.length * lineH + Math.max(4, base.size * lay.scale) * 0.85 : Math.max(4, base.size * lay.scale) * 0.85;
   const spans: string[] = [];
   const hl = t.fx.find((f) => f.k === 'highlight');
+  const ol = t.fx.find((f) => f.k === 'outline');
   for (const line of lay.lines) {
-    const x = t.align === 'center' ? t.w / 2 : t.align === 'right' || lay.dir === 'rtl' ? t.w : 0;
-    const ls = t.ls ? ` letter-spacing="${t.ls}"` : '';
-    if (hl && hl.k === 'highlight') {
-      spans.push(`<rect x="${anchor === 'end' ? x - line.w * lay.scale : anchor === 'middle' ? x - (line.w * lay.scale) / 2 : x}" y="${(y - size * 0.9).toFixed(1)}" width="${(line.w * lay.scale).toFixed(1)}" height="${(size * 1.15).toFixed(1)}" fill="${esc(hl.c)}"/>`);
+    const lw = line.w * lay.scale;
+    let x = t.align === 'center' ? (t.w - lw) / 2 : t.align === 'right' || lay.dir === 'rtl' ? t.w - lw : 0;
+    let fx = x;
+    for (const fr of line.frags) {
+      const r = t.runs[fr.run] ?? base;
+      const size = Math.max(4, r.size * lay.scale);
+      const fw = fr.w * lay.scale;
+      const ls = t.ls ? ` letter-spacing="${t.ls}"` : '';
+      if (hl && hl.k === 'highlight') spans.push(`<rect x="${fx.toFixed(1)}" y="${(y - size * 0.9).toFixed(1)}" width="${fw.toFixed(1)}" height="${(size * 1.15).toFixed(1)}" fill="${esc(hl.c)}"/>`);
+      const anchorHere = anchor === 'middle' || anchor === 'end' ? 'start' : 'start'; // we position per-fragment ourselves
+      void anchorHere;
+      spans.push(
+        `<text x="${fx.toFixed(1)}" y="${y.toFixed(1)}" font-family="${esc(fontFamilyStack(r.font))}" font-size="${size}" font-weight="${r.weight}"${r.italic ? ' font-style="italic"' : ''} fill="${esc(r.color)}" text-anchor="start" direction="${lay.dir}"${ls}${ol && ol.k === 'outline' ? ` stroke="${esc(ol.c)}" stroke-width="${ol.w}" paint-order="stroke"` : ''}>${esc(fr.text)}</text>`,
+      );
+      fx += fw;
     }
-    spans.push(
-      `<text x="${x}" y="${y.toFixed(1)}" font-family="${esc(fam)}" font-size="${size}" font-weight="${r.weight}"${r.italic ? ' font-style="italic"' : ''} fill="${esc(r.color)}" text-anchor="${anchor}" direction="${lay.dir}"${ls}${t.fx.some((f) => f.k === 'outline') ? ` stroke="${esc((t.fx.find((f) => f.k === 'outline') as { c: string }).c)}" stroke-width="2" paint-order="stroke"` : ''}>${esc(line.text)}</text>`,
-    );
     y += lineH;
   }
   return `${open}${spans.join('')}</g>`;

@@ -59,6 +59,55 @@ test('add text, edit it through the overlay, undo it away', async ({ page }) => 
   await expect(win.locator('[data-testid="studio-canvas"]')).toBeVisible();
 });
 
+test('selecting a range while editing styles only that run', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add text').click();
+  const c = (await win.locator('[data-testid="studio-canvas"] canvas').boundingBox())!;
+  await page.mouse.dblclick(c.x + c.width / 2, c.y + c.height * 0.33);
+  const ta = win.locator('[data-testid="studio-tedit"]');
+  await expect(ta).toBeVisible();
+  await ta.fill('Hello brave world');
+  await page.evaluate(() => (document.querySelector('.studio__tedit') as HTMLTextAreaElement).setSelectionRange(6, 11));
+  await win.locator('[data-testid="studio-panel"]').getByRole('button').filter({ hasText: /^I$/ }).click();
+  await page.keyboard.press('Escape');
+  const styled = await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          () =>
+            new Promise<{ n: number; italic: boolean[]; text: string } | null>((resolve) => {
+              const o = indexedDB.open('emu', 3);
+              o.onsuccess = () => {
+                const rq = o.result
+                  .transaction('state', 'readonly')
+                  .objectStore('state')
+                  .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+                rq.onsuccess = () => {
+                  const c = rq.result as IDBCursorWithValue | null;
+                  if (!c) return resolve(null);
+                  for (const l of (c.value as { pages: { layers: { type: string; runs?: { text: string; italic: boolean }[] }[] }[] }).pages[0]!.layers)
+                    if (l.type === 'text' && l.runs && l.runs.length > 1)
+                      return resolve({ n: l.runs.length, italic: l.runs.map((r) => r.italic), text: l.runs.map((r) => r.text).join('') });
+                  return resolve(null);
+                };
+              };
+              o.onerror = () => resolve(null);
+            }),
+        ),
+      { timeout: 10_000 },
+    )
+    .not.toBeNull();
+  if (styled) {
+    expect(styled.text).toBe('Hello brave world');
+    expect(styled.italic).toContain(true);
+    expect(styled.italic.filter(Boolean)).toHaveLength(1); // ONLY 'brave' got the style
+  }
+});
+
 test('dragging a shape selects and moves it; marquee selects empty space', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());

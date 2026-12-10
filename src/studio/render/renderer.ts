@@ -154,57 +154,60 @@ function applyEffects(ctx: CanvasRenderingContext2D, l: Layer, full: boolean): v
 }
 
 function drawText(ctx: CanvasRenderingContext2D, l: TextLayer, lay: TextLayout, full: boolean): void {
-  const r = l.runs[0];
-  if (!r) return;
+  if (!l.runs.length) return;
   ctx.direction = lay.dir;
-  ctx.font = fontOf(l, Math.max(4, r.size * lay.scale));
   ctx.textBaseline = 'alphabetic';
-  const size = Math.max(4, r.size * lay.scale);
+  const base = l.runs[0]!;
+  const baseSize = Math.max(4, base.size * lay.scale);
   const lineH = lay.lineH * lay.scale;
   const totalH = lay.lines.length * lineH;
-  let y = l.vAlign === 'middle' ? (l.h - totalH) / 2 + size * 0.85 : l.vAlign === 'bottom' ? l.h - totalH + size * 0.85 : size * 0.85;
-  ctx.textAlign = l.align === 'justify' ? 'left' : l.align;
+  let y = l.vAlign === 'middle' ? (l.h - totalH) / 2 + baseSize * 0.85 : l.vAlign === 'bottom' ? l.h - totalH + baseSize * 0.85 : baseSize * 0.85;
+  const align = l.align === 'justify' ? 'left' : l.align;
+  ctx.textAlign = 'left';
+  const hl = l.fx.find((f) => f.k === 'highlight');
+  const ol = l.fx.find((f) => f.k === 'outline');
   for (const line of lay.lines) {
-    let x = 0;
     const lw = line.w * lay.scale;
-    if (l.align === 'center') x = l.w / 2;
-    else if (l.align === 'right') x = l.w;
-    else if (lay.dir === 'rtl') x = l.w; // rtl left-align anchors at the right edge
-    const hl = l.fx.find((f) => f.k === 'highlight');
-    if (hl && hl.k === 'highlight') {
-      ctx.save();
-      ctx.fillStyle = hl.c;
-      const bx = ctx.textAlign === 'right' ? x - lw : ctx.textAlign === 'center' ? x - lw / 2 : x;
-      ctx.fillRect(bx - hl.pad, y - size * 0.9, lw + hl.pad * 2, size * 1.15);
-      ctx.restore();
-    }
-    if (r.grad && full) {
-      const g = ctx.createLinearGradient(0, y - size, l.w, y + size);
-      g.addColorStop(0, r.grad.s[0] ?? r.color);
-      g.addColorStop(1, r.grad.s[1] ?? r.color);
-      ctx.fillStyle = g;
-    } else ctx.fillStyle = r.color;
-    ctx.fillText(line.text, x, y);
-    if (r.underline || r.strike) {
-      ctx.strokeStyle = r.color;
-      ctx.lineWidth = Math.max(1, size / 14);
-      const bx = ctx.textAlign === 'right' ? x - lw : ctx.textAlign === 'center' ? x - lw / 2 : x;
-      ctx.beginPath();
-      if (r.underline) {
-        ctx.moveTo(bx, y + size * 0.18);
-        ctx.lineTo(bx + lw, y + size * 0.18);
+    let x = align === 'center' ? (l.w - lw) / 2 : align === 'right' ? l.w - lw : lay.dir === 'rtl' ? l.w - lw : 0;
+    for (const fr of line.frags) {
+      const r = l.runs[fr.run] ?? base;
+      const size = Math.max(4, r.size * lay.scale);
+      const fw = fr.w * lay.scale;
+      ctx.font = fontOf(l, size, fr.run);
+      if (hl && hl.k === 'highlight') {
+        ctx.save();
+        ctx.fillStyle = hl.c;
+        ctx.fillRect(x - hl.pad, y - size * 0.9, fw + hl.pad * 2, size * 1.15);
+        ctx.restore();
       }
-      if (r.strike) {
-        ctx.moveTo(bx, y - size * 0.3);
-        ctx.lineTo(bx + lw, y - size * 0.3);
+      if (r.grad && full) {
+        const g = ctx.createLinearGradient(x, y - size, x + fw, y + size);
+        g.addColorStop(0, r.grad.s[0] ?? r.color);
+        g.addColorStop(1, r.grad.s[1] ?? r.color);
+        ctx.fillStyle = g;
+      } else ctx.fillStyle = r.color;
+      if (ol && ol.k === 'outline' && full) {
+        ctx.strokeStyle = ol.c;
+        ctx.lineWidth = ol.w;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(fr.text, x, y);
       }
-      ctx.stroke();
-    }
-    const ol = l.fx.find((f) => f.k === 'outline');
-    if (ol && ol.k === 'outline' && full) {
-      ctx.strokeStyle = ol.c;
-      ctx.lineWidth = ol.w;
-      ctx.strokeText(line.text, x, y);
+      ctx.fillText(fr.text, x, y);
+      if (r.underline || r.strike) {
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = Math.max(1, size / 14);
+        ctx.beginPath();
+        if (r.underline) {
+          ctx.moveTo(x, y + size * 0.18);
+          ctx.lineTo(x + fw, y + size * 0.18);
+        }
+        if (r.strike) {
+          ctx.moveTo(x, y - size * 0.3);
+          ctx.lineTo(x + fw, y - size * 0.3);
+        }
+        ctx.stroke();
+      }
+      x += fw;
     }
     y += lineH;
   }

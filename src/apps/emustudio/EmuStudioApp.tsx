@@ -21,6 +21,7 @@ import { putAsset } from '@/studio/model/assets';
 import { decodeFile } from '@/image/engine/decode';
 import { imageCacheBytes } from '@/studio/render/imagecache';
 import { textNaturalHeight } from '@/studio/render/textlayout';
+import { applyTextEdit, flattenRuns, styleRange } from '@/studio/model/text';
 import type { View } from '@/studio/render/renderer';
 import '@/studio/studio.css';
 
@@ -296,6 +297,12 @@ export default function EmuStudioApp({ props }: AppProps) {
   const commitFx = (id: string, fx: import('@/studio/model/types').Effect[], label: string) => commitLayer(id, { fx } as Partial<Layer>, label);
   const commitRun = (id: string, patch: Partial<import('@/studio/model/types').TextRun>, label: string) => {
     if (!page) return;
+    // phase 11: while the overlay has a live selection, style ONLY that range
+    const sel = getEditSelection();
+    if (sel && sel.id === id) {
+      commitStyled(id, sel.start, sel.end, patch, label);
+      return;
+    }
     setDoc(
       (d) =>
         mapPage(d, page.id, (p) => ({
@@ -465,28 +472,70 @@ export default function EmuStudioApp({ props }: AppProps) {
 
   /* ------------------------------- text edit ------------------------------ */
 
-  const commitText = (text: string) => {
-    if (!tab || !page || !editing) return;
-    setDoc((d) => ({
-      ...d,
-      pages: d.pages.map((pg) =>
-        pg.id === page.id
-          ? {
-              ...pg,
-              layers: pg.layers.map((l) => {
-                if (l.id !== editing.id || l.type !== 'text') return l;
-                const next = { ...l, runs: [{ ...l.runs[0]!, text }] } as TextLayer;
-                // grow the box so pasted/typed paragraphs never clip (auto-fit boxes opt out)
-                if (!next.autoFit) {
-                  const need = textNaturalHeight(next) + 8;
-                  if (need > next.h) next.h = Math.round(need);
-                }
-                return next as Layer;
-              }),
-            }
-          : pg,
-      ),
-    }), 'edit text');
+  /* Overlay edits the FLATTENED run text. Each change is diffed against the
+     previous string (common prefix/suffix) so typed characters replace
+     exactly the touched range and untouched runs keep their styles. The whole
+     editing session is ONE undo step (begin on focus, end on blur). */
+  const taRef = useRef<HTMLTextAreaElement>(null);
+  const prevText = useRef('');
+
+  const editRuns = (runs: import('@/studio/model/types').TextLayer['runs']): void => {
+    if (!page || !editing) return;
+    patchLive((d) =>
+      mapPage(d, page.id, (pg) => ({ ...pg, layers: pg.layers.map((l) => (l.id === editing.id && l.type === 'text' ? ({ ...l, runs } as Layer) : l)) })),
+    );
+  };
+
+  const onOverlayChange = (raw: string): void => {
+    if (!editing) return;
+    const prev = prevText.current;
+    let a = 0;
+    while (a < prev.length && a < raw.length && prev[a] === raw[a]) a++;
+    let b = 0;
+    while (b < prev.length - a && b < raw.length - a && prev[prev.length - 1 - b] === raw[raw.length - 1 - b]) b++;
+    const runs = applyTextEdit(editing.runs, a, prev.length - b, raw.slice(a, raw.length - b));
+    prevText.current = raw;
+    setEditing({ ...editing, runs });
+    editRuns(runs);
+  };
+
+  const beginTextEdit = (l: TextLayer): void => {
+    beginGesture('edit text');
+    prevText.current = flattenRuns(l.runs);
+    setEditing(l);
+  };
+
+  const endTextEdit = (): void => {
+    const id = editing?.id;
+    setEditing(null);
+    endGesture();
+    if (id && page) {
+      const cur = tabsRef.current.find((x) => x.id === active);
+      const l = cur?.doc.pages.find((pg) => pg.id === page.id)?.layers.find((x) => x.id === id);
+      if (l && l.type === 'text' && !l.autoFit) {
+        const need = textNaturalHeight(l) + 8;
+        if (need > l.h) setDoc((d) => mapPage(d, page!.id, (pg) => ({ ...pg, layers: pg.layers.map((x) => (x.id === id ? ({ ...x, h: Math.round(need) } as Layer) : x)) })));
+      }
+    }
+  };
+
+  /* selection-scoped styling for the panel's B/I/U/color while editing */
+  const getEditSelection = (): { id: string; start: number; end: number } | null => {
+    if (!editing) return null;
+    const ta = taRef.current;
+    if (!ta || ta.selectionStart == null || ta.selectionStart >= ta.selectionEnd) return null;
+    return { id: editing.id, start: ta.selectionStart, end: ta.selectionEnd };
+  };
+  const commitStyled = (id: string, start: number, end: number, patch: Partial<import('@/studio/model/types').TextRun>, label: string): void => {
+    if (!page) return;
+    setDoc(
+      (d) =>
+        mapPage(d, page.id, (pg) => ({
+          ...pg,
+          layers: pg.layers.map((l) => (l.id === id && l.type === 'text' ? ({ ...l, runs: styleRange(l.runs, start, end, patch) } as Layer) : l)),
+        })),
+      label,
+    );
   };
 
   const editBox = useMemo(() => {
@@ -556,7 +605,7 @@ export default function EmuStudioApp({ props }: AppProps) {
           patchLive={patchLive}
           beginGesture={beginGesture}
           endGesture={endGesture}
-          onTextEdit={(l) => setEditing(l)}
+          onTextEdit={(l) => beginTextEdit(l as TextLayer)}
           view={view}
           setView={setView}
           showGuides={showGuides}
@@ -570,22 +619,19 @@ export default function EmuStudioApp({ props }: AppProps) {
         />
         {editBox && editing && (
           <textarea
+            ref={taRef}
             className="studio__tedit"
             autoFocus
             style={{ left: editBox.left, top: editBox.top, width: editBox.width, height: editBox.height, fontSize: editBox.font, color: editBox.color, textAlign: editBox.align as never, lineHeight: editBox.lh, direction: editBox.dir as never }}
-            value={editing.runs[0]?.text ?? ''}
-            onChange={(e) => {
-              const text = e.target.value;
-              setEditing({ ...editing, runs: [{ ...editing.runs[0]!, text }] });
-              commitText(text);
-            }}
-            onBlur={() => setEditing(null)}
+            value={flattenRuns(editing.runs)}
+            onChange={(e) => onOverlayChange(e.target.value)}
+            onBlur={endTextEdit}
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 e.stopPropagation();
-                setEditing(null);
+                endTextEdit();
               }
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) setEditing(null);
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) endTextEdit();
             }}
             data-testid="studio-tedit"
           />

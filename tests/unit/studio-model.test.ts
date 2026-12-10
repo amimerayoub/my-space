@@ -145,7 +145,7 @@ describe('text layout', () => {
     expect(textDir(l)).toBe('rtl');
     const lay = layoutText(l, 200);
     expect(lay.dir).toBe('rtl');
-    expect(lay.lines.map((x) => x.text).join(' ')).toContain('مرحبا');
+    expect(lay.lines.flatMap((x) => x.frags.map((f) => f.text)).join(' ')).toContain('مرحبا');
   });
 });
 
@@ -269,5 +269,46 @@ describe('srcCrop', () => {
     expect(c.y).toBe(0); // clamped to 0
     expect(c.w).toBeGreaterThanOrEqual(1);
     expect(c.h).toBeGreaterThanOrEqual(1);
+  });
+});
+
+
+/* --------------------------- phase 11: multi-run --------------------------- */
+
+describe('multi-run text', () => {
+  it('styleRange splits, styles and merges runs back cleanly', async () => {
+    const { styleRange, mergeRuns, flattenRuns } = await import('@/studio/model/text');
+    const run = (text: string, over: object = {}): any => ({ text, font: 'inter', size: 20, weight: 400, italic: false, underline: false, strike: false, color: '#000', ...over });
+    let runs = [run('Hello brave world')];
+    runs = styleRange(runs, 6, 11, { weight: 800 });
+    expect(flattenRuns(runs)).toBe('Hello brave world');
+    expect(runs.length).toBe(3);
+    expect(runs[1]).toMatchObject({ text: 'brave', weight: 800 });
+    // styling the same span again with the same style must NOT grow the run list
+    runs = styleRange(runs, 6, 11, { weight: 800 });
+    expect(runs.length).toBe(3);
+    // styling a span that bridges a boundary re-splits correctly
+    runs = styleRange(runs, 9, 13, { color: '#f00' });
+    expect(flattenRuns(runs)).toBe('Hello brave world');
+    const red = runs.filter((r: any) => r.color === '#f00').map((r: any) => r.text).join('');
+    expect(red).toBe('ve w'); // absolute offsets 9..13 in 'Hello brave world'
+    expect(mergeRuns([run('ab', { size: 9 }), run('c', { size: 9 })])).toHaveLength(1);
+  });
+
+  it('layout measures and fragments per run style', async () => {
+    const { layoutText } = await import('@/studio/render/textlayout');
+    const { defaultText } = await import('@/studio/model/doc');
+    const l = defaultText({ id: 'x' });
+    l.runs = [
+      { text: 'thin ', font: 'inter', size: 20, weight: 400, italic: false, underline: false, strike: false, color: '#000' },
+      { text: 'HUGE', font: 'inter', size: 40, weight: 800, italic: false, underline: false, strike: false, color: '#00e5ff' },
+    ];
+    l.w = 400;
+    const lay = layoutText(l, 400);
+    expect(lay.dir).toBe('ltr');
+    const frags = lay.lines[0]!.frags;
+    expect(frags.length).toBe(2);
+    expect(frags.map((f) => f.text).join('')).toBe('thin HUGE');
+    expect(frags[1]!.w).toBeGreaterThan(frags[0]!.w); // 40px bold beats 20px regular in width
   });
 });
