@@ -41,7 +41,7 @@ type Mode =
   | { m: 'resize'; id: string; handle: HandleId; box0: Box; px: number; py: number }
   | { m: 'rotate'; id: string; cx: number; cy: number }
   | { m: 'gguide'; axis: 'h' | 'v'; idx: number }
-  | { m: 'crop'; id: string; edge: 'l' | 't' | 'r' | 'b'; c0: NonNullable<ImageLayer['crop']>; sx: number; sy: number; sw: number; sh: number }
+  | { m: 'crop'; id: string; edge: 'l' | 't' | 'r' | 'b' | 'in'; c0: NonNullable<ImageLayer['crop']>; sx: number; sy: number; sw: number; sh: number }
   | { m: 'marquee'; px: number; py: number; cur: Box; add: boolean };
 
 export function Editor(p: EditorProps) {
@@ -266,11 +266,12 @@ export function Editor(p: EditorProps) {
       const c = cropLayer.crop ?? { l: 0, t: 0, r: 0, b: 0 };
       const R = { x: S.x + c.l * S.w, y: S.y + c.t * S.h, w: S.w * (1 - c.l - c.r), h: S.h * (1 - c.t - c.b) };
       const tol = 9 / p.view.scale;
-      let edge: 'l' | 't' | 'r' | 'b' | null = null;
+      let edge: 'l' | 't' | 'r' | 'b' | 'in' | null = null;
       if (Math.abs(lp.x - R.x) < tol && lp.y > R.y - tol && lp.y < R.y + R.h + tol) edge = 'l';
       else if (Math.abs(lp.x - (R.x + R.w)) < tol && lp.y > R.y - tol && lp.y < R.y + R.h + tol) edge = 'r';
       else if (Math.abs(lp.y - R.y) < tol && lp.x > R.x - tol && lp.x < R.x + R.w + tol) edge = 't';
       else if (Math.abs(lp.y - (R.y + R.h)) < tol && lp.x > R.x - tol && lp.x < R.x + R.w + tol) edge = 'b';
+      else if (lp.x > R.x && lp.x < R.x + R.w && lp.y > R.y && lp.y < R.y + R.h) edge = 'in';
       if (edge) {
         p.beginGesture('crop');
         modeRef.current = { m: 'crop', id: cropLayer.id, edge, c0: c, sx: lp.x, sy: lp.y, sw: S.w, sh: S.h };
@@ -380,6 +381,19 @@ export function Editor(p: EditorProps) {
       const dyu = (cl.y - mode.sy) / mode.sh;
       const lim = (v: number) => Math.max(0, Math.min(0.9, v));
       const c = { ...mode.c0 };
+      if (mode.edge === 'in') {
+        // panning keeps the crop size: insets trade against each other
+        const spanX = mode.c0.l + mode.c0.r;
+        const spanY = mode.c0.t + mode.c0.b;
+        const nl = Math.max(0, Math.min(spanX, mode.c0.l + dxu));
+        const nt = Math.max(0, Math.min(spanY, mode.c0.t + dyu));
+        c.l = nl;
+        c.r = spanX - nl;
+        c.t = nt;
+        c.b = spanY - nt;
+        p.onCropChange?.(mode.id, c, false);
+        return;
+      }
       if (mode.edge === 'l') c.l = lim(mode.c0.l + dxu);
       if (mode.edge === 'r') c.r = lim(mode.c0.r - dxu);
       if (mode.edge === 't') c.t = lim(mode.c0.t + dyu);

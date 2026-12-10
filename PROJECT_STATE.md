@@ -313,6 +313,17 @@ and addImage never upscales - a 400x200 png stays 400x200, so test-fit math
 must use the native size. e2e computes the fit matrix from the live canvas
 box and lands the handle drag within a pixel.
 
+PHASE 10 LIVE: crop panning (drag INSIDE the crop rect trades l/r and t/b at
+constant crop size - insets are a viewport onto the source, not a resize) and
+the PNG export dialog (1x/2x/4x with the resulting pixel size shown, current
+page or all-pages ZIP moved into it; toolbar Z button retired). e2e now
+asserts PNG bytes read back the 4x dimensions from the IHDR and that pan
+keeps l+r == the earlier inset sum.
+- Heredoc-mangling strikes: python .replace() over multi-line TS spliced a
+  broken expect.poll arg list -> SyntaxError only surfaces at playwright
+  --list (tsc -p . cache said fine). Trust `playwright --list`, not probes.
+- 'kv:studio.doc.' IDB-range literal: ￿ through heredoc became the raw
+  char ￿ (harmless but confusing) - write such keys in one place.
+
 NEXT: multi-run paragraphs, PPTX only with a fixture-validated writer,
-onboarding tour, PNG scale selector, crop-inside-image pan (move source,
-not just insets).
+onboarding tour, crop handle cursors, snap-feedback while dragging guides.

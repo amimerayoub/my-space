@@ -126,12 +126,18 @@ test('exporting the page downloads a real PNG', async ({ page }) => {
   await booted(page);
   const win = await openStudio(page);
   await win.getByTitle('Add rectangle').click();
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), win.getByLabel('Export', { exact: true }).click()]);
+  await win.getByLabel('Export', { exact: true }).click();
+  await expect(win.locator('[data-testid="studio-pngmodal"]')).toBeVisible();
+  await win.getByRole('button', { name: '4×' }).click();
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), win.getByRole('button', { name: 'Current page' }).click()]);
   const stream = await dl.createReadStream();
   const chunks: Buffer[] = [];
   for await (const c of stream ?? []) chunks.push(c as Buffer);
   const buf = Buffer.concat(chunks);
   expect(buf.subarray(1, 4).toString('latin1')).toBe('PNG');
+  // 4x scale of the default 1240x1748 sheet
+  expect(buf.readUInt32BE(16)).toBe(4960);
+  expect(buf.readUInt32BE(20)).toBe(6992);
 });
 
 test('editing never touches the network', async ({ page }) => {
@@ -355,9 +361,10 @@ test('multi-page PNG zip carries every page', async ({ page }) => {
   await win.getByLabel('Templates').selectOption('slides');
   await win.getByLabel('Add page').click();
   await expect(win.getByText('Saved locally')).toBeVisible({ timeout: 5_000 });
+  await win.getByLabel('Export', { exact: true }).click();
   const [dl] = await Promise.all([
     page.waitForEvent('download', { timeout: 60_000 }),
-    win.getByLabel('Export all pages as PNG zip').click(),
+    win.getByRole('button', { name: 'All pages (ZIP)' }).click(),
   ]);
   const stream = await dl.createReadStream();
   const chunks: Buffer[] = [];
@@ -584,4 +591,37 @@ test('crop handles drag insets into the source', async ({ page }) => {
       { timeout: 10_000 },
     )
     .toBeGreaterThan(0.15);
+  // panning inside the crop rect trades insets without changing crop size
+  const inX = box.x + tx + (420 + 116) * scale;
+  await page.mouse.move(inX, midY);
+  await page.mouse.down();
+  await page.mouse.move(inX + 40, midY, { steps: 5 });
+  await page.mouse.up();
+  const traded = await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          () =>
+            new Promise<{ l: number; r: number } | null>((resolve) => {
+              const o = indexedDB.open('emu', 3);
+              o.onsuccess = () => {
+                const rq = o.result
+                  .transaction('state', 'readonly')
+                  .objectStore('state')
+                  .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+                rq.onsuccess = () => {
+                  const c = rq.result as IDBCursorWithValue | null;
+                  if (!c) return resolve(null);
+                  for (const l of (c.value as { pages: { layers: { type: string; crop?: { l: number; r: number } }[] }[] }).pages[0]!.layers)
+                    if (l.type === 'image' && l.crop && l.crop.l > 0.05) return resolve(l.crop);
+                  return resolve(null);
+                };
+              };
+              o.onerror = () => resolve(null);
+            }),
+        ),
+      { timeout: 10_000 },
+    )
+    .not.toBeNull();
+  if (traded) expect(traded.l + traded.r).toBeCloseTo(0.42, 1); // the crop WIDTH stayed put
 });

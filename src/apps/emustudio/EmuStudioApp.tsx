@@ -63,6 +63,8 @@ export default function EmuStudioApp({ props }: AppProps) {
   const [pdfDpi, setPdfDpi] = useState<'96' | '150' | 'doc'>('150');
   const [pdfErr, setPdfErr] = useState('');
   const [cropFor, setCropFor] = useState<string | null>(null);
+  const [pngOpen, setPngOpen] = useState(false);
+  const [pngScale, setPngScale] = useState<'1' | '2' | '4'>('2');
   const [pageId, setPageId] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const openRef = useRef(false);
@@ -345,11 +347,12 @@ export default function EmuStudioApp({ props }: AppProps) {
 
   const doExportAllPng = async () => {
     if (!tab) return;
+    setPngOpen(false);
     setBusy(true);
     try {
       const { paintPage, primeImages } = await import('@/studio/render/renderer');
       const { zipStream } = await import('@/image/engine/zip');
-      const scale = 2;
+      const scale = Number(pngScale);
       const entries = [];
       for (let i = 0; i < tab.doc.pages.length; i++) {
         const pg = tab.doc.pages[i]!;
@@ -534,12 +537,9 @@ export default function EmuStudioApp({ props }: AppProps) {
           <button type="button" className="studio__btn" onClick={() => { const r = wrapRef.current?.getBoundingClientRect(); if (r) setView(fitView(tab.doc, { w: r.width, h: r.height })); }} aria-label={t('studio.fit')}>⤢</button>
           <span className="studio__zoom">{Math.round(view.scale * 100)}%</span>
           <span className="studio__sep" />
-          <button type="button" className="studio__btn studio__btn--accent" onClick={() => void exportPng(tab, page.id, hooks.lowResource)} aria-label={t('studio.export')}>PNG</button>
+          <button type="button" className="studio__btn studio__btn--accent" onClick={() => setPngOpen(true)} aria-label={t('studio.export')}>PNG</button>
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => { setPdfErr(''); setPdfOpen(true); }} disabled={busy} aria-label={t('studio.exportpdf')}>{busy ? '…' : 'PDF'}</button>
           <button type="button" className="studio__btn" onClick={() => void doExportSvg()} disabled={busy} aria-label={t('studio.exportsvg')}>SVG</button>
-          {tab.doc.pages.length > 1 && (
-            <button type="button" className="studio__btn" onClick={() => void doExportAllPng()} disabled={busy} aria-label={t('studio.exportall')} title={t('studio.exportall')}>Z</button>
-          )}
           <button type="button" className="studio__btn" onClick={() => void doSaveToFiles()} aria-label={t('studio.saveto')} title={t('studio.saveto')}>⛁</button>
           <button type="button" className="studio__btn" disabled aria-label={t('studio.collab')} title={t('studio.collab.soon')}>⇄</button>
         </div>
@@ -628,6 +628,29 @@ export default function EmuStudioApp({ props }: AppProps) {
         />
       )}
       </div>
+
+      {pngOpen && tab && page && (
+        <div className="studio__modal" role="dialog" aria-label={t('studio.export')} data-testid="studio-pngmodal">
+          <div className="studio__modal-card">
+            <header>
+              <strong>{t('studio.png.title')}</strong>
+              <button type="button" className="studio__btn" onClick={() => setPngOpen(false)}>×</button>
+            </header>
+            <div className="p-row">
+              {(['1', '2', '4'] as const).map((k) => (
+                <button key={k} type="button" className={`p-btn ${pngScale === k ? 'is-on' : ''}`} onClick={() => setPngScale(k)}>{k}×</button>
+              ))}
+              <span className="p-hint">{Math.round(tab.doc.size.w * Number(pngScale))} × {Math.round(tab.doc.size.h * Number(pngScale))} px</span>
+            </div>
+            <div className="p-row">
+              <button type="button" className="studio__btn studio__btn--accent" onClick={() => { setPngOpen(false); void exportPng(tab, page.id, hooks.lowResource, Number(pngScale)); }}>{t('studio.png.cur')}</button>
+              {tab.doc.pages.length > 1 && (
+                <button type="button" className="studio__btn" onClick={() => void doExportAllPng()} disabled={busy}>{t('studio.png.all')}</button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
       {pdfOpen && tab && page && (
         <div className="studio__modal" role="dialog" aria-label={t('studio.exportpdf')} data-testid="studio-pdfmodal">
@@ -725,10 +748,9 @@ export default function EmuStudioApp({ props }: AppProps) {
 
 /* Minimal Phase 1 export: current page as PNG at 2x. The full export suite
    (PDF/PPTX/SVG/scales/page ranges) lands in phase 5. */
-async function exportPng(tab: Tab, pageId: string, low: boolean): Promise<void> {
+async function exportPng(tab: Tab, pageId: string, low: boolean, scale = 2): Promise<void> {
   const { paintPage } = await import('@/studio/render/renderer');
   const page = tab.doc.pages.find((p) => p.id === pageId)!;
-  const scale = 2;
   const c = document.createElement('canvas');
   c.width = tab.doc.size.w * scale;
   c.height = tab.doc.size.h * scale;
