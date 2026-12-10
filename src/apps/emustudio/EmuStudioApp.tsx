@@ -15,6 +15,8 @@ import type { Doc, Layer, TextLayer, Unit } from '@/studio/model/types';
 import { uid } from '@/studio/model/types';
 import { addLayer, createDoc, defaultImage, defaultShape, defaultText, duplicatePage, deletePage, insertPage, movePage, newPage, removeLayers } from '@/studio/model/doc';
 import { saveDoc, loadDoc, listDocs, pushVersion } from '@/studio/model/store';
+import { parseRanges } from '@/pdf/engine/ranges';
+import { printMm } from '@/studio/model/units';
 import { putAsset } from '@/studio/model/assets';
 import { decodeFile } from '@/image/engine/decode';
 import { imageCacheBytes } from '@/studio/render/imagecache';
@@ -54,6 +56,11 @@ export default function EmuStudioApp({ props }: AppProps) {
   const [unit, setUnit] = useState<Unit>('px');
   const [busy, setBusy] = useState(false);
   const [tplOpen, setTplOpen] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [pdfScope, setPdfScope] = useState<'all' | 'cur' | 'custom'>('all');
+  const [pdfRange, setPdfRange] = useState('');
+  const [pdfDpi, setPdfDpi] = useState<'96' | '150' | 'doc'>('150');
+  const [pdfErr, setPdfErr] = useState('');
   const [pageId, setPageId] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const openRef = useRef(false);
@@ -381,10 +388,21 @@ export default function EmuStudioApp({ props }: AppProps) {
 
   const doExportPdf = async () => {
     if (!tab) return;
+    let pages: number[] | undefined;
+    if (pdfScope === 'cur') pages = [tab.doc.pages.findIndex((x) => x.id === page?.id) + 1];
+    else if (pdfScope === 'custom') {
+      const r = parseRanges(pdfRange, tab.doc.pages.length);
+      if (!r.ok) {
+        setPdfErr(r.error ?? '?');
+        return;
+      }
+      pages = [...new Set(r.ranges.flatMap((x) => Array.from({ length: x.to - x.from + 1 }, (_, i) => x.from + i)))];
+    }
+    setPdfOpen(false);
     setBusy(true);
     try {
       const { exportPdf: topdf } = await import('@/studio/export/pdf');
-      const blob = await topdf(tab.doc, { lowResource: hooks.lowResource });
+      const blob = await topdf(tab.doc, { lowResource: hooks.lowResource, pages, dpi: pdfDpi === 'doc' ? tab.doc.size.dpi : Number(pdfDpi) });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `${tab.doc.name.replace(/[^\w-]+/g, '_')}.pdf`;
@@ -497,7 +515,7 @@ export default function EmuStudioApp({ props }: AppProps) {
           <span className="studio__zoom">{Math.round(view.scale * 100)}%</span>
           <span className="studio__sep" />
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => void exportPng(tab, page.id, hooks.lowResource)} aria-label={t('studio.export')}>PNG</button>
-          <button type="button" className="studio__btn studio__btn--accent" onClick={() => void doExportPdf()} disabled={busy} aria-label={t('studio.exportpdf')}>{busy ? '…' : 'PDF'}</button>
+          <button type="button" className="studio__btn studio__btn--accent" onClick={() => { setPdfErr(''); setPdfOpen(true); }} disabled={busy} aria-label={t('studio.exportpdf')}>{busy ? '…' : 'PDF'}</button>
           <button type="button" className="studio__btn" onClick={() => void doExportSvg()} disabled={busy} aria-label={t('studio.exportsvg')}>SVG</button>
           {tab.doc.pages.length > 1 && (
             <button type="button" className="studio__btn" onClick={() => void doExportAllPng()} disabled={busy} aria-label={t('studio.exportall')} title={t('studio.exportall')}>Z</button>
@@ -582,6 +600,35 @@ export default function EmuStudioApp({ props }: AppProps) {
         />
       )}
       </div>
+
+      {pdfOpen && tab && page && (
+        <div className="studio__modal" role="dialog" aria-label={t('studio.exportpdf')} data-testid="studio-pdfmodal">
+          <div className="studio__modal-card">
+            <header>
+              <strong>{t('studio.pdf.title')}</strong>
+              <button type="button" className="studio__btn" onClick={() => setPdfOpen(false)}>×</button>
+            </header>
+            <label className="p-check"><input type="radio" name="pdfscope" checked={pdfScope === 'all'} onChange={() => setPdfScope('all')} /> {t('studio.pdf.all')} ({tab.doc.pages.length})</label>
+            <label className="p-check"><input type="radio" name="pdfscope" checked={pdfScope === 'cur'} onChange={() => setPdfScope('cur')} /> {t('studio.pdf.cur')}</label>
+            <label className="p-check"><input type="radio" name="pdfscope" checked={pdfScope === 'custom'} onChange={() => setPdfScope('custom')} /> {t('studio.pdf.custom')}</label>
+            {pdfScope === 'custom' && (
+              <input className="p-hex" value={pdfRange} placeholder="1-3, 5" aria-label={t('studio.pdf.rangelabel')} onChange={(e) => { setPdfRange(e.target.value); setPdfErr(''); }} />
+            )}
+            <div className="p-row">
+              <select value={pdfDpi} onChange={(e) => setPdfDpi(e.target.value as typeof pdfDpi)} aria-label={t('studio.pdf.dpi')}>
+                <option value="96">96 {t('studio.pdf.dpi')}</option>
+                <option value="150">150 {t('studio.pdf.dpi')}</option>
+                <option value="doc">{tab.doc.size.dpi} ({t('studio.pdf.print')})</option>
+              </select>
+              <span className="p-hint">{Math.round(printMm(tab.doc.size).w)} × {Math.round(printMm(tab.doc.size).h)} mm</span>
+            </div>
+            {pdfErr && <p className="p-hint" style={{ color: 'var(--destructive)' }}>{pdfErr}</p>}
+            <div className="p-row">
+              <button type="button" className="studio__btn studio__btn--accent" onClick={() => void doExportPdf()}>{t('studio.pdf.go')}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {tplOpen && (
         <div className="studio__modal" role="dialog" aria-label={t('studio.templates')} data-testid="studio-tplmodal">

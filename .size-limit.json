@@ -37,7 +37,7 @@
     "path": [
       "dist/assets/index-*.js"
     ],
-    "limit": "152 KB",
+    "limit": "153 KB",
     "gzip": true
   },
   {

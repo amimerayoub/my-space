@@ -295,6 +295,14 @@ align verified by IDB delta-zero math, phone drawer geometry + undo flow.
   PLAYWRIGHT reuse off. tsc -p . (incremental) also HID a TS1117 duplicate
   i18n key that tsc -b --force caught - trust the build, not the probe.
 
+PHASE 8 LIVE: PDF export options dialog (all / current / custom ranges -
+parseRanges REUSED from the pdf engine, 96/150/doc dpi selector, live mm page
+size). e2e counts pages with pdf-lib itself, not grepping bytes: this
+pdf-lib build writes /Type /Page INSIDE /ObjStm object streams, so any
+'count pages by regex on the raw file' test is a LIE - getPage(0).getSize()
+is the only honest check. Boot guard moved 152->153 KB for the +9 i18n keys
+(it is a regression guard, not a cap; expected growth only).
+
 NEXT: multi-run paragraphs, panel drag-crop handles (not just % fields),
-page-range picker for PDF, PPTX only with a fixture-validated writer,
-onboarding tour (point-at-things, no AI).
+PPTX only with a fixture-validated writer, onboarding tour (point-at-things,
+no AI), PNG export scale selector.

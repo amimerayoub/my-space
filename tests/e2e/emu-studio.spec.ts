@@ -235,9 +235,14 @@ test('PDF export produces a real multi-object PDF', async ({ page }) => {
   await booted(page);
   const win = await openStudio(page);
   await win.getByTitle('Add rectangle').click();
+  await win.getByLabel('Add page').click();
+  await win.getByLabel('Export PDF').click();
+  await expect(win.locator('[data-testid="studio-pdfmodal"]')).toBeVisible();
+  await win.getByLabel('Pages…').click();
+  await win.getByLabel('Page ranges').fill('1-2');
   const [dl] = await Promise.all([
     page.waitForEvent('download', { timeout: 60_000 }),
-    win.getByLabel('Export PDF').click(),
+    win.getByRole('button', { name: 'Make PDF' }).click(),
   ]);
   const stream = await dl.createReadStream();
   const chunks: Buffer[] = [];
@@ -245,6 +250,11 @@ test('PDF export produces a real multi-object PDF', async ({ page }) => {
   const buf = Buffer.concat(chunks);
   expect(buf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
   expect(buf.length).toBeGreaterThan(1500);
+  // exactly the two requested pages made it in - counted with pdf-lib itself
+  const { PDFDocument } = await import('pdf-lib');
+  const re = await PDFDocument.load(new Uint8Array(buf));
+  expect(re.getPageCount()).toBe(2);
+  expect(re.getPage(0)!.getSize().width).toBeCloseTo(1240 * 0.75, 0);
 });
 
 /* ------------------------------ phase 3 ---------------------------------- */
