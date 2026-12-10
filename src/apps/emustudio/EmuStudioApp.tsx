@@ -302,6 +302,25 @@ export default function EmuStudioApp({ props }: AppProps) {
     setDoc((d) => zOrder(d, page.id, selection[0]!, dir), 'z-order');
   };
 
+  const doSaveToFiles = async () => {
+    if (!tab) return;
+    try {
+      const { serializeDoc } = await import('@/studio/model/doc');
+      const safe = tab.doc.name.replace(/[^\w -]+/g, '').trim() || 'design';
+      let designs = vfs.children('root').find((n) => n.kind === 'folder' && n.name === 'Designs');
+      if (!designs) designs = await vfs.createFolder('root', 'Designs');
+      const existing = vfs.children(designs.id).find((n) => n.kind === 'file' && n.name.toLowerCase() === `${safe.toLowerCase()}.emustudio`);
+      if (existing) {
+        await vfs.writeText(existing.id, serializeDoc(tab.doc));
+      } else {
+        await vfs.createTextFile(designs.id, `${safe}.emustudio`, serializeDoc(tab.doc), 'application/json');
+      }
+      useMachine.getState().notify({ title: t('studio.savedtofiles'), body: `Designs/${safe}.emustudio`, kind: 'success' });
+    } catch (e) {
+      useMachine.getState().notify({ title: t('studio.exportfail'), body: String(e instanceof Error ? e.message : e), kind: 'error' });
+    }
+  };
+
   const doExportAllPng = async () => {
     if (!tab) return;
     setBusy(true);
@@ -475,6 +494,8 @@ export default function EmuStudioApp({ props }: AppProps) {
           {tab.doc.pages.length > 1 && (
             <button type="button" className="studio__btn" onClick={() => void doExportAllPng()} disabled={busy} aria-label={t('studio.exportall')} title={t('studio.exportall')}>Z</button>
           )}
+          <button type="button" className="studio__btn" onClick={() => void doSaveToFiles()} aria-label={t('studio.saveto')} title={t('studio.saveto')}>⛁</button>
+          <button type="button" className="studio__btn" disabled aria-label={t('studio.collab')} title={t('studio.collab.soon')}>⇄</button>
         </div>
       </header>
 

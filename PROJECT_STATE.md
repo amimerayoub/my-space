@@ -273,6 +273,15 @@ names byte-wise). Studio now exports PNG / PDF / SVG / ZIP.
 - Image import e2e works headless: build a PNG dataURL in-page, then
   page.setInputFiles on the hidden input (never click the picker).
 
-NEXT: multi-run paragraphs, collections wiring (Studio docs as collectible
-artifacts), panel drag-crop handles (not just % fields), mobile panel drawer
-polish, PPTX only with a real fixture-validated writer.
+PHASE 6 LIVE: Files roundtrip. Studio toolbar gained ⛁ save-to-Files (Designs
+folder, dedup overwrite by doc name, serializeDoc into a .emustudio text node)
+and a deliberately DISABLED ⇄ collab placeholder whose tooltip says shared
+editing isn't built and never will be network-storage. New shell scripting
+hook 'emu:open-file' {nodeId,name} -> openFile() so the extension->app
+association (phase 1 launch mapping) is now exercised e2e in BOTH directions;
+opening a file whose doc id already has a tab dedups instead of duplicating.
+e2e: save -> IDB node read -> schemaVersion 1 -> emu:open-file -> second
+window boots off the nodeId path. 150/151 e2e green (1 pre-existing skip).
+
+NEXT: multi-run paragraphs, panel drag-crop handles, mobile drawer polish,
+all-pages PDF selection UI, PPTX only with a real fixture-validated writer.

@@ -6,7 +6,7 @@ import { useUi } from '@/services/ui';
 import { applyTheme, cacheThemeForBoot } from '@/services/theme';
 import { syncLocaleFromSettings } from '@/services/i18n';
 import { useGlobalShortcuts } from '@/services/shortcuts';
-import { launchApp, prefetchLastUsedApp } from '@/services/launch';
+import { launchApp, openFile, prefetchLastUsedApp } from '@/services/launch';
 import { TopBar } from './components/TopBar';
 import { WindowsLayer } from './components/WindowsLayer';
 import { BootScreen } from './components/BootScreen';
@@ -69,6 +69,10 @@ export function App() {
       const appId = (e as CustomEvent<string>).detail;
       if (appId) launchApp(appId);
     };
+    const onOpenFile = (e: Event) => {
+      const d = (e as CustomEvent<{ nodeId: string; name: string }>).detail;
+      if (d?.nodeId && d?.name) openFile(d.nodeId, d.name);
+    };
     // Scripting hooks: the service-worker update prompt, the terminal and the
     // e2e suite all talk to the shell through these.
     const onToast = (e: Event) => useMachine.getState().notify((e as CustomEvent).detail);
@@ -80,6 +84,7 @@ export function App() {
     window.addEventListener('emu:get-started', onGetStarted);
     window.addEventListener('emu:shortcuts', onShortcuts);
     window.addEventListener('emu:new-window', onNewWindow);
+    window.addEventListener('emu:open-file', onOpenFile);
     window.addEventListener('emu:toast', onToast);
     window.addEventListener('emu:theme', onTheme);
     return () => {
@@ -87,6 +92,7 @@ export function App() {
       window.removeEventListener('emu:get-started', onGetStarted);
       window.removeEventListener('emu:shortcuts', onShortcuts);
       window.removeEventListener('emu:new-window', onNewWindow);
+      window.removeEventListener('emu:open-file', onOpenFile);
       window.removeEventListener('emu:toast', onToast);
       window.removeEventListener('emu:theme', onTheme);
     };

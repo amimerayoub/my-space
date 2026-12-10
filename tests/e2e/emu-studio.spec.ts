@@ -405,3 +405,51 @@ test('an imported image can be cropped and the crop persists', async ({ page }) 
   );
   expect(cropped).toBe(true);
 });
+
+test('save-to-Files drops a re-openable document into Designs', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add ellipse').click();
+  const name = win.getByLabel('Document name');
+  await name.fill('Eid card');
+  await name.press('Enter');
+  await win.getByLabel('Save a copy to Files (Designs)').click();
+  await expect(page.locator('text=Eid card.emustudio').first()).toBeVisible({ timeout: 8_000 });
+  const found = await page.evaluate(
+    () =>
+      new Promise<{ name: string; schema: number } | null>((resolve) => {
+        const o = indexedDB.open('emu', 3);
+        o.onsuccess = () => {
+          const nq = o.result.transaction('nodes', 'readonly').objectStore('nodes').getAll();
+          nq.onsuccess = () => {
+            const file = (nq.result as { name: string; text?: string; kind: string }[]).find((n) => n.name === 'Eid card.emustudio' && n.kind === 'file');
+            resolve(file?.text ? { name: file.name, schema: (JSON.parse(file.text) as { schemaVersion: number }).schemaVersion } : null);
+          };
+          nq.onerror = () => resolve(null);
+        };
+        o.onerror = () => resolve(null);
+      }),
+  );
+  expect(found).toEqual({ name: 'Eid card.emustudio', schema: 1 });
+  // and that file routes back into Studio through the launch association
+  const nodeId = await page.evaluate(
+    () =>
+      new Promise<string | null>((resolve) => {
+        const o = indexedDB.open('emu', 3);
+        o.onsuccess = () => {
+          const nq = o.result.transaction('nodes', 'readonly').objectStore('nodes').getAll();
+          nq.onsuccess = () => resolve((nq.result as { id: string; name: string }[]).find((n) => n.name === 'Eid card.emustudio')?.id ?? null);
+        };
+        o.onerror = () => resolve(null);
+      }),
+  );
+  expect(nodeId).toBeTruthy();
+  await page.evaluate((id) => dispatchEvent(new CustomEvent('emu:open-file', { detail: { nodeId: id, name: 'Eid card.emustudio' } })), nodeId!);
+  // a second studio window boots off the file and keeps the same document
+  const win3 = windowOf(page, 'emu-studio').nth(-1);
+  await expect(win3.locator('[data-testid="studio-panel"]')).toBeVisible({ timeout: 15_000 });
+  await expect(win3.locator('.studio__tab.is-on')).toContainText('Eid card');
+});
