@@ -32,6 +32,8 @@ export interface PanelProps {
   commitDoc: (fn: (d: Doc) => Doc, label: string) => void;
   zOp: (dir: 'front' | 'back' | 'forward' | 'backward') => void;
   alignOp: (kind: 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom') => void;
+  cropOn: boolean;
+  onCropToggle: (id: string) => void;
   distOp: (axis: 'h' | 'v') => void;
   onRemove: () => void;
 }
@@ -367,6 +369,9 @@ export function Panel(q: PanelProps) {
           <button type="button" className="p-btn" onClick={() => q.commitLayer(l.id, { flipY: !l.flipY } as Partial<Layer>, 'flip')} title={t('studio.p.flipy')}>⇅</button>
         </Row>
         <Num label={t('studio.p.radius')} value={l.radius} min={0} onInput={(v) => q.commitLayer(l.id, { radius: v } as Partial<Layer>, 'radius')} />
+        <Row>
+          <button type="button" className={`p-btn ${q.cropOn ? 'is-on' : ''}`} onClick={() => q.onCropToggle(l.id)} aria-pressed={q.cropOn}>{t('studio.p.cropmode')}</button>
+        </Row>
         <Row>
           <span className="p-hint">{t('studio.p.crop')}</span>
           {(['l', 't', 'r', 'b'] as const).map((k) => (

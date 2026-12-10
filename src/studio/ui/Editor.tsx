@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Doc, Layer, TextLayer } from '../model/types';
+import type { Doc, ImageLayer, Layer, TextLayer } from '../model/types';
 import { pageOf, paintPage, type View, type Hooks } from '../render/renderer';
 import { hitTest, handlesFor, pickHandle, resizeBox, rotateAngle, selectionBox, snapBox, toDoc, type Box, type HandleId } from '../edit/geometry';
 import { guideAt, removeGuide, setGuide } from '../model/doc';
@@ -27,6 +27,11 @@ export interface EditorProps {
   setView: (v: View) => void;
   showGuides: boolean;
   snap: boolean;
+  /** when set, the editor shows the crop UI over this image layer and
+      routes crop gestures through onCropChange instead of move/resize */
+  cropId?: string | null;
+  onCropChange?: (id: string, crop: NonNullable<ImageLayer['crop']>, commit: boolean) => void;
+  onCropDone?: () => void;
 }
 
 type Mode =
@@ -36,6 +41,7 @@ type Mode =
   | { m: 'resize'; id: string; handle: HandleId; box0: Box; px: number; py: number }
   | { m: 'rotate'; id: string; cx: number; cy: number }
   | { m: 'gguide'; axis: 'h' | 'v'; idx: number }
+  | { m: 'crop'; id: string; edge: 'l' | 't' | 'r' | 'b'; c0: NonNullable<ImageLayer['crop']>; sx: number; sy: number; sw: number; sh: number }
   | { m: 'marquee'; px: number; py: number; cur: Box; add: boolean };
 
 export function Editor(p: EditorProps) {
@@ -55,6 +61,18 @@ export function Editor(p: EditorProps) {
   const page = useMemo(() => pageOf(p.doc, p.pageId), [p.doc, p.pageId]);
   const selLayers = useMemo(() => page.layers.filter((l) => p.selection.includes(l.id)), [page, p.selection]);
   const selBox = useMemo(() => (p.selection.length ? selectionBox(selLayers) : null), [selLayers, p.selection.length]);
+
+  /* crop mode: the source rectangle mapped into layer-local space */
+  const cropLayer = p.cropId ? ((page.layers.find((l) => l.id === p.cropId && l.type === 'image') as ImageLayer | undefined) ?? null) : null;
+  const cropGeom = useMemo(() => {
+    if (!cropLayer) return null;
+    const ref = p.doc.assets[cropLayer.hash];
+    const iw = ref?.w ?? cropLayer.w;
+    const ih = ref?.h ?? cropLayer.h;
+    const k = Math.min(cropLayer.w / iw, cropLayer.h / ih);
+    const S = { x: (cropLayer.w - iw * k) / 2, y: (cropLayer.h - ih * k) / 2, w: iw * k, h: ih * k };
+    return S;
+  }, [cropLayer, p.doc.assets]);
 
   /* ------------------------------ render loop ----------------------------- */
 
@@ -107,6 +125,28 @@ export function Editor(p: EditorProps) {
       }
     }
     const marquee = modeRef.current;
+    if (cropLayer && cropGeom) {
+      ctx.save();
+      ctx.translate(cropLayer.x + cropLayer.w / 2, cropLayer.y + cropLayer.h / 2);
+      if (cropLayer.rotation) ctx.rotate((cropLayer.rotation * Math.PI) / 180);
+      ctx.translate(-cropLayer.w / 2, -cropLayer.h / 2);
+      const c = cropLayer.crop ?? { l: 0, t: 0, r: 0, b: 0 };
+      const R = { x: cropGeom.x + c.l * cropGeom.w, y: cropGeom.y + c.t * cropGeom.h, w: cropGeom.w * (1 - c.l - c.r), h: cropGeom.h * (1 - c.t - c.b) };
+      ctx.fillStyle = 'rgba(6,8,12,0.55)';
+      ctx.beginPath();
+      ctx.rect(cropGeom.x, cropGeom.y, cropGeom.w, cropGeom.h);
+      ctx.rect(R.x, R.y, R.w, R.h);
+      ctx.fill('evenodd');
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 1.5 / view.scale;
+      ctx.strokeRect(R.x, R.y, R.w, R.h);
+      const hd = 7 / view.scale;
+      ctx.fillStyle = '#ffffff';
+      for (const [hx, hy] of [[R.x + R.w / 2, R.y], [R.x + R.w / 2, R.y + R.h], [R.x, R.y + R.h / 2], [R.x + R.w, R.y + R.h / 2]]) {
+        ctx.fillRect(hx - hd / 2, hy - hd / 2, hd, hd);
+      }
+      ctx.restore();
+    }
     if (marquee.m === 'marquee') {
       ctx.strokeStyle = 'rgba(0,229,255,0.8)';
       ctx.fillStyle = 'rgba(0,229,255,0.08)';
@@ -136,7 +176,7 @@ export function Editor(p: EditorProps) {
         }
       }
     }
-  }, [p.doc, page, p.view, p.hooks, p.showGuides, p.selection.length, selBox, size, fast, snapGuides]);
+  }, [p.doc, page, p.view, p.hooks, p.showGuides, p.selection.length, selBox, size, fast, snapGuides, cropLayer, cropGeom]);
 
   const step = useCallback(() => {
     rafRef.current = 0;
@@ -182,6 +222,13 @@ export function Editor(p: EditorProps) {
 
   /* ------------------------------- gestures ------------------------------- */
 
+  const toLocal = (l: Layer, x: number, y: number) => {
+    const a = (-l.rotation * Math.PI) / 180;
+    const dx = x - l.x - l.w / 2;
+    const dy = y - l.y - l.h / 2;
+    return { x: l.w / 2 + dx * Math.cos(a) - dy * Math.sin(a), y: l.h / 2 + dx * Math.sin(a) + dy * Math.cos(a) };
+  };
+
   const local = (e: { clientX: number; clientY: number }) => {
     const r = canvasRef.current!.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
@@ -212,6 +259,23 @@ export function Editor(p: EditorProps) {
     if (e.button === 1) {
       modeRef.current = { m: 'pan', sx: pt.x, sy: pt.y, v0: p.view };
       return;
+    }
+    if (cropLayer && cropGeom && p.onCropChange) {
+      const lp = toLocal(cropLayer, d.x, d.y);
+      const S = cropGeom;
+      const c = cropLayer.crop ?? { l: 0, t: 0, r: 0, b: 0 };
+      const R = { x: S.x + c.l * S.w, y: S.y + c.t * S.h, w: S.w * (1 - c.l - c.r), h: S.h * (1 - c.t - c.b) };
+      const tol = 9 / p.view.scale;
+      let edge: 'l' | 't' | 'r' | 'b' | null = null;
+      if (Math.abs(lp.x - R.x) < tol && lp.y > R.y - tol && lp.y < R.y + R.h + tol) edge = 'l';
+      else if (Math.abs(lp.x - (R.x + R.w)) < tol && lp.y > R.y - tol && lp.y < R.y + R.h + tol) edge = 'r';
+      else if (Math.abs(lp.y - R.y) < tol && lp.x > R.x - tol && lp.x < R.x + R.w + tol) edge = 't';
+      else if (Math.abs(lp.y - (R.y + R.h)) < tol && lp.x > R.x - tol && lp.x < R.x + R.w + tol) edge = 'b';
+      if (edge) {
+        p.beginGesture('crop');
+        modeRef.current = { m: 'crop', id: cropLayer.id, edge, c0: c, sx: lp.x, sy: lp.y, sw: S.w, sh: S.h };
+        return;
+      }
     }
     if (selBox && p.selection.length === 1) {
       const h = pickHandle(selBox, p.view.scale, d.x, d.y);
@@ -307,6 +371,24 @@ export function Editor(p: EditorProps) {
       setLayer(mode.id, { rotation: rotateAngle(mode.cx, mode.cy, dd.x, dd.y, e.shiftKey) });
       return;
     }
+    if (mode.m === 'crop') {
+      const lp = local(e);
+      const dpt = toDoc(p.view, lp.x, lp.y);
+      const cl = cropLayer && cropLayer.id === mode.id ? toLocal(cropLayer, dpt.x, dpt.y) : null;
+      if (!cl || !cropLayer) return;
+      const dxu = (cl.x - mode.sx) / mode.sw;
+      const dyu = (cl.y - mode.sy) / mode.sh;
+      const lim = (v: number) => Math.max(0, Math.min(0.9, v));
+      const c = { ...mode.c0 };
+      if (mode.edge === 'l') c.l = lim(mode.c0.l + dxu);
+      if (mode.edge === 'r') c.r = lim(mode.c0.r - dxu);
+      if (mode.edge === 't') c.t = lim(mode.c0.t + dyu);
+      if (mode.edge === 'b') c.b = lim(mode.c0.b - dyu);
+      if (c.l + c.r > 0.95) if (mode.edge === 'l') c.r = 0.95 - c.l; else c.l = 0.95 - c.r;
+      if (c.t + c.b > 0.95) if (mode.edge === 't') c.b = 0.95 - c.t; else c.t = 0.95 - c.b;
+      p.onCropChange?.(mode.id, c, false);
+      return;
+    }
     if (mode.m === 'gguide') {
       // a guide snaps to the page frame, its center and every layer edge
       const raw = mode.axis === 'h' ? d.y : d.x;
@@ -347,6 +429,10 @@ export function Editor(p: EditorProps) {
   const onDoubleClick = (e: React.MouseEvent) => {
     const pt = local(e);
     const d = toDoc(p.view, pt.x, pt.y);
+    if (p.cropId) {
+      p.onCropDone?.();
+      return;
+    }
     const g = guideAt(page, d.x, d.y, 8 / p.view.scale);
     if (g && p.showGuides) {
       // one history step: begin -> patch -> end

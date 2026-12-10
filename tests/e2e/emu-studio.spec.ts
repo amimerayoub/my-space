@@ -524,3 +524,64 @@ test.describe('on a phone', () => {
     await expect(win.locator('[data-testid="studio-panel"] [aria-label="Font"]')).toHaveCount(0);
   });
 });
+
+test('crop handles drag insets into the source', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  const png = await page.evaluate(
+    () =>
+      new Promise<string>((res) => {
+        const c = document.createElement('canvas');
+        c.width = 400;
+        c.height = 200;
+        const g = c.getContext('2d')!;
+        g.fillStyle = '#7c3aed';
+        g.fillRect(0, 0, 400, 200);
+        res(c.toDataURL('image/png').split(',')[1]!);
+      }),
+  );
+  await page.setInputFiles('.studio input[type="file"]', { name: 'crop-me.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') });
+  const panel = win.locator('[data-testid="studio-panel"]');
+  await expect(panel.getByRole('button', { name: 'Crop handles' })).toBeVisible({ timeout: 15_000 });
+  await panel.getByRole('button', { name: 'Crop handles' }).click();
+  // default doc 1240x1748 fit into the canvas box: native 400x200 image, centered
+  const box = (await win.locator('[data-testid="studio-canvas"]').boundingBox())!;
+  const scale = Math.min((box.width - 48) / 1240, (box.height - 48) / 1748);
+  const tx = (box.width - 1240 * scale) / 2;
+  const ty = (box.height - 1748 * scale) / 2;
+  const edgeX = box.x + tx + ((1240 - 400) / 2 + 400) * scale;
+  const midY = box.y + ty + ((1748 - 200) / 2 + 100) * scale;
+  await page.mouse.move(edgeX, midY);
+  await page.mouse.down();
+  await page.mouse.move(edgeX - 55, midY, { steps: 6 });
+  await page.mouse.up();
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(
+          () =>
+            new Promise<number>((resolve) => {
+              const o = indexedDB.open('emu', 3);
+              o.onsuccess = () => {
+                const rq = o.result
+                  .transaction('state', 'readonly')
+                  .objectStore('state')
+                  .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+                rq.onsuccess = () => {
+                  const c = rq.result as IDBCursorWithValue | null;
+                  if (!c) return resolve(-1);
+                  for (const l of (c.value as { pages: { layers: { type: string; crop?: { r: number } }[] }[] }).pages[0]!.layers)
+                    if (l.type === 'image' && l.crop && l.crop.r > 0.15) return resolve(l.crop.r);
+                  return resolve(-1);
+                };
+              };
+              o.onerror = () => resolve(-1);
+            }),
+        ),
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThan(0.15);
+});

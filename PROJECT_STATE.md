@@ -303,6 +303,16 @@ pdf-lib build writes /Type /Page INSIDE /ObjStm object streams, so any
 is the only honest check. Boot guard moved 152->153 KB for the +9 i18n keys
 (it is a regression guard, not a cap; expected growth only).
 
-NEXT: multi-run paragraphs, panel drag-crop handles (not just % fields),
-PPTX only with a fixture-validated writer, onboarding tour (point-at-things,
-no AI), PNG export scale selector.
+PHASE 9 LIVE: interactive crop. Panel 'Crop handles' toggles a crop mode;
+the editor overlays the source rect (evenodd dim outside the crop, white
+edge handles, rotation-aware via toLocal) and edge drags stream crop insets
+through one history gesture; double-click/Escape/page-switch leave the mode.
+Text auto-grows its box on overlay commit unless autoFit. Two debugging
+traps logged: toLocal must subtract the LAYER ORIGIN (not just half-size),
+and addImage never upscales - a 400x200 png stays 400x200, so test-fit math
+must use the native size. e2e computes the fit matrix from the live canvas
+box and lands the handle drag within a pixel.
+
+NEXT: multi-run paragraphs, PPTX only with a fixture-validated writer,
+onboarding tour, PNG scale selector, crop-inside-image pan (move source,
+not just insets).

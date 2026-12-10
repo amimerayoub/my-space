@@ -20,6 +20,7 @@ import { printMm } from '@/studio/model/units';
 import { putAsset } from '@/studio/model/assets';
 import { decodeFile } from '@/image/engine/decode';
 import { imageCacheBytes } from '@/studio/render/imagecache';
+import { textNaturalHeight } from '@/studio/render/textlayout';
 import type { View } from '@/studio/render/renderer';
 import '@/studio/studio.css';
 
@@ -61,6 +62,7 @@ export default function EmuStudioApp({ props }: AppProps) {
   const [pdfRange, setPdfRange] = useState('');
   const [pdfDpi, setPdfDpi] = useState<'96' | '150' | 'doc'>('150');
   const [pdfErr, setPdfErr] = useState('');
+  const [cropFor, setCropFor] = useState<string | null>(null);
   const [pageId, setPageId] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const openRef = useRef(false);
@@ -122,6 +124,11 @@ export default function EmuStudioApp({ props }: AppProps) {
       }
     })();
   }, [props.received, props.nodeId, newTab, t]);
+
+  useEffect(() => {
+    if (cropFor && !selection.includes(cropFor)) setCropFor(null);
+  }, [selection, cropFor]);
+  useEffect(() => setCropFor(null), [pageId, active]);
 
   /* fit when the active doc changes */
   useEffect(() => {
@@ -442,6 +449,7 @@ export default function EmuStudioApp({ props }: AppProps) {
       } else if (e.key === 'Escape') {
         setSelection([]);
         setEditing(null);
+        setCropFor(null);
       } else if (e.key.startsWith('Arrow') && selection.length) {
         e.preventDefault();
         const k = e.shiftKey ? 10 : 1;
@@ -460,7 +468,19 @@ export default function EmuStudioApp({ props }: AppProps) {
       ...d,
       pages: d.pages.map((pg) =>
         pg.id === page.id
-          ? { ...pg, layers: pg.layers.map((l) => (l.id === editing.id && l.type === 'text' ? ({ ...l, runs: [{ ...l.runs[0]!, text }] } as Layer) : l)) }
+          ? {
+              ...pg,
+              layers: pg.layers.map((l) => {
+                if (l.id !== editing.id || l.type !== 'text') return l;
+                const next = { ...l, runs: [{ ...l.runs[0]!, text }] } as TextLayer;
+                // grow the box so pasted/typed paragraphs never clip (auto-fit boxes opt out)
+                if (!next.autoFit) {
+                  const need = textNaturalHeight(next) + 8;
+                  if (need > next.h) next.h = Math.round(need);
+                }
+                return next as Layer;
+              }),
+            }
           : pg,
       ),
     }), 'edit text');
@@ -541,6 +561,12 @@ export default function EmuStudioApp({ props }: AppProps) {
           setView={setView}
           showGuides={showGuides}
           snap={snap}
+          cropId={cropFor}
+          onCropChange={(id, crop) => {
+            if (!page) return;
+            patchLive((d) => updateLayer(d, page.id, id, { crop } as Partial<Layer>));
+          }}
+          onCropDone={() => setCropFor(null)}
         />
         {editBox && editing && (
           <textarea
@@ -594,6 +620,8 @@ export default function EmuStudioApp({ props }: AppProps) {
           commitPage={commitPage}
           commitDoc={(fn, label) => setDoc(fn, label)}
           zOp={zOp}
+          cropOn={cropFor === page.layers.find((l) => l.id === cropFor)?.id}
+          onCropToggle={(id) => setCropFor((c) => (c === id ? null : id))}
           alignOp={alignOp}
           distOp={distOp}
           onRemove={del}
