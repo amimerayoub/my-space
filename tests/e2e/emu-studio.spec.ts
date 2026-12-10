@@ -453,3 +453,64 @@ test('save-to-Files drops a re-openable document into Designs', async ({ page })
   await expect(win3.locator('[data-testid="studio-panel"]')).toBeVisible({ timeout: 15_000 });
   await expect(win3.locator('.studio__tab.is-on')).toContainText('Eid card');
 });
+
+test('align centers every selected layer on the page', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add rectangle').click();
+  await win.getByTitle('Add ellipse').click();
+  await win.locator('[data-testid="studio-canvas"]').click({ position: { x: 520, y: 400 } }); // background: deselect
+  await page.keyboard.press('Control+a');
+  await win.getByTitle('Center vertically').click();
+  await expect(win.getByText('Saved locally')).toBeVisible({ timeout: 5_000 });
+  const ys = await page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const o = indexedDB.open('emu', 3);
+        o.onsuccess = () => {
+          const rq = o.result
+            .transaction('state', 'readonly')
+            .objectStore('state')
+            .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+          const out: number[] = [];
+          rq.onsuccess = () => {
+            const c = rq.result as IDBCursorWithValue | null;
+            if (!c) return resolve(out);
+            const doc = c.value as { size: { h: number }; pages: { layers: { type: string; y: number; h: number }[] }[] };
+            for (const l of doc.pages[0]!.layers) if (l.type === 'shape') out.push(Math.round(l.y - (doc.size.h - l.h) / 2));
+            c.continue();
+          };
+        };
+        o.onerror = () => resolve([]);
+      }),
+  );
+  expect(ys.length).toBe(2);
+  expect(ys.every((v) => v === 0)).toBe(true);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test('the panel starts as a hidden drawer and opens over the canvas', async ({ page }) => {
+    await page.goto('/');
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    await booted(page);
+    const win = await openStudio(page);
+    await expect(win.locator('[data-testid="studio-panel"]')).toHaveCount(0);
+    await win.getByLabel('Properties panel').click();
+    const panel = win.locator('[data-testid="studio-panel"]');
+    await expect(panel).toBeVisible();
+    const box = (await panel.boundingBox())!;
+    const body = (await win.locator('[data-testid="studio-canvas"]').boundingBox())!;
+    // drawer: full-width, sits at the bottom, never pushes the canvas away
+    expect(Math.abs(box.width - 390)).toBeLessThan(1.5);
+    expect(Math.abs(box.y + box.height - (body.y + body.height))).toBeLessThan(2);
+    // and history still flows: add text, undo, the layer vanishes
+    await win.getByTitle('Add text').click();
+    await win.getByLabel('Undo').click();
+    await expect(win.locator('[data-testid="studio-panel"] [aria-label="Font"]')).toHaveCount(0);
+  });
+});

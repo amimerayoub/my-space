@@ -283,5 +283,18 @@ opening a file whose doc id already has a tab dedups instead of duplicating.
 e2e: save -> IDB node read -> schemaVersion 1 -> emu:open-file -> second
 window boots off the nodeId path. 150/151 e2e green (1 pre-existing skip).
 
-NEXT: multi-run paragraphs, panel drag-crop handles, mobile drawer polish,
-all-pages PDF selection UI, PPTX only with a real fixture-validated writer.
+PHASE 7 LIVE: align/distribute buttons in the panel (the model functions
+existed since phase 1 with no UI - six edges + two distributes at >=3),
+mobile panel became a real bottom sheet (position:relative on __mid was
+load-bearing - the drawer anchored to the window otherwise), toolbar overflow
+scrolls, zoom readout hidden on phones, safe-area bottom padding. New e2e:
+align verified by IDB delta-zero math, phone drawer geometry + undo flow.
+- LESSON, again: playwright config reuses an existing :4173 preview - on
+  Windows pkill cannot kill it (git-bash no-op); stale-dist ghosts cost a
+  whole debugging cycle. taskkill //F //PID + netstat grep, or just
+  PLAYWRIGHT reuse off. tsc -p . (incremental) also HID a TS1117 duplicate
+  i18n key that tsc -b --force caught - trust the build, not the probe.
+
+NEXT: multi-run paragraphs, panel drag-crop handles (not just % fields),
+page-range picker for PDF, PPTX only with a fixture-validated writer,
+onboarding tour (point-at-things, no AI).

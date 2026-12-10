@@ -31,6 +31,8 @@ export interface PanelProps {
   commitPage: (fn: (p: Page) => Page, label: string) => void;
   commitDoc: (fn: (d: Doc) => Doc, label: string) => void;
   zOp: (dir: 'front' | 'back' | 'forward' | 'backward') => void;
+  alignOp: (kind: 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom') => void;
+  distOp: (axis: 'h' | 'v') => void;
   onRemove: () => void;
 }
 
@@ -207,6 +209,19 @@ export function Panel(q: PanelProps) {
         {selected.length > 0 && <button type="button" className="p-btn p-btn--danger" onClick={q.onRemove}>{t('studio.p.del')}</button>}
       </Row>
       <Slider label={t('studio.p.opacity')} value={Math.round((single?.opacity ?? 1) * 100)} min={0} max={100} step={1} onLive={(v) => live({ opacity: v / 100 })} begin={begin} end={end} fmt={(v) => `${v}%`} />
+      {selected.length > 0 && (
+        <Row>
+          {([['left', '⇤'], ['hcenter', '↔'], ['right', '⇥'], ['top', '⤒'], ['vcenter', '↕'], ['bottom', '⤓']] as const).map(([k, gl]) => (
+            <button key={k} type="button" className="p-btn" onClick={() => q.alignOp(k)} title={t(`studio.p.al.${k}`)}>{gl}</button>
+          ))}
+          {selected.length >= 3 && (
+            <>
+              <button type="button" className="p-btn" onClick={() => q.distOp('h')} title={t('studio.p.dist.h')}>⇹</button>
+              <button type="button" className="p-btn" onClick={() => q.distOp('v')} title={t('studio.p.dist.v')}>⤢</button>
+            </>
+          )}
+        </Row>
+      )}
       <Row>
         <select value={single?.blend ?? 'normal'} disabled={!single} onChange={(e) => single && q.commitLayer(single.id, { blend: e.target.value as BlendMode }, 'blend')} aria-label={t('studio.p.blend')}>
           {(['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten'] as const).map((b) => <option key={b} value={b}>{b}</option>)}

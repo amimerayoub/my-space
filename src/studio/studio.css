@@ -233,6 +233,7 @@
 /* ------------------------------ phase 2 chrome ---------------------------- */
 
 .studio__mid {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
@@ -497,15 +498,33 @@
 @media (max-width: 700px) {
   .studio__panel {
     position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    bottom: 0;
+    inset-inline: 0;
+    inset-block-end: 0;
+    top: auto;
+    max-height: 56%;
     z-index: 6;
-    width: min(78vw, 280px);
-    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.45);
+    width: auto;
+    border-block-start: 1px solid var(--border);
+    border-inline-start: none;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.5);
+    padding-block-end: calc(var(--space-2) + env(safe-area-inset-bottom, 0px));
   }
   .studio__sel {
     max-width: 60px;
+  }
+  .studio__tools {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .studio__zoom {
+    display: none;
+  }
+  .studio__empty-actions {
+    flex-wrap: wrap;
+  }
+  .studio__bar {
+    gap: 4px;
   }
 }
 

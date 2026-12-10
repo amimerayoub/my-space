@@ -9,7 +9,7 @@ import { Panel } from '@/studio/ui/Panel';
 import { Rulers } from '@/studio/ui/Rulers';
 import { History } from '@/studio/model/patch';
 import { migrate } from '@/studio/model/doc';
-import { mapPage, updateLayer, zOrder, addGuide } from '@/studio/model/doc';
+import { mapPage, updateLayer, zOrder, addGuide, alignLayers, distributeLayers } from '@/studio/model/doc';
 import { docFromTemplate, TEMPLATES } from '@/studio/model/templates';
 import type { Doc, Layer, TextLayer, Unit } from '@/studio/model/types';
 import { uid } from '@/studio/model/types';
@@ -301,6 +301,14 @@ export default function EmuStudioApp({ props }: AppProps) {
     if (!page || selection.length !== 1) return;
     setDoc((d) => zOrder(d, page.id, selection[0]!, dir), 'z-order');
   };
+  const alignOp = (kind: 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom') => {
+    if (!page || !selection.length) return;
+    setDoc((d) => alignLayers(d, page.id, selection, kind, { w: d.size.w, h: d.size.h }), 'align');
+  };
+  const distOp = (axis: 'h' | 'v') => {
+    if (!page || selection.length < 3) return;
+    setDoc((d) => distributeLayers(d, page.id, selection, axis), 'distribute');
+  };
 
   const doSaveToFiles = async () => {
     if (!tab) return;
@@ -568,6 +576,8 @@ export default function EmuStudioApp({ props }: AppProps) {
           commitPage={commitPage}
           commitDoc={(fn, label) => setDoc(fn, label)}
           zOp={zOp}
+          alignOp={alignOp}
+          distOp={distOp}
           onRemove={del}
         />
       )}
