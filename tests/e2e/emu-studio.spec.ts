@@ -6,7 +6,11 @@ import { booted, windowOf } from './helpers';
 
 async function openStudio(page: Page): Promise<ReturnType<typeof windowOf>> {
   const existing = page.locator('.window[data-app="emu-studio"]');
-  if ((await existing.count()) === 0) await page.evaluate(() => dispatchEvent(new CustomEvent('emu:new-window', { detail: 'emu-studio' })));
+  if ((await existing.count()) === 0)
+    await page.evaluate(() => {
+      localStorage.setItem('studio.tour.seen', '1'); // tests own the tour, not surprise overlays
+      dispatchEvent(new CustomEvent('emu:new-window', { detail: 'emu-studio' }));
+    });
   const win = windowOf(page, 'emu-studio');
   await expect(win.locator('[data-testid="emu-studio"]')).toBeVisible({ timeout: 15_000 });
   return win;
@@ -106,6 +110,30 @@ test('selecting a range while editing styles only that run', async ({ page }) =>
     expect(styled.italic).toContain(true);
     expect(styled.italic.filter(Boolean)).toHaveLength(1); // ONLY 'brave' got the style
   }
+});
+
+test('the first-run tour walks four steps and never returns', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  // bypass openStudio: it marks the tour as seen for the other tests
+  await page.evaluate(() => {
+    localStorage.removeItem('studio.tour.seen');
+    dispatchEvent(new CustomEvent('emu:new-window', { detail: 'emu-studio' }));
+  });
+  const win = windowOf(page, 'emu-studio');
+  await expect(win.locator('[data-testid="emu-studio"]')).toBeVisible({ timeout: 30_000 });
+  await page.locator('.studio__tour').waitFor({ timeout: 20_000 });
+  await expect(page.getByText('Build with tools')).toBeVisible();
+  for (let i = 0; i < 3; i++) await page.getByTestId('studio-tour-next').click();
+  await expect(page.getByText('Local-first')).toBeVisible();
+  await page.getByTestId('studio-tour-next').click(); // GOT IT
+  await expect(page.locator('.studio__tour')).toHaveCount(0);
+  await page.reload();
+  await booted(page);
+  const w2 = await openStudio(page);
+  await expect(page.locator('.studio__tour')).toHaveCount(0); // the flag stuck
 });
 
 test('dragging a shape selects and moves it; marquee selects empty space', async ({ page }) => {

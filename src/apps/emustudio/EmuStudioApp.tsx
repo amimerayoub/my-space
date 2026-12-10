@@ -22,6 +22,7 @@ import { decodeFile } from '@/image/engine/decode';
 import { imageCacheBytes } from '@/studio/render/imagecache';
 import { textNaturalHeight } from '@/studio/render/textlayout';
 import { applyTextEdit, flattenRuns, styleRange } from '@/studio/model/text';
+import { Tour, TOUR_FLAG } from '@/studio/ui/Tour';
 import type { View } from '@/studio/render/renderer';
 import '@/studio/studio.css';
 
@@ -52,6 +53,13 @@ export default function EmuStudioApp({ props }: AppProps) {
   const [view, setView] = useState<View>({ scale: 0.5, tx: 40, ty: 40 });
   const [editing, setEditing] = useState<TextLayer | null>(null);
   const [snap, setSnap] = useState(true);
+  const [tour, setTour] = useState(() => {
+    try {
+      return !localStorage.getItem(TOUR_FLAG);
+    } catch {
+      return false;
+    }
+  });
   const [showGuides] = useState(true);
   const [rulers, setRulers] = useState(!phone);
   const [panel, setPanel] = useState(!phone);
@@ -763,6 +771,7 @@ export default function EmuStudioApp({ props }: AppProps) {
         <span className="studio__mem">{(imageCacheBytes() / 1048576).toFixed(0)} MB</span>
         <span className="studio__local">{t('img.status.local')}</span>
       </footer>
+      {tour && <Tour onDone={() => setTour(false)} />}
     </div>
   );
 

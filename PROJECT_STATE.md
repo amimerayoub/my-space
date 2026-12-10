@@ -344,5 +344,21 @@ so clicking them cannot blur the editor. +2 unit +1 e2e (190/154 listed).
 - Assert your python replace targets BEFORE writing; a mid-script raise
   leaves partial files behind.
 
-NEXT: PPTX only with a fixture-validated writer, onboarding tour, crop
+PHASE 12 LIVE: onboarding tour (studio/ui/Tour.tsx) - 4 portal'd coach
+marks anchored to tools/panel/pages/bar, dots + Skip/Next/Got-it, one
+localStorage flag (studio.tour.seen), 33 new i18n keys in en/fr/ar that
+still fit the 153 KB boot guard. e2e walks the tour then verifies the flag
+survives reload; openStudio() now pre-marks seen so no other test fights a
+bubble. Hover cursors: cropEdgeAt() is the single edge detector for both
+pointerdown and idle move (ew/ns/move on crop rect, resize-handle arrows,
+grab on the rotate knob).
+- STACKING TRAP: a position:fixed child inside .window still obeys the
+  window's stacking context; the footer painted OVER the bubble's buttons
+  and playwright's actionability hung (isVisible() stayed true!). Portal
+  UI-affordance overlays to document.body, then scope test locators to page.
+- i18n insert anchors must avoid values with apostrophes (fr badfile broke
+  the regex twice -> keys landed inside the ar dict). 'studio.addtext' is a
+  safe per-dict anchor.
 
+NEXT: PPTX only with a fixture-validated writer, snap-feedback line while
+dragging guides, undo-label surface in UI, font subsetting for SVG embeds.

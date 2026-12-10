@@ -616,3 +616,31 @@
   border: 1px solid var(--border);
   border-radius: 3px;
 }
+
+/* ---------------- onboarding tour (phase 12) ---------------- */
+.studio__tour {
+  position: fixed;
+  z-index: 40;
+  background: var(--card, #14161c);
+  color: var(--card-foreground, #e8eaf0);
+  border: 1px solid var(--border, #262a33);
+  border-radius: var(--radius, 6px);
+  padding: 12px 14px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.studio__tour b { display: block; font-size: 13px; margin-bottom: 4px; }
+.studio__tour p { margin: 0 0 10px; color: var(--muted-foreground, #9aa1af); }
+.studio__tour-dots { display: flex; gap: 5px; margin-bottom: 8px; }
+.studio__tour-dots span {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border, #2c313b);
+}
+.studio__tour-dots span.is-on { background: var(--primary, #00e5ff); }
+.studio__tour-nav { display: flex; justify-content: space-between; gap: 8px; }
+.studio__tour-nav .p-btn--go {
+  background: var(--primary, #00e5ff);
+  color: var(--primary-foreground, #00232a);
+  border-color: transparent;
+}
