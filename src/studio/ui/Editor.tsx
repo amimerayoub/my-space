@@ -308,7 +308,22 @@ export function Editor(p: EditorProps) {
       return;
     }
     if (mode.m === 'gguide') {
-      p.patchLive((doc) => setGuide(doc, p.pageId, mode.idx, mode.axis === 'h' ? d.y : d.x));
+      // a guide snaps to the page frame, its center and every layer edge
+      const raw = mode.axis === 'h' ? d.y : d.x;
+      const targets =
+        mode.axis === 'h'
+          ? [0, p.doc.size.h / 2, p.doc.size.h, ...page.layers.filter((l) => !l.hidden).flatMap((l) => [l.y, l.y + l.h / 2, l.y + l.h])]
+          : [0, p.doc.size.w / 2, p.doc.size.w, ...page.layers.filter((l) => !l.hidden).flatMap((l) => [l.x, l.x + l.w / 2, l.x + l.w])];
+      let best = raw;
+      let bd = 5 / p.view.scale;
+      for (const tg of targets) {
+        const dd = Math.abs(raw - tg);
+        if (dd < bd) {
+          bd = dd;
+          best = tg;
+        }
+      }
+      p.patchLive((doc) => setGuide(doc, p.pageId, mode.idx, best));
       return;
     }
     if (mode.m === 'marquee') {

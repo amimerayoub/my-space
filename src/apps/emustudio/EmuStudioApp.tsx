@@ -302,6 +302,24 @@ export default function EmuStudioApp({ props }: AppProps) {
     setDoc((d) => zOrder(d, page.id, selection[0]!, dir), 'z-order');
   };
 
+  const doExportSvg = async () => {
+    if (!tab || !page) return;
+    setBusy(true);
+    try {
+      const { docToSvg } = await import('@/studio/export/svg');
+      const blob = await docToSvg(tab.doc, page.id);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${tab.doc.name.replace(/[^\w-]+/g, '_')}-p${tab.doc.pages.findIndex((x) => x.id === page.id) + 1}.svg`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    } catch (e) {
+      useMachine.getState().notify({ title: t('studio.exportfail'), body: String(e instanceof Error ? e.message : e), kind: 'error' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const doExportPdf = async () => {
     if (!tab) return;
     setBusy(true);
@@ -421,6 +439,7 @@ export default function EmuStudioApp({ props }: AppProps) {
           <span className="studio__sep" />
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => void exportPng(tab, page.id, hooks.lowResource)} aria-label={t('studio.export')}>PNG</button>
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => void doExportPdf()} disabled={busy} aria-label={t('studio.exportpdf')}>{busy ? '…' : 'PDF'}</button>
+          <button type="button" className="studio__btn" onClick={() => void doExportSvg()} disabled={busy} aria-label={t('studio.exportsvg')}>SVG</button>
         </div>
       </header>
 

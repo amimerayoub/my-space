@@ -38,6 +38,11 @@ export function fontOf(l: TextLayer, size: number): string {
   return `${r?.italic ? 'italic ' : ''}${r?.weight ?? 400} ${size}px ${fam}`;
 }
 
+/** Family stack alone (for SVG font-family attributes). */
+export function fontFamilyStack(key: string): string {
+  return fontFamilies[key] ?? key ?? 'Inter, sans-serif';
+}
+
 /** CSS families for bundled + uploaded fonts (manifest fills these in). */
 export const fontFamilies: Record<string, string> = {};
 export function registerFontFamily(key: string, css: string): void {

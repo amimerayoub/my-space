@@ -250,6 +250,19 @@ proper modal grid with aspect-ratio chips. Panel got a doc-name input
 - PPTX export deliberately NOT faked: a hand-built OOXML package without a
   real validator risks repair prompts; PDF covers decks for now.
 
-NEXT: crop-as-rect over the image engine, SVG export, multi-run paragraphs,
-collections wiring (Studio docs as collectible artifacts), guide snapping
-while dragging guides, mobile panel drawer polish.
+PHASE 4 LIVE: SVG export (studio/export/svg.ts: shapes->paths with the exact
+renderer geometry, gradients to userSpaceOnUse defs, text as live <text>
+lines from the SAME layoutText cache incl. rtl anchors + outline via
+paint-order, images as base64 data URIs with adj -> feColorMatrix/
+feComponentTransfer/feGaussianBlur, layer fx -> feDropShadow; e2e validates
+via DOMParser for well-formedness). Guides now snap to page frame/center and
+every layer edge while dragging (5 px tol, no new state - reuse in Editor).
+textlayout gained fontFamilyStack() so SVG never rebuilds the stack by
+splitting fontOf() strings (that regex was a bug I dodged mid-write).
+Ledger: python heredocs eat backslashes in single-quoted TS strings - when
+inserting JS via scripts, build escapes with chr() or verify bytes with od.
+
+NEXT: crop-as-rect over the image engine, multi-run paragraphs, collections
+wiring (Studio docs as collectible artifacts), all-pages PNG zip export
+(fflate zipStream already exists), mobile panel drawer polish, PPTX only
+with a real fixture-validated writer.

@@ -308,3 +308,30 @@ test('renaming from the panel updates the tab', async ({ page }) => {
   await name.press('Enter');
   await expect(win.locator('.studio__tab.is-on')).toContainText('Eid card', { timeout: 5_000 });
 });
+
+test('SVG export is well-formed XML carrying the layer tree', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByLabel('Templates').selectOption('poster');
+  const [dl] = await Promise.all([
+    page.waitForEvent('download', { timeout: 30_000 }),
+    win.getByLabel('Export SVG').click(),
+  ]);
+  const stream = await dl.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const c of stream ?? []) chunks.push(c as Buffer);
+  const text = Buffer.concat(chunks).toString('utf8');
+  expect(text.startsWith('<svg ')).toBe(true);
+  expect(text).toContain('</svg>');
+  const parsed = await page.evaluate((src) => {
+    const d = new DOMParser().parseFromString(src, 'image/svg+xml');
+    const err = d.querySelector('parsererror');
+    return { error: err ? err.textContent : null, groups: d.querySelectorAll('g').length, texts: d.querySelectorAll('text').length };
+  }, text);
+  expect(parsed.error).toBeNull();
+  expect(parsed.groups).toBeGreaterThanOrEqual(4);
+  expect(parsed.texts).toBeGreaterThanOrEqual(3);
+});
