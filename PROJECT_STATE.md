@@ -216,7 +216,25 @@ Tests: tests/unit/studio-model.test.ts (20) + tests/e2e/emu-studio.spec.ts
 reload, tabs, PNG export bytes, offline guarantee). Full gate at this
 commit: 183 unit + 139 e2e + size-limit + eslint all green.
 
-NEXT (phase 2): property panels (fills/effects/brand kit), snap toggle
-UI + rulers, text styles + font picker reusing the type-studio
-fontstore, image crop/filters via the image engine, PDF export via
-pdf-lib, shapes library, then templates + collections wiring.
+PHASE 2 LIVE (commit 5f040ba): property panel (unit-aware geometry, fill
+kinds + brand swatches, stroke, corner/sides, type ramp through the SHARED
+fontstore incl. user font files, image adj -> ctx.filter, effects CRUD,
+z-order/lock/hide, blend), rulers overlay (nice-step ticks, page origin,
+selection marker), snap/rulers/panel toolbar toggles, 6 template factories
+(model/templates.ts, pure seed layers, e2e-unit tested), real PDF export
+(studio/export/pdf.ts: primeImages settles async decodes, per-page JPEG at
+print dpi, pdf-lib lazy). Panel drags use begin/patchLive/500 ms-close
+gesture so one slider drag = one undo step.
+- More UI-lying lessons for the ledger: aria-label substring collisions
+  ('Export' matched 'Export PDF' - exact:true), .studio__tab class shared
+  with the + button, win-in animation breaks phone geometry asserts.
+- e2e persistence checks read IndexedDB directly (db 'emu', store 'state',
+  key prefix kv:studio.doc.) - imperceptible canvas pixel asserts beat
+  fighting fitView coordinates.
+Tests now: 13 studio e2e (185 unit / 143 e2e total). Studio chunk 20 kB of
+its 45 kB budget.
+
+NEXT: crop-as-rect over the image engine, PPTX/SVG export, guide dragging
+from rulers (pointer-events on ruler strips), multiple runs per paragraph,
+page reordering UI polish, collections wiring (Studio docs as collectible
+artifacts), onboarding empty-state.
