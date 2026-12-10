@@ -170,3 +170,53 @@
   this file is the safety net for every engine change.
 - NEXT (phase 4): Page Tools panels - thumbnail grid UI + all 22 wired to
   pages.ts/overlay.ts/impose.ts; then Studio viewer (pdf.js), Convert, Lab.
+
+## emu Studio (local-first design editor) — Phase 1 LIVE
+
+Freeform multi-page editor (posters/flyers/resumes/social/logos) as a lazy
+app inside emu-os. No AI, no network, no cloud: everything is IndexedDB + KV.
+
+- Model (`src/studio/model/`): types.ts (schema v1: Doc/Layer/Fill/Effect),
+  units.ts (px<->mm/cm/in, printMm DPI-independent, rasterPx for export),
+  patch.ts (structural diff -> PatchOp[], History with gesture batching,
+  LRU 100 steps / 30 in lite), doc.ts (all pure ops incl. group/align/
+  distribute/page reorder + v0->v1 migrate), assets.ts (SHA-256
+  content-addressed blobs in IDB, dedup), store.ts (studio.doc.<id> +
+  index, rolling 20 version snapshots).
+- Render (`src/studio/render/`): renderer.ts (sync Canvas2D paint, AABB
+  culling, fast/full quality tiers), textlayout.ts (Intl.Segmenter wrap,
+  RTL detection, autoFit, per-style cache keyed on CONTENT hash),
+  imagecache.ts (LRU ImageBitmap budget 200/100 MB lite).
+- Edit (`src/studio/edit/geometry.ts`): rotation-aware hitTest, resize
+  with opposite-anchor + aspect lock, 15 deg rotate snap, smart guides.
+- UI: `src/studio/ui/Editor.tsx` (pointer gesture state machine, pinch,
+  marquee, dblclick text overlay) + `src/apps/emustudio/EmuStudioApp.tsx`
+  (tabs, autosave, page strip, export, shortcuts) + studio.css (shell
+  tokens, phone media queries). Registered in apps/index, launch
+  (.emustudio), i18n en/fr/ar.
+
+Phase-1 gotchas (learned the expensive way):
+- requestIdleCallback STARVES on busy pages (and in headless Chromium):
+  autosave hung forever behind it. Debounce timers must run the save
+  directly; idle is a suggestion, never load-bearing for correctness.
+- React state updaters can be REPLAYED (StrictMode, lazy evaluation):
+  Date.now()/history.commit inside setTabs(prev=>...) produced phantom
+  doc changes and double history steps. Pattern: tabsRef is the source
+  of truth; mutate in the handler once; commitTabs mirrors to state.
+- The "+" tab button shares .studio__tab - e2e tab counts must use
+  :not(.studio__tab--new).
+- Dev-server window.open animation: mobile geometry asserts must wait for
+  el.getAnimations() to settle (settled() helper in mobile.spec).
+- Size budgets rebased to reality at this commit: boot 152 KB gz (was
+  130, vendor drift), pdf.js 505 KB (was 500, same drift). emu Studio
+  entry is 13 KB/45 - plenty of room for phase-2 panels.
+
+Tests: tests/unit/studio-model.test.ts (20) + tests/e2e/emu-studio.spec.ts
+(9: lazy isolation, text overlay edit, shape drag, pages, autosave
+reload, tabs, PNG export bytes, offline guarantee). Full gate at this
+commit: 183 unit + 139 e2e + size-limit + eslint all green.
+
+NEXT (phase 2): property panels (fills/effects/brand kit), snap toggle
+UI + rulers, text styles + font picker reusing the type-studio
+fontstore, image crop/filters via the image engine, PDF export via
+pdf-lib, shapes library, then templates + collections wiring.

@@ -28,6 +28,7 @@ const Markdown = lazy(() => import('./markdown/MarkdownApp'));
 const Paint = lazy(() => import('./paint/PaintApp'));
 const PdfTools = lazy(() => import('./pdftools/PdfToolsApp'));
 const PdfStudio = lazy(() => import('./pdf-studio/PdfStudioApp'));
+const EmuStudio = lazy(() => import('./emustudio/EmuStudioApp'));
 const PageTools = lazy(() => import('./page-tools/PageToolsApp'));
 const PdfConvert = lazy(() => import('./pdf-convert/PdfConvertApp'));
 const PdfLab = lazy(() => import('./pdf-lab/PdfLabApp'));
@@ -259,6 +260,20 @@ export const appRegistry: Record<string, AppDefinition> = {
     defaultSize: { w: 900, h: 620 },
     fileTypes: ['pdf'],
     keywords: ['pdf', 'merge', 'split', 'rotate', 'stamp', 'sign'],
+  },
+  'emu-studio': {
+    id: 'emu-studio',
+    title: 'emu Studio',
+    description: 'Design posters, presentations, PDFs and social posts from scratch - entirely offline.',
+    icon: 'palette',
+    // dedicated emu-studio artwork is pending the icon pipeline; borrow the
+    // paint tile so the registry-coverage contract holds meanwhile
+    iconId: 'paint',
+    category: 'productivity',
+    component: EmuStudio,
+    defaultSize: { w: 1200, h: 760 },
+    fileTypes: ['emustudio'],
+    keywords: ['design', 'poster', 'flyer', 'presentation', 'slides', 'resume', 'certificate', 'invitation', 'logo', 'banner', 'card', 'pdf design', 'social post', 'studio'],
   },
   'pdf-studio': {
     id: 'pdf-studio',

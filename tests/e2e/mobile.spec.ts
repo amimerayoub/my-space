@@ -19,6 +19,16 @@ async function phoneBoot(page: import('@playwright/test').Page) {
   await booted(page);
 }
 
+/* the win-in keyframe scales the window; box geometry only means
+   something once no animation is still running on it */
+async function settled(loc: import('@playwright/test').Locator) {
+  await loc.evaluate((el) => new Promise<void>((res) => {
+    const chk = () =>
+      el.getAnimations({ subtree: false }).some((a) => a.playState === 'running') ? void setTimeout(chk, 80) : res();
+    chk();
+  }));
+}
+
 test('the shell flags the phone and engages the auto lite profile', async ({ page }) => {
   await phoneBoot(page);
   await expect(page.locator('body')).toHaveAttribute('data-mobile', '1');
@@ -33,6 +43,7 @@ test('a launched app owns the whole screen and the dock stays inside it', async 
   await page.evaluate(() => dispatchEvent(new CustomEvent('emu:new-window', { detail: 'notes' })));
   const win = windowOf(page, 'notes');
   await expect(win).toBeVisible();
+  await settled(win);
   const box = (await win.boundingBox())!;
   expect(Math.abs(box.x)).toBeLessThan(1.5); // sub-pixel at deviceScaleFactor
   expect(Math.abs(box.width - 390)).toBeLessThan(1.5);
@@ -45,6 +56,7 @@ test('the suite shell stacks its tool rail on a phone', async ({ page }) => {
   await phoneBoot(page);
   await page.evaluate(() => dispatchEvent(new CustomEvent('emu:new-window', { detail: 'convert-lab' })));
   await expect(windowOf(page, 'convert-lab')).toBeVisible();
+  await settled(windowOf(page, 'convert-lab'));
   const side = page.locator('.cl__side');
   const main = page.locator('.cl__main');
   await expect(side).toBeVisible({ timeout: 10_000 });

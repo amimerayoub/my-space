@@ -1,0 +1,455 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AppProps } from '@/types';
+import { useT } from '@/services/i18n';
+import { useMachine } from '@/services/machine';
+import { computeLite } from '@/services/device';
+import { vfs } from '@/services/vfs';
+import { Editor, fitView } from '@/studio/ui/Editor';
+import { History } from '@/studio/model/patch';
+import { migrate } from '@/studio/model/doc';
+import type { Doc, Layer, TextLayer } from '@/studio/model/types';
+import { uid } from '@/studio/model/types';
+import { addLayer, createDoc, defaultImage, defaultShape, defaultText, duplicatePage, deletePage, insertPage, movePage, newPage, removeLayers } from '@/studio/model/doc';
+import { saveDoc, loadDoc, listDocs, pushVersion } from '@/studio/model/store';
+import { putAsset } from '@/studio/model/assets';
+import { decodeFile } from '@/image/engine/decode';
+import { imageCacheBytes } from '@/studio/render/imagecache';
+import type { View } from '@/studio/render/renderer';
+import '@/studio/studio.css';
+
+/* ---------------------------------------------------------------------------
+   emu Studio: multi-page freeform design editor. Tabs = documents (max 5).
+   History lives per tab; every mutation goes through setDoc which diffs and
+   records patches. Autosave debounces 800 ms into IndexedDB on idle.
+ ------------------------------------------------------------------------- */
+
+interface Tab {
+  id: string;
+  doc: Doc;
+  history: History;
+  saved: number; // 0 = dirty, else timestamp
+}
+
+const MAX_TABS = 5;
+
+export default function EmuStudioApp({ props }: AppProps) {
+  const t = useT();
+  const settings = useMachine((s) => s.settings);
+  const phone = useMachine((s) => s.phone);
+  const lite = computeLite(settings, phone);
+  const hooks = useMemo(() => ({ lowResource: settings.reducedMotion || lite }), [settings.reducedMotion, lite]);
+  const [tabs, setTabs] = useState<Tab[]>([]);
+  const [active, setActive] = useState('');
+  const [selection, setSelection] = useState<string[]>([]);
+  const [view, setView] = useState<View>({ scale: 0.5, tx: 40, ty: 40 });
+  const [editing, setEditing] = useState<TextLayer | null>(null);
+  const [snap] = useState(true);
+  const [showGuides] = useState(true);
+  const [pageId, setPageId] = useState('');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const openRef = useRef(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const tab = tabs.find((x) => x.id === active) ?? null;
+
+  // React may re-run state updaters (StrictMode replays, lazy evaluation);
+  // history commits and timestamps must NOT live inside them. tabsRef is the
+  // single source of truth; every mutation happens in the handler, once.
+  const tabsRef = useRef<Tab[]>([]);
+  const commitTabs = useCallback((next: Tab[]) => {
+    tabsRef.current = next;
+    setTabs(next);
+  }, []);
+
+  const newTab = useCallback((doc: Doc, makeActive = true) => {
+    const prev = tabsRef.current;
+    if (prev.some((x) => x.id === doc.id)) {
+      if (makeActive) setActive(doc.id);
+      return;
+    }
+    const next = [...prev, { id: doc.id, doc, history: new History(lite ? 30 : 100), saved: Date.now() }];
+    if (next.length > MAX_TABS) next.shift();
+    commitTabs(next);
+    if (makeActive) {
+      setActive(doc.id);
+      setPageId(doc.pages[0]!.id);
+      setSelection([]);
+    }
+  }, [lite, commitTabs]);
+
+  /* boot: restore last session's tabs (ids only) + external file opens */
+  useEffect(() => {
+    if (openRef.current) return;
+    openRef.current = true;
+    void (async () => {
+      const recent = await listDocs();
+      const first = recent[0];
+      if (first) {
+        const doc = await loadDoc(first.id);
+        if (doc) newTab(doc);
+      }
+      if (!recent.length) newTab(createDoc(t('studio.untitled'), {}, 'blank'));
+      const blob = props.received instanceof Blob ? (props.received as Blob) : null;
+      const nodeId = typeof props.nodeId === 'string' ? props.nodeId : null;
+      let text = '';
+      if (blob) text = await blob.text();
+      else if (nodeId) {
+        const f = await vfs.readBlob(nodeId);
+        if (f) text = await f.text();
+      }
+      if (text) {
+        try {
+          newTab(migrate(JSON.parse(text)), true);
+        } catch {
+          useMachine.getState().notify({ title: t('studio.badfile'), kind: 'error' });
+        }
+      }
+    })();
+  }, [props.received, props.nodeId, newTab, t]);
+
+  /* fit when the active doc changes */
+  useEffect(() => {
+    if (!tab || !wrapRef.current) return;
+    const r = wrapRef.current.getBoundingClientRect();
+    setView(fitView(tab.doc, { w: r.width, h: r.height }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refit only on page/doc size changes
+  }, [active, tab?.doc.size.w, tab?.doc.size.h]);
+
+  /* autosave: debounced 800 ms after the last change */
+  useEffect(() => {
+    if (!tab) return;
+    const doc = tab.doc;
+    const id = window.setTimeout(() => {
+      void saveDoc(doc)
+        .then(() => {
+          const saved = Date.now();
+          commitTabs(tabsRef.current.map((x) => (x.id === doc.id ? { ...x, saved } : x)));
+        })
+        .catch(() => {
+          /* storage full or unavailable: the doc stays in memory; the version interval retries */
+        });
+    }, 800);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- keyed on the doc reference itself
+  }, [tab?.doc, tab?.id, commitTabs]);
+
+  /* periodic version snapshots while dirty */
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const cur = tabsRef.current.find((x) => x.id === active);
+      if (cur && cur.saved < cur.doc.meta.modified) void pushVersion(cur.doc);
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [active]);
+
+  const setDoc = useCallback(
+    (fn: (d: Doc) => Doc, label?: string) => {
+      const cur = tabsRef.current.find((x) => x.id === active);
+      if (!cur) return;
+      const before = cur.doc;
+      const after = fn(structuredClone(before));
+      if (label) cur.history.commit(label, before, after);
+      commitTabs(tabsRef.current.map((x) => (x.id === active ? { ...x, doc: after } : x)));
+    },
+    [active, commitTabs],
+  );
+
+  const patchLive = useCallback((fn: (d: Doc) => Doc) => setDoc(fn), [setDoc]);
+
+  const beginGesture = useCallback(
+    (label: string) => {
+      const cur = tabsRef.current.find((x) => x.id === active);
+      if (cur) cur.history.begin(label, cur.doc);
+    },
+    [active],
+  );
+
+  const endGesture = useCallback(() => {
+    const cur = tabsRef.current.find((x) => x.id === active);
+    if (cur) cur.history.end(cur.doc);
+  }, [active]);
+
+  const undo = useCallback(() => {
+    const cur = tabsRef.current.find((x) => x.id === active);
+    if (!cur) return;
+    const r = cur.history.undo(cur.doc);
+    if (r) commitTabs(tabsRef.current.map((x) => (x.id === cur.id ? { ...x, doc: r.next as Doc } : x)));
+  }, [active, commitTabs]);
+
+  const redo = useCallback(() => {
+    const cur = tabsRef.current.find((x) => x.id === active);
+    if (!cur) return;
+    const r = cur.history.redo(cur.doc);
+    if (r) commitTabs(tabsRef.current.map((x) => (x.id === cur.id ? { ...x, doc: r.next as Doc } : x)));
+  }, [active, commitTabs]);
+
+  const page = tab?.doc.pages.find((p) => p.id === pageId) ?? tab?.doc.pages[0] ?? null;
+
+  /* ------------------------------ commands -------------------------------- */
+
+  const addText = () => {
+    if (!tab || !page) return;
+    const l = defaultText({ x: Math.round(tab.doc.size.w * 0.2), y: Math.round(tab.doc.size.h * 0.3), w: Math.round(tab.doc.size.w * 0.6), h: 90 });
+    setDoc((d) => addLayer(d, page.id, l), 'add text');
+    setSelection([l.id]);
+  };
+
+  const addShape = (path: 'rect' | 'ellipse' | 'triangle' | 'star' | 'line') => {
+    if (!tab || !page) return;
+    const s = path === 'line' ? 6 : 200;
+    const l = defaultShape(path, { x: Math.round(tab.doc.size.w * 0.3), y: Math.round(tab.doc.size.h * 0.3), w: path === 'line' ? 300 : 200, h: path === 'line' ? s : 200 });
+    setDoc((d) => addLayer(d, page.id, l), 'add shape');
+    setSelection([l.id]);
+  };
+
+  const addImage = async (files: FileList | File[]) => {
+    if (!tab || !page) return;
+    for (const f of Array.from(files)) {
+      if (!f.type.startsWith('image/')) continue;
+      const dec = await decodeFile(f, { maxSide: 4096 });
+      const ref = await putAsset(f, 'image', f.name, { w: dec.w, h: dec.h });
+      const maxW = tab.doc.size.w * 0.7;
+      const k = Math.min(1, maxW / ref.w!);
+      const l = defaultImage(ref.hash, Math.round(ref.w! * k), Math.round(ref.h! * k), { x: Math.round((tab.doc.size.w - ref.w! * k) / 2), y: Math.round((tab.doc.size.h - ref.h! * k) / 2) });
+      setDoc((d) => ({ ...addLayer(d, page.id, l), assets: { ...d.assets, [ref.hash]: ref } }), 'add image');
+      setSelection([l.id]);
+      dec.bitmap.close();
+    }
+  };
+
+  const del = () => {
+    if (!tab || !page || !selection.length) return;
+    setDoc((d) => removeLayers(d, page.id, new Set(selection)), 'delete');
+    setSelection([]);
+  };
+
+  const duplicate = () => {
+    if (!tab || !page || !selection.length) return;
+    const ids: string[] = [];
+    setDoc((d) => {
+      let dd = d;
+      for (const l of page.layers) {
+        if (!selection.includes(l.id)) continue;
+        const copy = structuredClone(l) as Layer;
+        copy.id = uid(l.type[0]);
+        copy.x += 24;
+        copy.y += 24;
+        if (copy.type === 'group') {
+          const re = (c: Layer): void => {
+            c.id = uid(c.type[0]);
+            if (c.type === 'group') c.children.forEach(re);
+          };
+          copy.children.forEach(re);
+        }
+        ids.push(copy.id);
+        dd = addLayer(dd, page.id, copy);
+      }
+      return dd;
+    }, 'duplicate');
+    setSelection(ids);
+  };
+
+  const nudge = (dx: number, dy: number) => {
+    if (!tab || !page || !selection.length) return;
+    setDoc((d) => ({
+      ...d,
+      pages: d.pages.map((pg) => (pg.id === page.id ? { ...pg, layers: pg.layers.map((l) => (selection.includes(l.id) ? ({ ...l, x: l.x + dx, y: l.y + dy } as Layer) : l)) } : pg)),
+    }), 'move');
+  };
+
+  /* ------------------------------ shortcuts ------------------------------- */
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement).tagName;
+      if (tag === 'TEXTAREA' || tag === 'INPUT' || (e.target as HTMLElement).isContentEditable) return;
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if (mod && (e.key.toLowerCase() === 'y' || (e.key.toLowerCase() === 'z' && e.shiftKey))) {
+        e.preventDefault();
+        redo();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (selection.length) {
+          e.preventDefault();
+          del();
+        }
+      } else if (mod && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        duplicate();
+      } else if (mod && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setSelection(page ? page.layers.filter((l) => !l.locked).map((l) => l.id) : []);
+      } else if (e.key === 'Escape') {
+        setSelection([]);
+        setEditing(null);
+      } else if (e.key.startsWith('Arrow') && selection.length) {
+        e.preventDefault();
+        const k = e.shiftKey ? 10 : 1;
+        nudge(e.key === 'ArrowLeft' ? -k : e.key === 'ArrowRight' ? k : 0, e.key === 'ArrowUp' ? -k : e.key === 'ArrowDown' ? k : 0);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  /* ------------------------------- text edit ------------------------------ */
+
+  const commitText = (text: string) => {
+    if (!tab || !page || !editing) return;
+    setDoc((d) => ({
+      ...d,
+      pages: d.pages.map((pg) =>
+        pg.id === page.id
+          ? { ...pg, layers: pg.layers.map((l) => (l.id === editing.id && l.type === 'text' ? ({ ...l, runs: [{ ...l.runs[0]!, text }] } as Layer) : l)) }
+          : pg,
+      ),
+    }), 'edit text');
+  };
+
+  const editBox = useMemo(() => {
+    if (!editing) return null;
+    return { left: view.tx + editing.x * view.scale, top: view.ty + editing.y * view.scale, width: editing.w * view.scale, height: editing.h * view.scale, font: (editing.runs[0]?.size ?? 16) * view.scale, color: editing.runs[0]?.color ?? '#000', align: editing.align, dir: editing.dir === 'auto' ? undefined : editing.dir, lh: editing.lh };
+  }, [editing, view]);
+
+  /* -------------------------------- render -------------------------------- */
+
+  if (!tab || !page) return <div className="studio-loading">{t('studio.opening')}</div>;
+
+  const cur = tab;
+  return (
+    <div className="studio" data-testid="emu-studio">
+      <header className="studio__bar">
+        <div className="studio__tabs" role="tablist">
+          {tabs.map((x) => (
+            <button key={x.id} type="button" role="tab" aria-selected={x.id === active} className={`studio__tab ${x.id === active ? 'is-on' : ''}`} onClick={() => { setActive(x.id); setPageId(x.doc.pages[0]!.id); setSelection([]); }}>
+              <span className="studio__tab-name">{x.doc.name}</span>
+              {x.saved < x.doc.meta.modified && <span className="studio__dot" aria-hidden />}
+            </button>
+          ))}
+          <button type="button" className="studio__tab studio__tab--new" aria-label={t('studio.newdoc')} onClick={() => newTab(createDoc(t('studio.untitled'), {}, 'blank'))}>+</button>
+        </div>
+        <div className="studio__tools">
+          <button type="button" className="studio__btn" onClick={addText} title={t('studio.addtext')}>T</button>
+          <button type="button" className="studio__btn" onClick={() => addShape('rect')} title={t('studio.addshape')}>▢</button>
+          <button type="button" className="studio__btn" onClick={() => addShape('ellipse')} title={t('studio.addellipse')}>◯</button>
+          <button type="button" className="studio__btn" onClick={() => fileRef.current?.click()} title={t('studio.addimage')}>▣</button>
+          <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files && void addImage(e.target.files)} />
+          <span className="studio__sep" />
+          <button type="button" className="studio__btn" onClick={undo} disabled={!cur.history.canUndo} aria-label={t('studio.undo')}>↶</button>
+          <button type="button" className="studio__btn" onClick={redo} disabled={!cur.history.canRedo} aria-label={t('studio.redo')}>↷</button>
+          <span className="studio__sep" />
+          <button type="button" className="studio__btn" onClick={() => { const r = wrapRef.current?.getBoundingClientRect(); if (r) setView(fitView(tab.doc, { w: r.width, h: r.height })); }} aria-label={t('studio.fit')}>⤢</button>
+          <span className="studio__zoom">{Math.round(view.scale * 100)}%</span>
+          <span className="studio__sep" />
+          <button type="button" className="studio__btn studio__btn--accent" onClick={() => void exportPng(tab, page.id, hooks.lowResource)} aria-label={t('studio.export')}>PNG</button>
+        </div>
+      </header>
+
+      <div className="studio__body" ref={wrapRef}>
+        <Editor
+          doc={tab.doc}
+          pageId={page.id}
+          hooks={hooks}
+          selection={selection}
+          onSelect={setSelection}
+          patchLive={patchLive}
+          beginGesture={beginGesture}
+          endGesture={endGesture}
+          onTextEdit={(l) => setEditing(l)}
+          view={view}
+          setView={setView}
+          showGuides={showGuides}
+          snap={snap}
+        />
+        {editBox && editing && (
+          <textarea
+            className="studio__tedit"
+            autoFocus
+            style={{ left: editBox.left, top: editBox.top, width: editBox.width, height: editBox.height, fontSize: editBox.font, color: editBox.color, textAlign: editBox.align as never, lineHeight: editBox.lh, direction: editBox.dir as never }}
+            value={editing.runs[0]?.text ?? ''}
+            onChange={(e) => {
+              const text = e.target.value;
+              setEditing({ ...editing, runs: [{ ...editing.runs[0]!, text }] });
+              commitText(text);
+            }}
+            onBlur={() => setEditing(null)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                e.stopPropagation();
+                setEditing(null);
+              }
+              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) setEditing(null);
+            }}
+            data-testid="studio-tedit"
+          />
+        )}
+      </div>
+
+      <footer className="studio__foot">
+        <div className="studio__pages">
+          {tab.doc.pages.map((pg, i) => (
+            <span key={pg.id} className={`studio__page ${pg.id === page.id ? 'is-on' : ''}`}>
+              <button type="button" onClick={() => { setPageId(pg.id); setSelection([]); }} aria-label={`${t('studio.page')} ${i + 1}`}>{i + 1}</button>
+              <button type="button" className="studio__page-x" aria-label={t('studio.delpage')} onClick={() => delPage(pg.id)}>×</button>
+            </span>
+          ))}
+          <button type="button" className="studio__page-add" onClick={addPage} aria-label={t('studio.addpage')}>+</button>
+          <button type="button" onClick={dupPage}>{t('studio.duppage')}</button>
+          <button type="button" onClick={() => shiftPage(-1)}>◀</button>
+          <button type="button" onClick={() => shiftPage(1)}>▶</button>
+        </div>
+        <span className="studio__save" data-testid="studio-save">{cur.saved >= tab.doc.meta.modified ? t('studio.saved') : t('studio.saving')}</span>
+        <span className="studio__mem">{(imageCacheBytes() / 1048576).toFixed(0)} MB</span>
+        <span className="studio__local">{t('img.status.local')}</span>
+      </footer>
+    </div>
+  );
+
+  /* page strip handlers (kept out of JSX for readability) */
+  function delPage(id: string): void {
+    const nd = deletePage(tab!.doc, id);
+    commitTabs(tabsRef.current.map((x) => (x.id === active ? { ...x, doc: nd } : x)));
+    setPageId(nd.pages[0]!.id);
+  }
+  function addPage(): void {
+    const at = tab!.doc.pages.findIndex((x) => x.id === page!.id) + 1;
+    const np = newPage();
+    const nd = insertPage(tab!.doc, at, np);
+    commitTabs(tabsRef.current.map((x) => (x.id === active ? { ...x, doc: nd } : x)));
+    setPageId(np.id);
+  }
+  function dupPage(): void {
+    const r = duplicatePage(tab!.doc, page!.id);
+    commitTabs(tabsRef.current.map((x) => (x.id === active ? { ...x, doc: r.doc } : x)));
+    setPageId(r.newId);
+  }
+  function shiftPage(dir: number): void {
+    const i = tab!.doc.pages.findIndex((x) => x.id === page!.id);
+    const j = i + dir;
+    if (j < 0 || j >= tab!.doc.pages.length) return;
+    commitTabs(tabsRef.current.map((x) => (x.id === active ? { ...x, doc: movePage(x.doc, i, j) } : x)));
+  }
+}
+
+/* Minimal Phase 1 export: current page as PNG at 2x. The full export suite
+   (PDF/PPTX/SVG/scales/page ranges) lands in phase 5. */
+async function exportPng(tab: Tab, pageId: string, low: boolean): Promise<void> {
+  const { paintPage } = await import('@/studio/render/renderer');
+  const page = tab.doc.pages.find((p) => p.id === pageId)!;
+  const scale = 2;
+  const c = document.createElement('canvas');
+  c.width = tab.doc.size.w * scale;
+  c.height = tab.doc.size.h * scale;
+  const ctx = c.getContext('2d')!;
+  paintPage(ctx, tab.doc, page, { scale, tx: 0, ty: 0 }, { lowResource: low }, true, { w: c.width, h: c.height });
+  const blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png'));
+  if (!blob) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${tab.doc.name.replace(/[^\w-]+/g, '_')}-p${tab.doc.pages.findIndex((x) => x.id === pageId) + 1}.png`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+  useMachine.getState().notify({ title: 'PNG', body: 'PDF / PPTX / SVG export arrives with the Studio export phase.', kind: 'info' });
+}

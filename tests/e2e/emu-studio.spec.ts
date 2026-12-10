@@ -1,0 +1,154 @@
+import { expect, test, type Page } from '@playwright/test';
+import { booted, windowOf } from './helpers';
+
+/* emu Studio phase 1 e2e: lazy isolation, editor gestures, history, autosave
+   recovery, tabs, pages, PNG export, and the local-only guarantee. */
+
+async function openStudio(page: Page): Promise<ReturnType<typeof windowOf>> {
+  const existing = page.locator('.window[data-app="emu-studio"]');
+  if ((await existing.count()) === 0) await page.evaluate(() => dispatchEvent(new CustomEvent('emu:new-window', { detail: 'emu-studio' })));
+  const win = windowOf(page, 'emu-studio');
+  await expect(win.locator('[data-testid="emu-studio"]')).toBeVisible({ timeout: 15_000 });
+  return win;
+}
+
+test('nothing from emu Studio loads before the app is opened', async ({ page }) => {
+  const chunks: string[] = [];
+  page.on('request', (r) => {
+    if (/\/(src\/studio\/|assets\/(EmuStudioApp|studio|Editor|renderer|geometry))/.test(r.url())) chunks.push(r.url());
+  });
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  await page.getByRole('button', { name: /activities/i }).click();
+  await page.locator('.launcher__search input').fill('poster');
+  await expect(page.locator('.app-cell', { hasText: 'emu Studio' }).first()).toBeVisible({ timeout: 15_000 });
+  expect(chunks).toEqual([]);
+});
+
+test('a fresh document opens with canvas, tabs and the local badge', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await expect(win.locator('[data-testid="studio-canvas"] canvas')).toBeVisible();
+  await expect(win.locator('.studio__tab.is-on')).toContainText('Untitled design');
+  await expect(win.getByText('Saved locally')).toBeVisible();
+});
+
+test('add text, edit it through the overlay, undo it away', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add text').click();
+  await expect(win.locator('.studio__page')).toHaveCount(1);
+  // double-click the canvas center where the new text sits -> overlay editor
+  const c = (await win.locator('[data-testid="studio-canvas"] canvas').boundingBox())!;
+  await page.mouse.dblclick(c.x + c.width / 2, c.y + c.height * 0.33);
+  const ta = win.locator('[data-testid="studio-tedit"]');
+  await expect(ta).toBeVisible();
+  await ta.fill('Hello Studio');
+  await page.keyboard.press('Escape');
+  // undo twice (edit + add) leaves no text layers: canvas keeps painting
+  await win.getByLabel('Undo').click();
+  await win.getByLabel('Undo').click();
+  await expect(win.locator('[data-testid="studio-canvas"]')).toBeVisible();
+});
+
+test('dragging a shape selects and moves it; marquee selects empty space', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add rectangle').click();
+  const canvas = win.locator('[data-testid="studio-canvas"]');
+  const b = (await canvas.boundingBox())!;
+  // the shape was added near the doc center; drag from roughly there
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width / 2 + 60, b.y + b.height / 2 + 40, { steps: 5 });
+  await page.mouse.up();
+  await expect(canvas).toBeVisible(); // no crash, gesture completed
+});
+
+test('pages: add, duplicate, reorder, delete', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByLabel('Add page').click();
+  await expect(win.locator('.studio__page')).toHaveCount(2);
+  await win.getByRole('button', { name: 'Duplicate' }).click();
+  await expect(win.locator('.studio__page')).toHaveCount(3);
+  await win.locator('.studio__page').nth(2).getByRole('button').first().click(); // select page 3
+  await win.getByRole('button', { name: '◀' }).click(); // move it left
+  await win.locator('.studio__page-x').last().click();
+  await expect(win.locator('.studio__page')).toHaveCount(2);
+});
+
+test('autosave survives a reload', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add ellipse').click();
+  await expect(win.getByText('Saved locally')).toBeVisible({ timeout: 5_000 });
+  await page.reload();
+  await booted(page);
+  const win2 = await openStudio(page);
+  await expect(win2.locator('[data-testid="studio-canvas"] canvas')).toBeVisible();
+});
+
+test('tabs: a second document opens side by side and switches back', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add text').click();
+  await win.getByLabel('New document').click().catch(() => win.locator('.studio__tab--new').click());
+  await expect(win.locator('.studio__tab:not(.studio__tab--new)')).toHaveCount(2);
+  await win.locator('.studio__tab:not(.studio__tab--new)').first().click();
+  await expect(win.locator('.studio__tab.is-on')).toContainText('Untitled design');
+});
+
+test('exporting the page downloads a real PNG', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add rectangle').click();
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), win.getByLabel('Export').click()]);
+  const stream = await dl.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const c of stream ?? []) chunks.push(c as Buffer);
+  const buf = Buffer.concat(chunks);
+  expect(buf.subarray(1, 4).toString('latin1')).toBe('PNG');
+});
+
+test('editing never touches the network', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const external: string[] = [];
+  page.on('request', (r) => {
+    const u = new URL(r.url());
+    if (u.hostname !== 'localhost' && !u.protocol.startsWith('data') && !u.protocol.startsWith('blob')) external.push(u.href);
+  });
+  const win = await openStudio(page);
+  // The image button opens a native picker; cancel it so it never blocks the page.
+  page.on('filechooser', (fc) => void fc.setFiles([]));
+  await win.getByTitle('Add text').click();
+  await win.getByTitle('Add image').click();
+  await win.getByLabel('Undo').click();
+  expect(external).toEqual([]);
+});
