@@ -104,6 +104,8 @@ export interface ImageLayer extends LayerBase {
   flipX: boolean;
   flipY: boolean;
   alt?: string;
+  /** paint-time adjustments (ctx.filter); neutral when omitted */
+  adj?: { br?: number; co?: number; sa?: number; ga?: number; bl?: number };
 }
 
 export interface GroupLayer extends LayerBase {
@@ -128,6 +130,7 @@ export interface Page {
   transition?: Transition;
   guides?: Guide[];
   bleed?: Bleed; // overrides doc bleed when set
+  template?: string; // template id the page/doc was seeded from
 }
 
 export interface AssetRef {

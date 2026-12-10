@@ -192,3 +192,33 @@ describe('selection geometry', () => {
     expect(b.h).toBeCloseTo(10, 0);
   });
 });
+
+/* ---------------------------- phase 2: templates --------------------------- */
+
+describe('templates', () => {
+  it('every template builds a valid, migratable doc with layers', async () => {
+    const { TEMPLATES, docFromTemplate } = await import('@/studio/model/templates');
+    const { migrate } = await import('@/studio/model/doc');
+    expect(TEMPLATES.length).toBeGreaterThanOrEqual(6);
+    for (const tpl of TEMPLATES) {
+      const doc = docFromTemplate(tpl.id, 'x');
+      expect(doc.pages[0]!.layers.length, tpl.id).toBeGreaterThan(1);
+      const back = migrate(JSON.parse(JSON.stringify(doc)));
+      expect(back.pages[0]!.layers.length).toBe(doc.pages[0]!.layers.length);
+      expect(doc.size.w).toBeGreaterThan(0);
+      expect(doc.size.h).toBeGreaterThan(0);
+      expect(doc.meta.kind).toBe(tpl.kind);
+      for (const l of doc.pages[0]!.layers) {
+        expect(l.w, `${tpl.id} layer w`).toBeGreaterThan(0);
+        expect(l.h, `${tpl.id} layer h`).toBeGreaterThan(0);
+        expect(Number.isFinite(l.x + l.y)).toBe(true);
+      }
+    }
+  });
+  it('unknown template id degrades to a blank doc', async () => {
+    const { docFromTemplate } = await import('@/studio/model/templates');
+    const doc = docFromTemplate('nope', 'x');
+    expect(doc.pages[0]!.layers).toHaveLength(0);
+    expect(doc.meta.kind).toBe('custom');
+  });
+});

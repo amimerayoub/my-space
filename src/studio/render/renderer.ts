@@ -215,6 +215,17 @@ interface ImgState {
 }
 const imgStates = new Map<string, ImgState>(); // layerId -> state
 
+function adjFilter(a: ImageLayer['adj']): string {
+  if (!a) return 'none';
+  const parts: string[] = [];
+  if (a.br != null && a.br !== 1) parts.push(`brightness(${a.br})`);
+  if (a.co != null && a.co !== 1) parts.push(`contrast(${a.co})`);
+  if (a.sa != null && a.sa !== 1) parts.push(`saturate(${a.sa})`);
+  if (a.ga) parts.push(`grayscale(${a.ga})`);
+  if (a.bl) parts.push(`blur(${a.bl}px)`);
+  return parts.length ? parts.join(' ') : 'none';
+}
+
 function drawImage(ctx: CanvasRenderingContext2D, l: ImageLayer, hooks: Hooks, view: View): boolean {
   const st = imgStates.get(l.id);
   if (!st) {
@@ -238,6 +249,8 @@ function drawImage(ctx: CanvasRenderingContext2D, l: ImageLayer, hooks: Hooks, v
     ctx.clip();
   }
   ctx.save();
+  const f = adjFilter(l.adj);
+  if (f !== 'none' && 'filter' in ctx) ctx.filter = f;
   ctx.translate(l.flipX ? l.w : 0, l.flipY ? l.h : 0);
   ctx.scale(l.flipX ? -1 : 1, l.flipY ? -1 : 1);
   drawFit(ctx, st.bmp, l);
@@ -352,6 +365,27 @@ export function paintPage(ctx: CanvasRenderingContext2D, doc: Doc, page: Page, v
 
 export function forgetLayerImage(id: string): void {
   imgStates.delete(id);
+}
+
+/** Await every image decode on a page so a following paintPage is
+    deterministic (export paths must not ship placeholder rectangles). */
+export async function primeImages(page: Page, side: number, lowResource: boolean): Promise<void> {
+  const jobs: Promise<void>[] = [];
+  const walk = (layers: Layer[]) => {
+    for (const l of layers) {
+      if (l.type === 'image') {
+        jobs.push(
+          getProxy(l.hash, side, lowResource).then((bmp) => {
+            imgStates.set(l.id, { bmp });
+          }),
+        );
+        continue;
+      }
+      if (l.type === 'group') walk(l.children);
+    }
+  };
+  walk(page.layers);
+  await Promise.all(jobs);
 }
 
 export function pageOf(doc: Doc, id: string): Page {

@@ -5,9 +5,13 @@ import { useMachine } from '@/services/machine';
 import { computeLite } from '@/services/device';
 import { vfs } from '@/services/vfs';
 import { Editor, fitView } from '@/studio/ui/Editor';
+import { Panel } from '@/studio/ui/Panel';
+import { Rulers } from '@/studio/ui/Rulers';
 import { History } from '@/studio/model/patch';
 import { migrate } from '@/studio/model/doc';
-import type { Doc, Layer, TextLayer } from '@/studio/model/types';
+import { mapPage, updateLayer, zOrder } from '@/studio/model/doc';
+import { docFromTemplate, TEMPLATES } from '@/studio/model/templates';
+import type { Doc, Layer, TextLayer, Unit } from '@/studio/model/types';
 import { uid } from '@/studio/model/types';
 import { addLayer, createDoc, defaultImage, defaultShape, defaultText, duplicatePage, deletePage, insertPage, movePage, newPage, removeLayers } from '@/studio/model/doc';
 import { saveDoc, loadDoc, listDocs, pushVersion } from '@/studio/model/store';
@@ -43,8 +47,12 @@ export default function EmuStudioApp({ props }: AppProps) {
   const [selection, setSelection] = useState<string[]>([]);
   const [view, setView] = useState<View>({ scale: 0.5, tx: 40, ty: 40 });
   const [editing, setEditing] = useState<TextLayer | null>(null);
-  const [snap] = useState(true);
+  const [snap, setSnap] = useState(true);
   const [showGuides] = useState(true);
+  const [rulers, setRulers] = useState(!phone);
+  const [panel, setPanel] = useState(!phone);
+  const [unit, setUnit] = useState<Unit>('px');
+  const [busy, setBusy] = useState(false);
   const [pageId, setPageId] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const openRef = useRef(false);
@@ -194,10 +202,10 @@ export default function EmuStudioApp({ props }: AppProps) {
     setSelection([l.id]);
   };
 
-  const addShape = (path: 'rect' | 'ellipse' | 'triangle' | 'star' | 'line') => {
+  const addShape = (path: 'rect' | 'ellipse' | 'triangle' | 'diamond' | 'star' | 'polygon' | 'heart' | 'line' | 'arrow') => {
     if (!tab || !page) return;
-    const s = path === 'line' ? 6 : 200;
-    const l = defaultShape(path, { x: Math.round(tab.doc.size.w * 0.3), y: Math.round(tab.doc.size.h * 0.3), w: path === 'line' ? 300 : 200, h: path === 'line' ? s : 200 });
+    const s = path === 'line' || path === 'arrow' ? 6 : 200;
+    const l = defaultShape(path, { x: Math.round(tab.doc.size.w * 0.3), y: Math.round(tab.doc.size.h * 0.3), w: path === 'line' || path === 'arrow' ? 300 : 200, h: path === 'line' || path === 'arrow' ? s : 200 });
     setDoc((d) => addLayer(d, page.id, l), 'add shape');
     setSelection([l.id]);
   };
@@ -255,6 +263,56 @@ export default function EmuStudioApp({ props }: AppProps) {
       ...d,
       pages: d.pages.map((pg) => (pg.id === page.id ? { ...pg, layers: pg.layers.map((l) => (selection.includes(l.id) ? ({ ...l, x: l.x + dx, y: l.y + dy } as Layer) : l)) } : pg)),
     }), 'move');
+  };
+
+  /* --------------------------- panel plumbing ------------------------------ */
+
+  const liveLayer = (id: string, patch: Partial<Layer>) => {
+    if (!page) return;
+    patchLive((d) => updateLayer(d, page.id, id, patch));
+  };
+  const commitLayer = (id: string, patch: Partial<Layer>, label: string) => {
+    if (!page) return;
+    setDoc((d) => updateLayer(d, page.id, id, patch), label);
+  };
+  const commitFill = (id: string, fill: import('@/studio/model/types').Fill, label: string) => commitLayer(id, { fill } as Partial<Layer>, label);
+  const commitFx = (id: string, fx: import('@/studio/model/types').Effect[], label: string) => commitLayer(id, { fx } as Partial<Layer>, label);
+  const commitRun = (id: string, patch: Partial<import('@/studio/model/types').TextRun>, label: string) => {
+    if (!page) return;
+    setDoc(
+      (d) =>
+        mapPage(d, page.id, (p) => ({
+          ...p,
+          layers: p.layers.map((l) => (l.id === id && l.type === 'text' ? ({ ...l, runs: l.runs.map((r) => ({ ...r, ...patch })) } as Layer) : l)),
+        })),
+      label,
+    );
+  };
+  const commitPage = (fn: (p: import('@/studio/model/types').Page) => import('@/studio/model/types').Page, label: string) => {
+    if (!page) return;
+    setDoc((d) => mapPage(d, page.id, fn), label);
+  };
+  const zOp = (dir: 'front' | 'back' | 'forward' | 'backward') => {
+    if (!page || selection.length !== 1) return;
+    setDoc((d) => zOrder(d, page.id, selection[0]!, dir), 'z-order');
+  };
+
+  const doExportPdf = async () => {
+    if (!tab) return;
+    setBusy(true);
+    try {
+      const { exportPdf: topdf } = await import('@/studio/export/pdf');
+      const blob = await topdf(tab.doc, { lowResource: hooks.lowResource });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${tab.doc.name.replace(/[^\w-]+/g, '_')}.pdf`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
+    } catch (e) {
+      useMachine.getState().notify({ title: t('studio.exportfail'), body: String(e instanceof Error ? e.message : e), kind: 'error' });
+    } finally {
+      setBusy(false);
+    }
   };
 
   /* ------------------------------ shortcuts ------------------------------- */
@@ -336,6 +394,19 @@ export default function EmuStudioApp({ props }: AppProps) {
           <button type="button" className="studio__btn" onClick={() => addShape('ellipse')} title={t('studio.addellipse')}>◯</button>
           <button type="button" className="studio__btn" onClick={() => fileRef.current?.click()} title={t('studio.addimage')}>▣</button>
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => e.target.files && void addImage(e.target.files)} />
+          <select className="studio__sel" value="" aria-label={t('studio.shapes')} onChange={(e) => { const v = e.target.value as '' | 'triangle'; if (v) { addShape(v); e.target.selectedIndex = 0; } }}>
+            <option value="">◇+</option>
+            {(['triangle', 'diamond', 'star', 'polygon', 'heart', 'line', 'arrow'] as const).map((sp) => <option key={sp} value={sp}>{sp}</option>)}
+          </select>
+          <span className="studio__sep" />
+          <select className="studio__sel" value="" aria-label={t('studio.templates')} onChange={(e) => { const v = e.target.value; if (v) { newTab(docFromTemplate(v, t(`studio.tpl.${v}`))); e.target.selectedIndex = 0; } }}>
+            <option value="">▤</option>
+            {TEMPLATES.map((tp) => <option key={tp.id} value={tp.id}>{tp.name}</option>)}
+          </select>
+          <span className="studio__sep" />
+          <button type="button" className={`studio__btn ${snap ? 'is-on' : ''}`} onClick={() => setSnap((s) => !s)} aria-label={t('studio.snap')} aria-pressed={snap}>🧲</button>
+          <button type="button" className={`studio__btn ${rulers ? 'is-on' : ''}`} onClick={() => setRulers((s) => !s)} aria-label={t('studio.rulers')} aria-pressed={rulers}>▦</button>
+          <button type="button" className={`studio__btn ${panel ? 'is-on' : ''}`} onClick={() => setPanel((s) => !s)} aria-label={t('studio.panel')} aria-pressed={panel}>◧</button>
           <span className="studio__sep" />
           <button type="button" className="studio__btn" onClick={undo} disabled={!cur.history.canUndo} aria-label={t('studio.undo')}>↶</button>
           <button type="button" className="studio__btn" onClick={redo} disabled={!cur.history.canRedo} aria-label={t('studio.redo')}>↷</button>
@@ -344,9 +415,11 @@ export default function EmuStudioApp({ props }: AppProps) {
           <span className="studio__zoom">{Math.round(view.scale * 100)}%</span>
           <span className="studio__sep" />
           <button type="button" className="studio__btn studio__btn--accent" onClick={() => void exportPng(tab, page.id, hooks.lowResource)} aria-label={t('studio.export')}>PNG</button>
+          <button type="button" className="studio__btn studio__btn--accent" onClick={() => void doExportPdf()} disabled={busy} aria-label={t('studio.exportpdf')}>{busy ? '…' : 'PDF'}</button>
         </div>
       </header>
 
+      <div className="studio__mid">
       <div className="studio__body" ref={wrapRef}>
         <Editor
           doc={tab.doc}
@@ -385,6 +458,29 @@ export default function EmuStudioApp({ props }: AppProps) {
             data-testid="studio-tedit"
           />
         )}
+        {rulers && <Rulers view={view} doc={tab.doc} selection={page.layers.filter((l) => selection.includes(l.id))} unit={unit} />}
+      </div>
+      {panel && (
+        <Panel
+          t={t}
+          doc={tab.doc}
+          page={page}
+          selected={page.layers.filter((l) => selection.includes(l.id))}
+          unit={unit}
+          setUnit={setUnit}
+          patchLive={liveLayer}
+          begin={beginGesture}
+          end={endGesture}
+          commitLayer={commitLayer}
+          commitFill={commitFill}
+          commitRun={commitRun}
+          commitFx={commitFx}
+          commitPage={commitPage}
+          commitDoc={(fn, label) => setDoc(fn, label)}
+          zOp={zOp}
+          onRemove={del}
+        />
+      )}
       </div>
 
       <footer className="studio__foot">

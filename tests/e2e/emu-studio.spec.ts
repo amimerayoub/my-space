@@ -126,7 +126,7 @@ test('exporting the page downloads a real PNG', async ({ page }) => {
   await booted(page);
   const win = await openStudio(page);
   await win.getByTitle('Add rectangle').click();
-  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), win.getByLabel('Export').click()]);
+  const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 30_000 }), win.getByLabel('Export', { exact: true }).click()]);
   const stream = await dl.createReadStream();
   const chunks: Buffer[] = [];
   for await (const c of stream ?? []) chunks.push(c as Buffer);
@@ -151,4 +151,98 @@ test('editing never touches the network', async ({ page }) => {
   await win.getByTitle('Add image').click();
   await win.getByLabel('Undo').click();
   expect(external).toEqual([]);
+});
+
+/* ------------------------------ phase 2 ---------------------------------- */
+
+test('the property panel edits a text layer and persists', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add text').click();
+  const panel = win.locator('[data-testid="studio-panel"]');
+  await expect(panel).toBeVisible();
+  await expect(panel.getByLabel('Font')).toBeVisible();
+  await panel.getByLabel('Size').fill('64');
+  const hex = panel.locator('.p-hex').first();
+  await hex.fill('#ff0000');
+  await expect(hex).toHaveValue('#ff0000');
+  await expect(win.getByText('Saved locally')).toBeVisible({ timeout: 5_000 });
+  await page.reload();
+  await booted(page);
+  // read the persisted doc straight out of IndexedDB - colour + size survived
+  await expect
+    .poll(async () =>
+      page.evaluate(
+        () =>
+          new Promise<string>((resolve) => {
+            const o = indexedDB.open('emu', 3);
+            o.onsuccess = () => {
+              const db = o.result;
+              const cur = db.transaction('state', 'readonly').objectStore('state').openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+              let found = 'missing';
+              cur.onsuccess = () => {
+                const c = cur.result as IDBCursorWithValue | null;
+                if (!c) return resolve(found);
+                const doc = c.value as { pages?: { layers: { type: string; runs?: { size: number; color: string }[] }[] }[] };
+                for (const pg of doc.pages ?? []) for (const l of pg.layers) if (l.type === 'text' && l.runs?.[0]?.color === '#ff0000' && l.runs[0].size === 64) found = 'ok';
+                c.continue();
+              };
+            };
+            o.onerror = () => resolve('error');
+          }),
+      ),
+    )
+    .toBe('ok', { timeout: 15_000 });
+});
+
+test('rulers and snap toggle live in the toolbar', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  const rulers = win.getByLabel('Rulers');
+  await expect(rulers).toHaveAttribute('aria-pressed', 'true');
+  await expect(win.locator('[data-testid="studio-rulers"] canvas').first()).toBeVisible();
+  await rulers.click();
+  await expect(rulers).toHaveAttribute('aria-pressed', 'false');
+  await expect(win.locator('[data-testid="studio-rulers"]')).toHaveCount(0);
+  const snap = win.getByLabel('Snap to guides');
+  await expect(snap).toHaveAttribute('aria-pressed', 'true');
+  await snap.click();
+  await expect(snap).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a template seeds a poster the editor can select', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByLabel('Templates').selectOption('poster');
+  await expect(win.locator('.studio__tab:not(.studio__tab--new)')).toHaveCount(2);
+  await win.locator('[data-testid="studio-canvas"]').click();
+  await expect(win.locator('.p-sec legend', { hasText: 'Text' })).toBeVisible({ timeout: 5_000 });
+});
+
+test('PDF export produces a real multi-object PDF', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add rectangle').click();
+  const [dl] = await Promise.all([
+    page.waitForEvent('download', { timeout: 60_000 }),
+    win.getByLabel('Export PDF').click(),
+  ]);
+  const stream = await dl.createReadStream();
+  const chunks: Buffer[] = [];
+  for await (const c of stream ?? []) chunks.push(c as Buffer);
+  const buf = Buffer.concat(chunks);
+  expect(buf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
+  expect(buf.length).toBeGreaterThan(1500);
 });

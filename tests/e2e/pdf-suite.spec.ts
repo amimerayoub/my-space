@@ -8,7 +8,6 @@ import { booted, windowOf } from './helpers';
    the Page Tools phase - merge, split, watermark, bates, organizer. */
 
 const PDF = '[data-col-anchor="pdf-suite"]';
-const IMG = '[data-col-anchor="image-suite"]';
 const startBtn = (page: Page) => page.getByRole('button', { name: /activities/i });
 
 async function openTools(page: Page) {
