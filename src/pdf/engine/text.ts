@@ -32,6 +32,7 @@ export async function extractPageBlocks(doc: PdfDoc, pageNo: number): Promise<Te
     }
     return out;
   } finally {
+    page.cleanup();
   }
 }
 

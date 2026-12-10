@@ -182,7 +182,7 @@ export function structureReport(bytes: Uint8Array): { version: string; linearize
   const tail = t.decode(bytes.subarray(Math.max(0, bytes.length - 2048)));
   const sx = /startxref\s+(\d+)/.exec(tail);
   let objectCount = 0;
-  let xrefStreams = tail.includes('/Type/XRef');
+  const xrefStreams = tail.includes('/Type/XRef');
   const CH = 4 << 20;
   for (let off = 0; off < bytes.length; off += CH) {
     const part = t.decode(bytes.subarray(off, Math.min(off + CH, bytes.length)));

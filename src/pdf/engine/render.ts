@@ -46,6 +46,7 @@ export async function renderPage(doc: PdfDoc, pageNo: number, dpi = 96): Promise
     await page.render({ canvasContext: c.getContext('2d')!, viewport: page.getViewport({ scale }) }).promise;
     return c;
   } finally {
+    page.cleanup();
   }
 }
 
@@ -62,6 +63,7 @@ export async function pageThumb(doc: PdfDoc, pageNo: number, maxSide = 110): Pro
     await page.render({ canvasContext: c.getContext('2d')!, viewport: page.getViewport({ scale }) }).promise;
     return c.toDataURL('image/png');
   } finally {
+    page.cleanup();
   }
 }
 
