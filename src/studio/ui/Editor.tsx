@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Doc, Layer, TextLayer } from '../model/types';
 import { pageOf, paintPage, type View, type Hooks } from '../render/renderer';
 import { hitTest, handlesFor, pickHandle, resizeBox, rotateAngle, selectionBox, snapBox, toDoc, type Box, type HandleId } from '../edit/geometry';
+import { guideAt, removeGuide, setGuide } from '../model/doc';
 
 /* ---------------------------------------------------------------------------
    The editor canvas. React owns state + DOM; the canvas paints imperatively.
@@ -34,6 +35,7 @@ type Mode =
   | { m: 'move'; ids: string[]; start: Map<string, { x: number; y: number }>; px: number; py: number }
   | { m: 'resize'; id: string; handle: HandleId; box0: Box; px: number; py: number }
   | { m: 'rotate'; id: string; cx: number; cy: number }
+  | { m: 'gguide'; axis: 'h' | 'v'; idx: number }
   | { m: 'marquee'; px: number; py: number; cur: Box; add: boolean };
 
 export function Editor(p: EditorProps) {
@@ -226,6 +228,12 @@ export function Editor(p: EditorProps) {
         return;
       }
     }
+    const g = guideAt(page, d.x, d.y, 6 / p.view.scale);
+    if (g && p.showGuides) {
+      p.beginGesture('guide');
+      modeRef.current = { m: 'gguide', axis: g.axis, idx: g.idx };
+      return;
+    }
     const hit = hitTest(page, d.x, d.y);
     if (hit) {
       let ids = p.selection;
@@ -299,6 +307,10 @@ export function Editor(p: EditorProps) {
       setLayer(mode.id, { rotation: rotateAngle(mode.cx, mode.cy, dd.x, dd.y, e.shiftKey) });
       return;
     }
+    if (mode.m === 'gguide') {
+      p.patchLive((doc) => setGuide(doc, p.pageId, mode.idx, mode.axis === 'h' ? d.y : d.x));
+      return;
+    }
     if (mode.m === 'marquee') {
       mode.cur = { x: Math.min(mode.px, d.x), y: Math.min(mode.py, d.y), w: Math.abs(d.x - mode.px), h: Math.abs(d.y - mode.py) };
       const inside = page.layers.filter((l) => !l.locked && !l.hidden && l.x < mode.cur.x + mode.cur.w && l.x + l.w > mode.cur.x && l.y < mode.cur.y + mode.cur.h && l.y + l.h > mode.cur.y).map((l) => l.id);
@@ -320,6 +332,14 @@ export function Editor(p: EditorProps) {
   const onDoubleClick = (e: React.MouseEvent) => {
     const pt = local(e);
     const d = toDoc(p.view, pt.x, pt.y);
+    const g = guideAt(page, d.x, d.y, 8 / p.view.scale);
+    if (g && p.showGuides) {
+      // one history step: begin -> patch -> end
+      p.beginGesture('del guide');
+      p.patchLive((doc) => removeGuide(doc, p.pageId, g.idx));
+      p.endGesture();
+      return;
+    }
     const hit = hitTest(page, d.x, d.y);
     if (hit && hit.l.type === 'text') p.onTextEdit(hit.l as TextLayer);
   };

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { Layer, Unit } from '../model/types';
+import type { Guide, Layer, Unit } from '../model/types';
 import { PX_PER } from '../model/units';
 import type { View } from '../render/renderer';
 import type { Doc } from '../model/types';
@@ -20,7 +20,7 @@ function niceStep(unit: Unit, scale: number): number {
   return 10 * pow;
 }
 
-function paint(strip: HTMLCanvasElement, horiz: boolean, view: View, sel: Layer[], unit: Unit, dpr: number): void {
+function paint(strip: HTMLCanvasElement, horiz: boolean, view: View, sel: Layer[], unit: Unit, dpr: number, guides: Guide[]): void {
   const len = horiz ? strip.clientWidth : strip.clientHeight;
   strip.width = Math.round((horiz ? len : TH) * dpr);
   strip.height = Math.round((horiz ? TH : len) * dpr);
@@ -30,7 +30,7 @@ function paint(strip: HTMLCanvasElement, horiz: boolean, view: View, sel: Layer[
   ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--studio-ruler').trim() || '#141419';
   ctx.fillRect(0, 0, horiz ? len : TH, horiz ? TH : len);
 
-  const o = horiz ? view.tx : view.ty;
+  const o = (horiz ? view.tx : view.ty) - TH; // strip origin sits TH px into the body
   const k = view.scale * PX_PER[unit]; // screen px per unit value
   const at = (v: number) => o + v * k;
 
@@ -83,24 +83,38 @@ function paint(strip: HTMLCanvasElement, horiz: boolean, view: View, sel: Layer[
     if (horiz) ctx.fillRect(at(x0 / PX_PER[unit]) - 1.5, 0, 3, 6);
     else ctx.fillRect(0, at(y0 / PX_PER[unit]) - 1.5, 6, 3);
   }
+  // guide ticks
+  ctx.fillStyle = 'rgba(0,229,255,0.9)';
+  for (const g of guides) {
+    const v = (g.axis === 'h' ? g.pos : g.pos) / PX_PER[unit];
+    if (g.axis === 'h' && !horiz) ctx.fillRect(at(v) - 1, TH - 5, 2, 5);
+    if (g.axis === 'v' && horiz) ctx.fillRect(TH - 5, at(v) - 1, 5, 2);
+  }
 }
 
-export function Rulers({ view, doc, selection, unit }: { view: View; doc: Doc; selection: Layer[]; unit: Unit }) {
+export function Rulers({ view, doc, selection, unit, guides, onAddGuide }: { view: View; doc: Doc; selection: Layer[]; unit: Unit; guides: Guide[]; onAddGuide: (axis: 'h' | 'v', docPx: number) => void }) {
   void doc;
   const topRef = useRef<HTMLCanvasElement>(null);
   const leftRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    if (topRef.current) paint(topRef.current, true, view, selection, unit, dpr);
-    if (leftRef.current) paint(leftRef.current, false, view, selection, unit, dpr);
-  }, [view, selection, unit]);
+    if (topRef.current) paint(topRef.current, true, view, selection, unit, dpr, guides);
+    if (leftRef.current) paint(leftRef.current, false, view, selection, unit, dpr, guides);
+  }, [view, selection, unit, guides]);
+
+  const drop = (horiz: boolean) => (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const screen = (horiz ? e.clientX - r.left : e.clientY - r.top) + TH; // strips start TH px into the body
+    const o = horiz ? view.tx : view.ty;
+    onAddGuide(horiz ? 'v' : 'h', (screen - o) / view.scale);
+  };
 
   return (
     <div className="studio__rulers" data-testid="studio-rulers">
       <span className="studio__ruler-corner" />
-      <canvas ref={topRef} className="studio__ruler studio__ruler--h" />
-      <canvas ref={leftRef} className="studio__ruler studio__ruler--v" />
+      <canvas ref={topRef} className="studio__ruler studio__ruler--h" onPointerDown={drop(true)} title="" />
+      <canvas ref={leftRef} className="studio__ruler studio__ruler--v" onPointerDown={drop(false)} />
     </div>
   );
 }

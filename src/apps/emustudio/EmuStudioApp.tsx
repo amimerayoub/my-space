@@ -9,7 +9,7 @@ import { Panel } from '@/studio/ui/Panel';
 import { Rulers } from '@/studio/ui/Rulers';
 import { History } from '@/studio/model/patch';
 import { migrate } from '@/studio/model/doc';
-import { mapPage, updateLayer, zOrder } from '@/studio/model/doc';
+import { mapPage, updateLayer, zOrder, addGuide } from '@/studio/model/doc';
 import { docFromTemplate, TEMPLATES } from '@/studio/model/templates';
 import type { Doc, Layer, TextLayer, Unit } from '@/studio/model/types';
 import { uid } from '@/studio/model/types';
@@ -53,6 +53,7 @@ export default function EmuStudioApp({ props }: AppProps) {
   const [panel, setPanel] = useState(!phone);
   const [unit, setUnit] = useState<Unit>('px');
   const [busy, setBusy] = useState(false);
+  const [tplOpen, setTplOpen] = useState(false);
   const [pageId, setPageId] = useState('');
   const fileRef = useRef<HTMLInputElement>(null);
   const openRef = useRef(false);
@@ -292,6 +293,10 @@ export default function EmuStudioApp({ props }: AppProps) {
     if (!page) return;
     setDoc((d) => mapPage(d, page.id, fn), label);
   };
+  const onAddGuide = (axis: 'h' | 'v', docPx: number) => {
+    if (!page) return;
+    setDoc((d) => addGuide(d, page.id, axis, docPx), 'add guide');
+  };
   const zOp = (dir: 'front' | 'back' | 'forward' | 'backward') => {
     if (!page || selection.length !== 1) return;
     setDoc((d) => zOrder(d, page.id, selection[0]!, dir), 'z-order');
@@ -458,7 +463,17 @@ export default function EmuStudioApp({ props }: AppProps) {
             data-testid="studio-tedit"
           />
         )}
-        {rulers && <Rulers view={view} doc={tab.doc} selection={page.layers.filter((l) => selection.includes(l.id))} unit={unit} />}
+        {rulers && <Rulers view={view} doc={tab.doc} selection={page.layers.filter((l) => selection.includes(l.id))} unit={unit} guides={page.guides ?? []} onAddGuide={onAddGuide} />}
+        {!page.layers.length && (
+          <div className="studio__empty" data-testid="studio-empty">
+            <p>{t('studio.empty')}</p>
+            <div className="studio__empty-actions">
+              <button type="button" className="studio__btn" onClick={addText}>{t('studio.p.type')}</button>
+              <button type="button" className="studio__btn" onClick={() => fileRef.current?.click()}>{t('studio.p.image')}</button>
+              <button type="button" className="studio__btn" onClick={() => setTplOpen(true)}>{t('studio.templates')}</button>
+            </div>
+          </div>
+        )}
       </div>
       {panel && (
         <Panel
@@ -482,6 +497,25 @@ export default function EmuStudioApp({ props }: AppProps) {
         />
       )}
       </div>
+
+      {tplOpen && (
+        <div className="studio__modal" role="dialog" aria-label={t('studio.templates')} data-testid="studio-tplmodal">
+          <div className="studio__modal-card">
+            <header>
+              <strong>{t('studio.templates')}</strong>
+              <button type="button" className="studio__btn" onClick={() => setTplOpen(false)}>×</button>
+            </header>
+            <div className="studio__tplgrid">
+              {TEMPLATES.map((tp) => (
+                <button key={tp.id} type="button" className="studio__tpl" onClick={() => { newTab(docFromTemplate(tp.id, t(`studio.tpl.${tp.id}`))); setTplOpen(false); }}>
+                  <span className="studio__tpl-ratio" style={{ aspectRatio: `${tp.w} / ${tp.h}` }} />
+                  <span>{tp.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer className="studio__foot">
         <div className="studio__pages">

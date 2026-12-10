@@ -234,7 +234,22 @@ gesture so one slider drag = one undo step.
 Tests now: 13 studio e2e (185 unit / 143 e2e total). Studio chunk 20 kB of
 its 45 kB budget.
 
-NEXT: crop-as-rect over the image engine, PPTX/SVG export, guide dragging
-from rulers (pointer-events on ruler strips), multiple runs per paragraph,
-page reordering UI polish, collections wiring (Studio docs as collectible
-artifacts), onboarding empty-state.
+PHASE 3 LIVE: guides + onboarding + rename. Ruler strips are now hit targets
+(pointerdown lays a guide; ticks/markers account for the TH-px strip inset),
+the editor drags guides (gguide gesture mode, 6/scale px grab), dblclick
+deletes one (begin/patch/end = single undo step), guideAt + add/set/remove
+Guide helpers in doc.ts (guide CRUD rides the existing snapshot history for
+free). Blank pages show the studio-empty overlay (text/image/templates,
+pointer-events:none except its actions); the templates select became a
+proper modal grid with aspect-ratio chips. Panel got a doc-name input
+(commit on blur/Enter, not per keystroke).
+- Ledger addition: absolutely-positioned REPLACED elements (canvas) do NOT
+  stretch via left+right - they keep intrinsic size unless CSS width/height
+  is explicit. Symptom was a 36px-wide ruler silently eaten by the editor
+  canvas in Playwright actionability checks.
+- PPTX export deliberately NOT faked: a hand-built OOXML package without a
+  real validator risks repair prompts; PDF covers decks for now.
+
+NEXT: crop-as-rect over the image engine, SVG export, multi-run paragraphs,
+collections wiring (Studio docs as collectible artifacts), guide snapping
+while dragging guides, mobile panel drawer polish.

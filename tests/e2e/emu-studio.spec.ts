@@ -246,3 +246,65 @@ test('PDF export produces a real multi-object PDF', async ({ page }) => {
   expect(buf.subarray(0, 5).toString('latin1')).toBe('%PDF-');
   expect(buf.length).toBeGreaterThan(1500);
 });
+
+/* ------------------------------ phase 3 ---------------------------------- */
+
+const docFromIdb = (page: import('@playwright/test').Page) =>
+  page.evaluate(
+    () =>
+      new Promise<{ pages: { guides?: { axis: string; pos: number }[] }[] }[]>((resolve) => {
+        const o = indexedDB.open('emu', 3);
+        o.onsuccess = () => {
+          const rq = o.result
+            .transaction('state', 'readonly')
+            .objectStore('state')
+            .openCursor(IDBKeyRange.bound('kv:studio.doc.', 'kv:studio.doc.￿'));
+          const out: { pages: { guides?: { axis: string; pos: number }[] }[] }[] = [];
+          rq.onsuccess = () => {
+            const c = rq.result as IDBCursorWithValue | null;
+            if (!c) return resolve(out);
+            if (c.value && (c.value as { pages?: unknown }).pages) out.push(c.value as { pages: { guides?: { axis: string; pos: number }[] }[] });
+            c.continue();
+          };
+        };
+        o.onerror = () => resolve([]);
+      }),
+  );
+
+test('dragging off a ruler lays a guide that stays in the document', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.locator('.studio__ruler--h').click({ position: { x: 260, y: 8 } });
+  await win.locator('.studio__ruler--v').click({ position: { x: 8, y: 120 } });
+  await expect(win.getByText('Saved locally')).toBeVisible({ timeout: 5_000 });
+  await expect
+    .poll(async () => (await docFromIdb(page)).some((d) => (d.pages[0]?.guides ?? []).length >= 2), { timeout: 15_000 })
+    .toBe(true);
+});
+
+test('a fresh blank page offers start actions that disappear on first layer', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  const empty = win.locator('[data-testid="studio-empty"]');
+  await expect(empty).toBeVisible({ timeout: 10_000 });
+  await empty.getByRole('button', { name: 'Text' }).click();
+  await expect(empty).toHaveCount(0);
+});
+
+test('renaming from the panel updates the tab', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  const name = win.getByLabel('Document name');
+  await name.fill('Eid card');
+  await name.press('Enter');
+  await expect(win.locator('.studio__tab.is-on')).toContainText('Eid card', { timeout: 5_000 });
+});

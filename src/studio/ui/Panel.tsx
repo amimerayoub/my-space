@@ -118,6 +118,21 @@ function ColorInk({ label, value, onPick, brand }: { label: string; value: strin
 
 const FILL_KINDS: Fill['k'][] = ['solid', 'linear', 'radial', 'none'];
 
+function DocName({ doc, onRename, t }: { doc: Doc; onRename: (name: string) => void; t: PanelProps['t'] }) {
+  const [v, setV] = useState(doc.name);
+  useEffect(() => setV(doc.name), [doc.name]);
+  return (
+    <input
+      className="p-name"
+      value={v}
+      aria-label={t('studio.p.name')}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={() => v.trim() && v !== doc.name && onRename(v.trim())}
+      onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+    />
+  );
+}
+
 export function Panel(q: PanelProps) {
   const { t, doc, page, selected, unit } = q;
   const single = selected.length === 1 ? selected[0]! : null;
@@ -414,6 +429,7 @@ export function Panel(q: PanelProps) {
 
   return (
     <aside className="studio__panel" data-testid="studio-panel">
+      <DocName doc={doc} t={t} onRename={(name) => q.commitDoc((d) => ({ ...d, name }), 'rename')} />
       {selected.length > 1 && <p className="p-hint">{t('studio.p.multi')}</p>}
       {geo}
       {textSec}

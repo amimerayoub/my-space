@@ -217,6 +217,36 @@ export function movePage(doc: Doc, from: number, to: number): Doc {
   return { ...doc, pages };
 }
 
+/* ------------------------------- guides ---------------------------------- */
+
+export function addGuide(doc: Doc, pageId: string, axis: 'h' | 'v', pos: number): Doc {
+  return mapPage(doc, pageId, (p) => ({ ...p, guides: [...(p.guides ?? []), { axis, pos: Math.round(pos) }] }));
+}
+
+export function setGuide(doc: Doc, pageId: string, index: number, pos: number): Doc {
+  return mapPage(doc, pageId, (p) => {
+    const g = p.guides ?? [];
+    if (index < 0 || index >= g.length) return p;
+    return { ...p, guides: g.map((x, i) => (i === index ? { ...x, pos: Math.round(pos) } : x)) };
+  });
+}
+
+export function removeGuide(doc: Doc, pageId: string, index: number): Doc {
+  return mapPage(doc, pageId, (p) => ({ ...p, guides: (p.guides ?? []).filter((_, i) => i !== index) }));
+}
+
+/** Topmost guide (h or v) within tol px of a doc point, in z-iteration order. */
+export function guideAt(page: Page, x: number, y: number, tol: number): { axis: 'h' | 'v'; idx: number; pos: number } | null {
+  const g = page.guides ?? [];
+  let best: { axis: 'h' | 'v'; idx: number; pos: number; d: number } | null = null;
+  for (let i = 0; i < g.length; i++) {
+    const gu = g[i]!;
+    const d = Math.abs((gu.axis === 'h' ? y : x) - gu.pos);
+    if (d <= tol && (!best || d < best.d)) best = { axis: gu.axis, idx: i, pos: gu.pos, d };
+  }
+  return best;
+}
+
 /* ------------------------------ serialization ---------------------------- */
 
 export function serializeDoc(doc: Doc): string {

@@ -222,3 +222,37 @@ describe('templates', () => {
     expect(doc.meta.kind).toBe('custom');
   });
 });
+
+/* ----------------------------- phase 3: guides ----------------------------- */
+
+describe('guides', () => {
+  it('add / move / delete roundtrip and guideAt proximity pick', async () => {
+    const { createDoc, newPage, insertPage, addGuide, setGuide, removeGuide } = await import('@/studio/model/doc');
+    const { guideAt } = await import('@/studio/model/doc');
+    let doc = createDoc('g');
+    doc = addGuide(doc, doc.pages[0]!.id, 'v', 120);
+    doc = addGuide(doc, doc.pages[0]!.id, 'h', 340.6);
+    expect(doc.pages[0]!.guides).toEqual([{ axis: 'v', pos: 120 }, { axis: 'h', pos: 341 }]);
+    doc = setGuide(doc, doc.pages[0]!.id, 1, 360);
+    expect(doc.pages[0]!.guides![1]!.pos).toBe(360);
+    doc = setGuide(doc, doc.pages[0]!.id, 9, 0); // out of range: no-op
+    expect(doc.pages[0]!.guides).toHaveLength(2);
+    const page = doc.pages[0]!;
+    expect(guideAt(page, 121, 0, 6)).toMatchObject({ axis: 'v', idx: 0 });
+    expect(guideAt(page, 0, 362, 6)).toMatchObject({ axis: 'h', idx: 1 });
+    expect(guideAt(page, 0, 12, 6)).toBeNull();
+    doc = removeGuide(doc, doc.pages[0]!.id, 0);
+    expect(doc.pages[0]!.guides).toHaveLength(1);
+    void newPage;
+    void insertPage;
+  });
+  it('snapBox honors custom guides', async () => {
+    const { snapBox } = await import('@/studio/edit/geometry');
+    const r = snapBox(
+      { x: 114, y: 50, w: 10, h: 10 },
+      { page: { w: 500, h: 500 }, others: [], guides: [[120], []], tol: 8, disabled: false },
+    );
+    expect(r.x).toBe(115); // guide wins against the CLOSEST feature: midpoint 119 -> rides 120
+    expect(r.guides.some((g) => g.axis === 'v' && g.pos === 120)).toBe(true);
+  });
+});
