@@ -25,6 +25,7 @@ import { applyTextEdit, flattenRuns, styleRange } from '@/studio/model/text';
 import { Tour, TOUR_FLAG } from '@/studio/ui/Tour';
 import { Icon } from '@/studio/ui/icons';
 import { THEMES, applyTheme } from '@/studio/model/themes';
+import { useWindows } from '@/services/windows';
 import type { View } from '@/studio/render/renderer';
 import '@/studio/studio.css';
 
@@ -43,8 +44,10 @@ interface Tab {
 
 const MAX_TABS = 5;
 
-export default function EmuStudioApp({ props }: AppProps) {
+export default function EmuStudioApp({ windowId, props }: AppProps) {
   const t = useT();
+  // global key and paste handlers only act while this studio window is focused
+  const isFocused = () => useWindows.getState().activeId === windowId;
   const settings = useMachine((s) => s.settings);
   const phone = useMachine((s) => s.phone);
   const lite = computeLite(settings, phone);
@@ -272,6 +275,7 @@ export default function EmuStudioApp({ props }: AppProps) {
      text becomes an auto-sized paragraph layer */
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
+      if (!isFocused()) return;
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
       const dt = e.clipboardData;
@@ -302,16 +306,33 @@ export default function EmuStudioApp({ props }: AppProps) {
 
   const addImage = async (files: FileList | File[]) => {
     if (!tab || !page) return;
-    for (const f of Array.from(files)) {
-      if (!f.type.startsWith('image/')) continue;
-      const dec = await decodeFile(f, { maxSide: 4096 });
-      const ref = await putAsset(f, 'image', f.name, { w: dec.w, h: dec.h });
-      const maxW = tab.doc.size.w * 0.7;
-      const k = Math.min(1, maxW / ref.w!);
-      const l = defaultImage(ref.hash, Math.round(ref.w! * k), Math.round(ref.h! * k), { x: Math.round((tab.doc.size.w - ref.w! * k) / 2), y: Math.round((tab.doc.size.h - ref.h! * k) / 2) });
-      setDoc((d) => ({ ...addLayer(d, page.id, l), assets: { ...d.assets, [ref.hash]: ref } }), 'add image');
-      setSelection([l.id]);
-      dec.bitmap.close();
+    const pageId = page.id;
+    const fitted = Array.from(files).filter((f) => f.type.startsWith('image/'));
+    let n = 0;
+    for (const f of fitted) {
+      let bitmap: ImageBitmap | null = null;
+      try {
+        const dec = await decodeFile(f, { maxSide: 4096 });
+        bitmap = dec.bitmap;
+        const ref = await putAsset(f, 'image', f.name, { w: dec.w, h: dec.h });
+        const size = tab.doc.size;
+        const maxW = size.w * 0.7;
+        const k = Math.min(1, maxW / ref.w!);
+        const w = Math.round(ref.w! * k);
+        const h = Math.round(ref.h! * k);
+        /* stagger so several pasted/dropped images do not stack on one spot */
+        const off = (n++ % 6) * 24;
+        const l = defaultImage(ref.hash, w, h, {
+          x: Math.round((size.w - w) / 2) + off,
+          y: Math.round((size.h - h) / 2) + off,
+        });
+        setDoc((d) => ({ ...addLayer(d, pageId, l), assets: { ...d.assets, [ref.hash]: ref } }), 'add image');
+        setSelection([l.id]);
+      } catch (e) {
+        useMachine.getState().notify({ title: t('studio.imagefail'), body: f.name + ': ' + String(e instanceof Error ? e.message : e), kind: 'error' });
+      } finally {
+        bitmap?.close();
+      }
     }
   };
 
@@ -508,6 +529,7 @@ export default function EmuStudioApp({ props }: AppProps) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!isFocused()) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === 'TEXTAREA' || tag === 'INPUT' || (e.target as HTMLElement).isContentEditable) return;
       const mod = e.ctrlKey || e.metaKey;

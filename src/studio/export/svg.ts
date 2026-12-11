@@ -145,7 +145,7 @@ async function layerMarkup(l: Layer, doc: Doc, defs: string[], blobUrl: (hash: s
   const ol = t.fx.find((f) => f.k === 'outline');
   for (const line of lay.lines) {
     const lw = line.w * lay.scale;
-    let x = t.align === 'center' ? (t.w - lw) / 2 : t.align === 'right' || lay.dir === 'rtl' ? t.w - lw : 0;
+    const x = t.align === 'center' ? (t.w - lw) / 2 : t.align === 'right' || lay.dir === 'rtl' ? t.w - lw : 0;
     let fx = x;
     for (const fr of line.frags) {
       const r = t.runs[fr.run] ?? base;

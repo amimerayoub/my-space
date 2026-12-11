@@ -132,7 +132,7 @@ test('the first-run tour walks four steps and never returns', async ({ page }) =
   await expect(page.locator('.studio__tour')).toHaveCount(0);
   await page.reload();
   await booted(page);
-  const w2 = await openStudio(page);
+  await openStudio(page);
   await expect(page.locator('.studio__tour')).toHaveCount(0); // the flag stuck
 });
 
@@ -797,4 +797,21 @@ test('crop handles drag insets into the source', async ({ page }) => {
     )
     .not.toBeNull();
   if (traded) expect(traded.l + traded.r).toBeCloseTo(0.42, 1); // the crop WIDTH stayed put
+});
+
+test('studio shortcuts ignore keys while another window is focused', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await booted(page);
+  const win = await openStudio(page);
+  await win.getByTitle('Add text').click();
+  const undo = win.getByLabel('Undo');
+  await expect(undo).toBeEnabled();
+  // a second app window takes shell focus; Ctrl+Z must not undo the Studio document
+  await page.evaluate(() => dispatchEvent(new CustomEvent('emu:new-window', { detail: 'browser' })));
+  await expect(page.locator('.window[data-app="browser"]').first()).toBeVisible({ timeout: 15_000 });
+  await page.keyboard.press('Control+z');
+  await expect(undo).toBeEnabled();
+  await expect(win.locator('[data-testid="studio-canvas"]')).toBeVisible();
 });
